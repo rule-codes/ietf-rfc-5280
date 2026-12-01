@@ -1,0 +1,85 @@
+// swift-tools-version: 6.4
+
+import PackageDescription
+
+// RFC 5280 - Internet X.509 Public Key Infrastructure
+// Certificate and Certificate Revocation List (CRL) Profile
+// https://www.rfc-editor.org/rfc/rfc5280
+let package = Package(
+    name: "ietf-rfc-5280",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+        .library(
+            name: "RFC 5280",
+            targets: ["RFC 5280"]
+        )
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        // ISO 8824 (X.680) value law and ISO 8825 (X.690) DER encoding law.
+        // Published on main this session, so canonical URLs (branch: main) per
+        // [PKG-DEP-009]; the mirror config resolves them to the local trees.
+        .package(url: "https://github.com/rule-codes/iso-8824", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8825", branch: "main"),
+        // Name-constraint matching law (§4.2.1.10) delegates its name and
+        // address semantics to the Institute owners. These are published, so
+        // they use canonical URLs (branch: main) per [PKG-DEP-009]; the mirror
+        // config resolves them to the local trees for the coordinator gate.
+        .package(url: "https://github.com/rule-codes/domain-standard", branch: "main"),
+        //    The IP address owners are the RFC packages themselves; the
+        //    `-standard` umbrellas over them are re-export shims, so depending
+        //    on them would be an edge to a re-export rather than to the owner.
+        .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main", traits: ["Coder"]),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4291", branch: "main", traits: ["Coder"]),
+        // The iPAddress matching law (§4.2.1.10) bridges ASN.1 octet content
+        // (UInt8) into the byte-domain `Byte` substrate the IPv4/IPv6 address
+        // parsers require ([API-BYTE-003]/[API-BYTE-008]) — a boundary surface
+        // with an independent Byte-domain judgment, so the previously-deferred
+        // Byte primitives dep is now taken (canonical URL per [PKG-DEP-009]).
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+    ],
+    targets: [
+        .target(
+            name: "RFC 5280",
+            dependencies: [
+                .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "ISO 8824", package: "iso-8824"),
+                .product(name: "ISO 8825", package: "iso-8825"),
+                .product(name: "Domain Standard", package: "domain-standard"),
+                .product(name: "RFC 791", package: "ietf-rfc-791"),
+                .product(name: "RFC 4291", package: "ietf-rfc-4291"),
+                .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .testTarget(
+            name: "RFC 5280 Tests",
+            dependencies: [
+                .target(name: "RFC 5280"),
+                .product(name: "RFC 791 Standard Library Integration", package: "ietf-rfc-791"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)
+
+for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
+    let ecosystem: [SwiftSetting] = [
+        .strictMemorySafety(),
+        .enableUpcomingFeature("ExistentialAny"),
+        .enableUpcomingFeature("InternalImportsByDefault"),
+        .enableUpcomingFeature("MemberImportVisibility"),
+        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+        .enableExperimentalFeature("Lifetimes"),
+        .enableExperimentalFeature("SuppressedAssociatedTypes"),
+    ]
+
+    let package: [SwiftSetting] = []
+
+    target.swiftSettings = (target.swiftSettings ?? []) + ecosystem + package
+}
