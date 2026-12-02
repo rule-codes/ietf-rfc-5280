@@ -16,8 +16,8 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 5280",
-            targets: ["RFC 5280"]
+            name: "IETF RFC 5280",
+            targets: ["IETF RFC 5280"]
         )
     ],
     dependencies: [
@@ -46,7 +46,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 5280",
+            name: "IETF RFC 5280",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "ISO 8824", package: "iso-8824"),
@@ -58,9 +58,13 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 5280 Tests",
+            name: "IETF RFC 5280 Tests",
             dependencies: [
-                .target(name: "RFC 5280"),
+                .product(name: "RFC 791", package: "ietf-rfc-791"),
+                .product(name: "RFC 4291", package: "ietf-rfc-4291"),
+                .product(name: "ISO 8825", package: "iso-8825"),
+                .product(name: "ISO 8824", package: "iso-8824"),
+                .target(name: "IETF RFC 5280"),
                 .product(name: "RFC 791 Standard Library Integration", package: "ietf-rfc-791"),
             ]
         ),
