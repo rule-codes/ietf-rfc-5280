@@ -1,4 +1,4 @@
-public import Domain_Standard
+public import RFC_1123
 
 extension IETF.RFC.`5280`.NameConstraints {
     /// The §4.2.1.10 constraint-matching law for the `dNSName` name form.
@@ -11,7 +11,7 @@ extension IETF.RFC.`5280`.NameConstraints {
     ///
     /// Matching is therefore equality or a whole-label subdomain relation.
     /// Domain syntax and comparison law (label decomposition, ASCII
-    /// case-insensitivity per RFC 4343) belong to ``Domain_Standard/Domain``;
+    /// case-insensitivity per RFC 4343) belong to the RFC 1123 domain type;
     /// this type owns only the profile rule. `dNSName` values MUST use the
     /// RFC 1034/1123 preferred name syntax (see ``IETF_RFC_5280/GeneralName``),
     /// so a wire value outside that syntax satisfies no constraint.
@@ -22,8 +22,11 @@ extension IETF.RFC.`5280`.NameConstraints.DNSName {
     /// Whether `name` satisfies the dNSName `constraint` under §4.2.1.10:
     /// `name` can be constructed by adding zero or more labels to the left
     /// of `constraint`.
-    public static func satisfies(_ name: Domain, constraint: Domain) -> Bool {
-        name.rfc1123 == constraint.rfc1123 || name.isSubdomain(of: constraint)
+    public static func satisfies(
+        _ name: IETF.RFC.`1123`.Domain,
+        constraint: IETF.RFC.`1123`.Domain
+    ) -> Bool {
+        name == constraint || name.isSubdomain(of: constraint)
     }
 
     /// The wire-value convenience over ``satisfies(_:constraint:)``.
@@ -43,9 +46,9 @@ extension IETF.RFC.`5280`.NameConstraints.DNSName {
 
     /// Invalid domain syntax is a non-match, not an error, so the parse
     /// failure is deliberately discarded.
-    private static func domain(_ string: some StringProtocol) -> Domain? {
-        do throws(Domain.Error) {
-            return try Domain(string)
+    private static func domain(_ string: some StringProtocol) -> IETF.RFC.`1123`.Domain? {
+        do throws(IETF.RFC.`1123`.Domain.Error) {
+            return try IETF.RFC.`1123`.Domain(string)
         } catch {
             return nil
         }

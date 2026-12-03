@@ -1,4 +1,4 @@
-import Domain_Standard
+import RFC_1123
 
 extension IETF.RFC.`5280`.NameConstraints {
     /// The §4.2.1.10 constraint-matching law for the
@@ -17,7 +17,7 @@ extension IETF.RFC.`5280`.NameConstraints {
     /// The law here takes the already-extracted host: parsing a URI into
     /// components is RFC 3986 law and is owned by that RFC's module, not
     /// duplicated in this profile. Domain syntax and comparison law belong
-    /// to ``Domain_Standard/Domain``. Constraints are domain names, so a
+    /// to the RFC 1123 domain type. Constraints are domain names, so a
     /// URI whose authority is an IP address or is absent never satisfies a
     /// URI constraint.
     public enum URI {}
@@ -35,14 +35,14 @@ extension IETF.RFC.`5280`.NameConstraints.URI {
             return host.isSubdomain(of: constraint)
         }
         guard let constraint = Self.domain(constraint) else { return false }
-        return host.rfc1123 == constraint.rfc1123
+        return host == constraint
     }
 
     /// Invalid domain syntax is a non-match, not an error, so the parse
     /// failure is deliberately discarded.
-    private static func domain(_ string: some StringProtocol) -> Domain? {
-        do throws(Domain.Error) {
-            return try Domain(string)
+    private static func domain(_ string: some StringProtocol) -> IETF.RFC.`1123`.Domain? {
+        do throws(IETF.RFC.`1123`.Domain.Error) {
+            return try IETF.RFC.`1123`.Domain(string)
         } catch {
             return nil
         }
