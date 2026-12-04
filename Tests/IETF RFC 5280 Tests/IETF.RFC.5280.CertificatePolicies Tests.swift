@@ -50,7 +50,7 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
 
         let qualifier = try #require(policies.policies.first?.policyQualifiers?.first)
         #expect(qualifier.isRFC5280Conformant)
-        #expect(try qualifier.cpsURI() == (try ISO.`8824`.IA5String("https://example.com/cps")))
+        #expect(try qualifier.cpsURI() == (ISO.`8824`.IA5String("https://example.com/cps")))
     }
 
     @Test

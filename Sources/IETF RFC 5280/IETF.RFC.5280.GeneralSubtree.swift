@@ -46,12 +46,12 @@ extension IETF.RFC.`5280`.GeneralSubtree: ISO.`8825`.DER.ImplicitlyTaggable {
             let base = try IETF.RFC.`5280`.GeneralName(derEncoded: &nodes)
             let minimum = try IETF.RFC.`5280`.cardinal(
                 try ISO.`8825`.DER.decodeDefault(
-                &nodes,
-                identifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific),
-                defaultValue: 0
-            ) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> Int in
-                try Int(derEncoded: node, withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific))
-            },
+                    &nodes,
+                    identifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific),
+                    defaultValue: 0
+                ) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> Int in
+                    try Int(derEncoded: node, withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific))
+                },
                 of: "BaseDistance"
             )
             let maximum: Cardinal? = try ISO.`8825`.DER.optionalImplicitlyTagged(

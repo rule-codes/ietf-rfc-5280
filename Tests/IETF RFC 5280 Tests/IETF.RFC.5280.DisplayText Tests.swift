@@ -24,15 +24,15 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.Unit {
     @Test
     func `Every arm round-trips`() throws {
         #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String("Notice"))))
-        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.ia5String(try ISO.`8824`.IA5String("Notice"))))
-        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.visibleString(try ISO.`8824`.VisibleString("Notice"))))
+        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.IA5String("Notice"))))
+        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.visibleString(ISO.`8824`.VisibleString("Notice"))))
     }
 
     // §4.2.1.4: conforming CAs SHOULD use UTF8String
     @Test
     func `UTF8String is the preferred arm`() throws {
         #expect(IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String("Notice")).isRFC5280Preferred)
-        #expect(!(try IETF.RFC.`5280`.DisplayText.ia5String(try ISO.`8824`.IA5String("Notice")).isRFC5280Preferred))
+        #expect(!(IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.IA5String("Notice")).isRFC5280Preferred))
     }
 
     // §4.2.1.4: UserNotice tells its two optional untagged fields apart by type

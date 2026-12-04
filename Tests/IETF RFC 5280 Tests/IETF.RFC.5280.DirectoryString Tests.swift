@@ -78,6 +78,6 @@ extension `IETF.RFC.5280.DirectoryString Tests`.Test.Unit {
     @Test
     func `Round-trips`() throws {
         #expect(try roundTrips(IETF.RFC.`5280`.DirectoryString.utf8String(ISO.`8824`.UTF8String("Zürich"))))
-        #expect(try roundTrips(IETF.RFC.`5280`.DirectoryString.printableString(try ISO.`8824`.PrintableString("Zurich"))))
+        #expect(try roundTrips(IETF.RFC.`5280`.DirectoryString.printableString(ISO.`8824`.PrintableString("Zurich"))))
     }
 }

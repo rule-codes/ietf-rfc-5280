@@ -199,6 +199,6 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Integration {
         let san = try IETF.RFC.`5280`.SubjectAlternativeName(
             try #require(extensionsByID[IETF.RFC.`5280`.Extension.ID.subjectAlternativeName])
         )
-        #expect(san.names == [.dNSName(try ISO.`8824`.IA5String("ca.example.com"))])
+        #expect(san.names == [.dNSName(ISO.`8824`.IA5String("ca.example.com"))])
     }
 }

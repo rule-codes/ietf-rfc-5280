@@ -1,5 +1,5 @@
-public import Cardinal
-public import ISO_8824
+internal import Cardinal
+internal import ISO_8824
 
 extension IETF.RFC.`5280` {
     /// The value of an `INTEGER (0..MAX)` field (`pathLenConstraint`,

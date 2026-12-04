@@ -135,10 +135,10 @@ extension IETF.RFC.`5280`.KeyUsage: ISO.`8825`.DER.ImplicitlyTaggable {
                     )
                 } else {
                     try ISO.`8824`.BitString(
-                    bytes: [UInt8(self.rawValue >> 8), UInt8(truncatingIfNeeded: self.rawValue)],
-                    paddingBits: 15 - highestSetBit
-                )
-            }
+                        bytes: [UInt8(self.rawValue >> 8), UInt8(truncatingIfNeeded: self.rawValue)],
+                        paddingBits: 15 - highestSetBit
+                    )
+                }
         }
         try bits.serialize(into: &coder, withIdentifier: identifier)
     }

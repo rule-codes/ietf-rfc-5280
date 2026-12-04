@@ -68,8 +68,8 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
 
     @Test
     func `All constructed arms round-trip`() throws {
-        #expect(try roundTrips(IETF.RFC.`5280`.GeneralName.rfc822Name(try ISO.`8824`.IA5String("user@example.com"))))
-        #expect(try roundTrips(IETF.RFC.`5280`.GeneralName.uniformResourceIdentifier(try ISO.`8824`.IA5String("https://example.com/"))))
+        #expect(try roundTrips(IETF.RFC.`5280`.GeneralName.rfc822Name(ISO.`8824`.IA5String("user@example.com"))))
+        #expect(try roundTrips(IETF.RFC.`5280`.GeneralName.uniformResourceIdentifier(ISO.`8824`.IA5String("https://example.com/"))))
         #expect(try roundTrips(IETF.RFC.`5280`.GeneralName.registeredID([1, 3, 6, 1, 4, 1, 99999])))
         #expect(
             try roundTrips(
@@ -85,7 +85,7 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
             try roundTrips(
                 IETF.RFC.`5280`.GeneralName.ediPartyName(
                     IETF.RFC.`5280`.EDIPartyName(
-                        nameAssigner: .printableString(try ISO.`8824`.PrintableString("Assigner")),
+                        nameAssigner: .printableString(ISO.`8824`.PrintableString("Assigner")),
                         partyName: .utf8String(ISO.`8824`.UTF8String("Party"))
                     )
                 )

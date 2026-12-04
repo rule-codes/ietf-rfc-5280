@@ -14,9 +14,7 @@ extension IETF.RFC.`5280` {
     /// DER named-bit law: trailing zero bits MUST NOT be encoded, so the
     /// BIT STRING carries only up to the highest set bit — an all-zero
     /// value encodes as an empty BIT STRING.
-    // swiftlint:disable:next options_not_flags
-    // REASON: `ReasonFlags` is RFC 5280's own name for this BIT STRING (§4.2.1.13).
-    public struct ReasonFlags: Hashable, Sendable {
+    public struct ReasonFlags: Hashable, Sendable {  // swiftlint:disable:this options_not_flags
         /// The named bits in wire order: named bit `i` is mask `0x8000 >> i`
         /// (bit 0 = first transmitted bit, per X.680 named-bit numbering).
         public var rawValue: UInt16
@@ -137,10 +135,10 @@ extension IETF.RFC.`5280`.ReasonFlags: ISO.`8825`.DER.ImplicitlyTaggable {
                     )
                 } else {
                     try ISO.`8824`.BitString(
-                    bytes: [UInt8(self.rawValue >> 8), UInt8(truncatingIfNeeded: self.rawValue)],
-                    paddingBits: 15 - highestSetBit
-                )
-            }
+                        bytes: [UInt8(self.rawValue >> 8), UInt8(truncatingIfNeeded: self.rawValue)],
+                        paddingBits: 15 - highestSetBit
+                    )
+                }
         }
         try bits.serialize(into: &coder, withIdentifier: identifier)
     }
