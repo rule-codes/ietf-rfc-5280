@@ -108,12 +108,14 @@ extension IETF.RFC.`5280`.TBSCertList: ISO.`8825`.DER.ImplicitlyTaggable {
                 switch child.identifier {
                 case ISO.`8824`.UTCTime.defaultIdentifier, ISO.`8824`.GeneralizedTime.defaultIdentifier:
                     nextUpdate = try IETF.RFC.`5280`.Time(derEncoded: child)
+
                 case ISO.`8824`.Identifier.sequence:
                     revokedCertificates = try ISO.`8825`.DER.sequence(
                         of: IETF.RFC.`5280`.TBSCertList.RevokedCertificate.self,
                         identifier: .sequence,
                         rootNode: child
                     )
+
                 case ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific):
                     guard case .constructed(let children) = child.content else {
                         throw ISO.`8824`.Error.invalidASN1Object(reason: "crlExtensions explicit tag must be constructed")
@@ -132,6 +134,7 @@ extension IETF.RFC.`5280`.TBSCertList: ISO.`8825`.DER.ImplicitlyTaggable {
                             reason: "Extensions is SEQUENCE SIZE (1..MAX); an empty list must be encoded as an absent field"
                         )
                     }
+
                 default:
                     throw ISO.`8824`.Error.unexpectedFieldType(child.identifier)
                 }

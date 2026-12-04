@@ -44,6 +44,7 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
             } catch {
                 throw ISO.`8824`.Error.invalidASN1Object(reason: "Malformed IPv4 iPAddress name constraint")
             }
+
         case 32:
             do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
                 self = .v6(
@@ -53,6 +54,7 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
             } catch {
                 throw ISO.`8824`.Error.invalidASN1Object(reason: "Malformed IPv6 iPAddress name constraint")
             }
+
         default:
             throw ISO.`8824`.Error.invalidASN1Object(
                 reason: "An iPAddress name constraint is 8 octets (IPv4) or 32 octets (IPv6); got \(octets.count)"
@@ -99,6 +101,7 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
             } catch {
                 return false
             }
+
         case .v6:
             do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
                 return self.contains(try IETF.RFC.`4291`.IPv6.Address(binary: Self.byteDomain(address)))
@@ -129,6 +132,7 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         switch self {
         case .v4(_, let mask):
             return Self.isContiguous(UInt64(Self.hostOrder(mask)) << 32)
+
         case .v6(_, let mask):
             let segments = Self.segments(of: mask)
             let high = segments[0..<4].reduce(UInt64(0)) { $0 << 16 | UInt64($1) }
@@ -144,6 +148,7 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         switch self {
         case .v4(_, let mask):
             return Self.hostOrder(mask).nonzeroBitCount
+
         case .v6(_, let mask):
             return Self.segments(of: mask).reduce(0) { $0 + $1.nonzeroBitCount }
         }

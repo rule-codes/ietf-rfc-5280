@@ -106,6 +106,7 @@ extension IETF.RFC.`5280`.Time {
         switch self {
         case .utcTime:
             return true
+
         case .generalTime(let time):
             guard time.rawFractionalSeconds.isEmpty else { return false }
             return !(1950...2049).contains(time.year)
@@ -129,8 +130,10 @@ extension IETF.RFC.`5280`.Time: ISO.`8825`.DER.Parseable, ISO.`8825`.DER.Seriali
         switch node.identifier {
         case ISO.`8824`.UTCTime.defaultIdentifier:
             self = .utcTime(try ISO.`8824`.UTCTime(derEncoded: node))
+
         case ISO.`8824`.GeneralizedTime.defaultIdentifier:
             self = .generalTime(try ISO.`8824`.GeneralizedTime(derEncoded: node))
+
         default:
             throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
         }
@@ -140,6 +143,7 @@ extension IETF.RFC.`5280`.Time: ISO.`8825`.DER.Parseable, ISO.`8825`.DER.Seriali
         switch self {
         case .utcTime(let time):
             try coder.serialize(time)
+
         case .generalTime(let time):
             try coder.serialize(time)
         }

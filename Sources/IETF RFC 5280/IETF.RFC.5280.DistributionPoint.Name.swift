@@ -39,6 +39,7 @@ extension IETF.RFC.`5280`.DistributionPoint.Name: ISO.`8825`.DER.Parseable, ISO.
                 )
             }
             self = .fullName(names)
+
         case 1:
             self = .nameRelativeToCRLIssuer(
                 try IETF.RFC.`5280`.RelativeDistinguishedName(
@@ -46,6 +47,7 @@ extension IETF.RFC.`5280`.DistributionPoint.Name: ISO.`8825`.DER.Parseable, ISO.
                     withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
                 )
             )
+
         default:
             throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
         }
@@ -66,6 +68,7 @@ extension IETF.RFC.`5280`.DistributionPoint.Name: ISO.`8825`.DER.Parseable, ISO.
                     try coder.serialize(name)
                 }
             }
+
         case .nameRelativeToCRLIssuer(let rdn):
             try rdn.serialize(
                 into: &coder,

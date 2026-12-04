@@ -38,14 +38,19 @@ extension IETF.RFC.`5280`.DirectoryString: ISO.`8825`.DER.Parseable, ISO.`8825`.
         switch node.identifier {
         case ISO.`8824`.TeletexString.defaultIdentifier:
             self = .teletexString(try ISO.`8824`.TeletexString(derEncoded: node))
+
         case ISO.`8824`.PrintableString.defaultIdentifier:
             self = .printableString(try ISO.`8824`.PrintableString(derEncoded: node))
+
         case ISO.`8824`.UniversalString.defaultIdentifier:
             self = .universalString(try ISO.`8824`.UniversalString(derEncoded: node))
+
         case ISO.`8824`.UTF8String.defaultIdentifier:
             self = .utf8String(try ISO.`8824`.UTF8String(derEncoded: node))
+
         case ISO.`8824`.BMPString.defaultIdentifier:
             self = .bmpString(try ISO.`8824`.BMPString(derEncoded: node))
+
         default:
             throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
         }
@@ -55,12 +60,16 @@ extension IETF.RFC.`5280`.DirectoryString: ISO.`8825`.DER.Parseable, ISO.`8825`.
         switch self {
         case .teletexString(let string):
             try coder.serialize(string)
+
         case .printableString(let string):
             try coder.serialize(string)
+
         case .universalString(let string):
             try coder.serialize(string)
+
         case .utf8String(let string):
             try coder.serialize(string)
+
         case .bmpString(let string):
             try coder.serialize(string)
         }

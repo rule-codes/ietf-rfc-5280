@@ -62,12 +62,16 @@ extension IETF.RFC.`5280`.DisplayText: ISO.`8825`.DER.Parseable, ISO.`8825`.DER.
         switch node.identifier {
         case ISO.`8824`.IA5String.defaultIdentifier:
             self = .ia5String(try ISO.`8824`.IA5String(derEncoded: node))
+
         case ISO.`8824`.VisibleString.defaultIdentifier:
             self = .visibleString(try ISO.`8824`.VisibleString(derEncoded: node))
+
         case ISO.`8824`.BMPString.defaultIdentifier:
             self = .bmpString(try ISO.`8824`.BMPString(derEncoded: node))
+
         case ISO.`8824`.UTF8String.defaultIdentifier:
             self = .utf8String(try ISO.`8824`.UTF8String(derEncoded: node))
+
         default:
             throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
         }
@@ -77,10 +81,13 @@ extension IETF.RFC.`5280`.DisplayText: ISO.`8825`.DER.Parseable, ISO.`8825`.DER.
         switch self {
         case .ia5String(let text):
             try coder.serialize(text)
+
         case .visibleString(let text):
             try coder.serialize(text)
+
         case .bmpString(let text):
             try coder.serialize(text)
+
         case .utf8String(let text):
             try coder.serialize(text)
         }
