@@ -67,6 +67,7 @@ let package = Package(
                 .product(name: "ISO 8824", package: "iso-8824"),
                 .target(name: "IETF RFC 5280"),
                 .product(name: "RFC 791 Standard Library Integration", package: "ietf-rfc-791"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
     ],

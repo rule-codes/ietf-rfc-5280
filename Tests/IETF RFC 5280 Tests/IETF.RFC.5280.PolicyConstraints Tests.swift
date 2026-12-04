@@ -1,5 +1,6 @@
 // IETF_RFC_5280.PolicyConstraints Tests.swift
 
+import Cardinal
 import ISO_8824
 import ISO_8825
 import Testing
@@ -72,9 +73,6 @@ extension `IETF.RFC.5280.PolicyConstraints Tests`.Test.`Edge Case` {
     // SkipCerts ::= INTEGER (0..MAX)
     @Test
     func `A negative SkipCerts is rejected`() {
-        #expect(throws: ISO.`8824`.Error.self) {
-            _ = try derBytes(of: IETF.RFC.`5280`.PolicyConstraints(requireExplicitPolicy: -1))
-        }
         // [0] IMPLICIT INTEGER -1
         #expect(throws: ISO.`8824`.Error.self) {
             _ = try IETF.RFC.`5280`.PolicyConstraints(derEncoded: [0x30, 0x03, 0x80, 0x01, 0xFF])

@@ -1,5 +1,6 @@
 // IETF_RFC_5280.NameConstraints Tests.swift
 
+import Cardinal
 import ISO_8824
 import ISO_8825
 import Testing
@@ -105,14 +106,8 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.`Edge Case` {
 
     // RFC 5280 §4.2.1.10: BaseDistance is INTEGER (0..MAX)
     @Test
-    func `A negative base distance is refused on parse and serialize`() {
+    func `A negative base distance is refused on parse`() {
         let base = IETF.RFC.`5280`.GeneralName.dNSName(ISO.`8824`.IA5String("a"))
-        #expect(throws: ISO.`8824`.Error.self) {
-            _ = try derBytes(of: IETF.RFC.`5280`.GeneralSubtree(base: base, minimum: -1))
-        }
-        #expect(throws: ISO.`8824`.Error.self) {
-            _ = try derBytes(of: IETF.RFC.`5280`.GeneralSubtree(base: base, maximum: -1))
-        }
         #expect(throws: ISO.`8824`.Error.self) {
             _ = try IETF.RFC.`5280`.GeneralSubtree(derEncoded: [0x30, 0x06, 0x82, 0x01, 0x61, 0x80, 0x01, 0xff])
         }

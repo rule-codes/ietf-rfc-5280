@@ -1,5 +1,6 @@
 // IETF_RFC_5280.CertificateList Tests.swift
 
+import Cardinal
 import ISO_8824
 import ISO_8825
 import Testing
@@ -33,11 +34,11 @@ private func issuerName() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Name {
 }
 
 private func thisUpdate() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Time {
-    try IETF.RFC.`5280`.Time(year: 2026, month: 7, day: 24, hours: 0, minutes: 0, seconds: 0)
+    try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2026, month: 7, day: 24, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
 }
 
 private func nextUpdate() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Time {
-    try IETF.RFC.`5280`.Time(year: 2026, month: 8, day: 24, hours: 0, minutes: 0, seconds: 0)
+    try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2026, month: 8, day: 24, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
 }
 
 // MARK: - Unit Tests

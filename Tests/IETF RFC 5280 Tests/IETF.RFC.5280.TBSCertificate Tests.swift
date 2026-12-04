@@ -1,5 +1,6 @@
 // IETF_RFC_5280.TBSCertificate Tests.swift
 
+import Cardinal
 import ISO_8824
 import ISO_8825
 import Testing

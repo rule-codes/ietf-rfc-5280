@@ -1,5 +1,6 @@
 // IETF_RFC_5280.PolicyMappings Tests.swift
 
+import Cardinal
 import ISO_8824
 import ISO_8825
 import Testing
@@ -109,9 +110,6 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.`Edge Case` {
     // SkipCerts ::= INTEGER (0..MAX)
     @Test
     func `A negative InhibitAnyPolicy is rejected`() {
-        #expect(throws: ISO.`8824`.Error.self) {
-            _ = try derBytes(of: IETF.RFC.`5280`.InhibitAnyPolicy(skipCerts: -1))
-        }
         #expect(throws: ISO.`8824`.Error.self) {
             _ = try IETF.RFC.`5280`.InhibitAnyPolicy(derEncoded: [0x02, 0x01, 0xFF])
         }

@@ -1,5 +1,6 @@
 // IETF_RFC_5280.BasicConstraints Tests.swift
 
+import Cardinal
 import ISO_8824
 import ISO_8825
 import Testing
@@ -61,9 +62,6 @@ extension `IETF.RFC.5280.BasicConstraints Tests`.Test.`Edge Case` {
     func `Rejects a negative pathLenConstraint`() {
         #expect(throws: ISO.`8824`.Error.self) {
             _ = try IETF.RFC.`5280`.BasicConstraints(derEncoded: [0x30, 0x06, 0x01, 0x01, 0xff, 0x02, 0x01, 0xff])
-        }
-        #expect(throws: ISO.`8824`.Error.self) {
-            _ = try derBytes(of: IETF.RFC.`5280`.BasicConstraints(isCA: true, pathLenConstraint: -1))
         }
     }
 
