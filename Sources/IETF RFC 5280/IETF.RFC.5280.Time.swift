@@ -24,26 +24,29 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.Time {
-    /// Creates the §4.1.2.5-conformant encoding choice for a calendar date:
-    /// `UTCTime` for 1950–2049, `GeneralizedTime` otherwise.
-    public init(year: Int, month: Int, day: Int, hours: Int, minutes: Int, seconds: Int) throws(ISO.`8824`.Error) {
-        if (1950...2049).contains(year) {
-            self = .utcTime(
-                try ISO.`8824`.UTCTime(year: year, month: month, day: day, hours: hours, minutes: minutes, seconds: seconds)
-            )
-        } else {
-            self = .generalTime(
-                try ISO.`8824`.GeneralizedTime(
-                    year: year,
-                    month: month,
-                    day: day,
-                    hours: hours,
-                    minutes: minutes,
-                    seconds: seconds,
-                    fractionalSeconds: 0
-                )
-            )
+    /// Creates the §4.1.2.5-conformant encoding choice for a time:
+    /// `UTCTime` for 1950–2049, `GeneralizedTime` otherwise. A time with
+    /// fractional seconds has no conformant encoding (§4.1.2.5.2) and is
+    /// rejected.
+    public init(_ time: ISO.`8824`.GeneralizedTime) throws(ISO.`8824`.Error) {
+        guard time.fractionalSeconds == 0 else {
+            throw ISO.`8824`.Error.invalidASN1Object(reason: "RFC 5280 times MUST NOT include fractional seconds")
         }
+        self =
+            if (1950...2049).contains(time.year) {
+                .utcTime(
+                    try ISO.`8824`.UTCTime(
+                        year: time.year,
+                        month: time.month,
+                        day: time.day,
+                        hours: time.hours,
+                        minutes: time.minutes,
+                        seconds: time.seconds
+                    )
+                )
+            } else {
+                .generalTime(time)
+            }
     }
 
     public var year: Int {

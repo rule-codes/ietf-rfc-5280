@@ -83,7 +83,7 @@ extension IETF.RFC.`5280`.CRLReason: CustomStringConvertible {
         case .removeFromCRL: "removeFromCRL"
         case .privilegeWithdrawn: "privilegeWithdrawn"
         case .aACompromise: "aACompromise"
-        case let reason: "CRLReason(rawValue: \(reason.rawValue))"
+        default: "CRLReason(rawValue: \(self.rawValue))"
         }
     }
 }
@@ -94,10 +94,12 @@ extension IETF.RFC.`5280`.CRLReason: ISO.`8825`.DER.ImplicitlyTaggable {
     }
 
     public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        self.rawValue = try Int(derEncoded: node, withIdentifier: identifier)
+        self.init(rawValue: try Int(derEncoded: node, withIdentifier: identifier))
     }
 
     public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
+        // swift-linter:disable:next chained rawvalue access
+        // REASON: the ENUMERATED serializer of this type is where its raw value meets the wire.
         try self.rawValue.serialize(into: &coder, withIdentifier: identifier)
     }
 }
@@ -120,12 +122,12 @@ extension IETF.RFC.`5280`.CRLReason {
     ///
     /// §5.3.1 criticality law: conforming CAs MUST mark this extension
     /// non-critical, hence the default.
-    public func makeExtension(critical: Bool = false) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)
         return IETF.RFC.`5280`.Extension(
             extnID: Self.extensionID,
-            critical: critical,
+            critical: criticality == .critical,
             extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
         )
     }

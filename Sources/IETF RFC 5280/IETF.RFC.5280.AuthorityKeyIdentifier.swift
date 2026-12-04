@@ -111,12 +111,12 @@ extension IETF.RFC.`5280`.AuthorityKeyIdentifier {
     ///
     /// §4.2.1.1 criticality law: conforming CAs MUST mark this extension
     /// non-critical, hence the default.
-    public func makeExtension(critical: Bool = false) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)
         return IETF.RFC.`5280`.Extension(
             extnID: Self.extensionID,
-            critical: critical,
+            critical: criticality == .critical,
             extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
         )
     }

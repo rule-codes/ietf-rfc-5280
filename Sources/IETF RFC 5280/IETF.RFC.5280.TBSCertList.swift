@@ -155,7 +155,7 @@ extension IETF.RFC.`5280`.TBSCertList: ISO.`8825`.DER.ImplicitlyTaggable {
     public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
         try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
             if let version = self.version {
-                try coder.serialize(version.rawValue)
+                try coder.serialize(version)
             }
             try coder.serialize(self.signature)
             try coder.serialize(self.issuer)

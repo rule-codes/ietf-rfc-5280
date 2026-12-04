@@ -41,8 +41,8 @@ private func makeSubjectPublicKeyInfo() throws(ISO.`8824`.Error) -> IETF.RFC.`52
 
 private func makeValidity() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Validity {
     IETF.RFC.`5280`.Validity(
-        notBefore: try IETF.RFC.`5280`.Time(year: 2026, month: 7, day: 23, hours: 0, minutes: 0, seconds: 0),
-        notAfter: try IETF.RFC.`5280`.Time(year: 2027, month: 7, day: 23, hours: 0, minutes: 0, seconds: 0)
+        notBefore: try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2026, month: 7, day: 23, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0)),
+        notAfter: try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2027, month: 7, day: 23, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
     )
 }
 
@@ -92,7 +92,7 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
             subject: try makeName(commonName: "Test Subject"),
             subjectPublicKeyInfo: try makeSubjectPublicKeyInfo(),
             extensions: [
-                try IETF.RFC.`5280`.BasicConstraints(isCA: false).makeExtension(critical: false)
+                try IETF.RFC.`5280`.BasicConstraints(isCA: false).makeExtension(criticality: .noncritical)
             ]
         )
         let bytes = try derBytes(of: tbs)

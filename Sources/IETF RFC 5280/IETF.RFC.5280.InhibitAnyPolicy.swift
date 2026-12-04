@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_8824
 public import ISO_8825
 
@@ -15,9 +16,9 @@ extension IETF.RFC.`5280` {
     public struct InhibitAnyPolicy: Hashable, Sendable {
         /// The number of additional non-self-issued certificates that may
         /// appear before `anyPolicy` is no longer permitted.
-        public var skipCerts: Int
+        public var skipCerts: Cardinal
 
-        public init(skipCerts: Int) {
+        public init(skipCerts: Cardinal) {
             self.skipCerts = skipCerts
         }
     }
@@ -29,18 +30,14 @@ extension IETF.RFC.`5280`.InhibitAnyPolicy: ISO.`8825`.DER.ImplicitlyTaggable {
     }
 
     public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        let skipCerts = try Int(derEncoded: node, withIdentifier: identifier)
-        guard skipCerts >= 0 else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "SkipCerts is INTEGER (0..MAX); got \(skipCerts)")
-        }
-        self.skipCerts = skipCerts
+        self.skipCerts = try IETF.RFC.`5280`.cardinal(
+            try Int(derEncoded: node, withIdentifier: identifier),
+            of: "SkipCerts"
+        )
     }
 
     public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        guard self.skipCerts >= 0 else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "SkipCerts is INTEGER (0..MAX); got \(self.skipCerts)")
-        }
-        try self.skipCerts.serialize(into: &coder, withIdentifier: identifier)
+        try IETF.RFC.`5280`.integer(self.skipCerts, of: "SkipCerts").serialize(into: &coder, withIdentifier: identifier)
     }
 }
 
@@ -62,12 +59,12 @@ extension IETF.RFC.`5280`.InhibitAnyPolicy {
     ///
     /// §4.2.1.14 criticality law: conforming CAs MUST mark this extension
     /// critical, hence the default.
-    public func makeExtension(critical: Bool = true) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)
         return IETF.RFC.`5280`.Extension(
             extnID: Self.extensionID,
-            critical: critical,
+            critical: criticality == .critical,
             extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
         )
     }

@@ -122,12 +122,12 @@ extension IETF.RFC.`5280`.NameConstraints {
     ///
     /// §4.2.1.10 criticality law: conforming CAs MUST mark this extension
     /// critical, hence the default.
-    public func makeExtension(critical: Bool = true) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)
         return IETF.RFC.`5280`.Extension(
             extnID: Self.extensionID,
-            critical: critical,
+            critical: criticality == .critical,
             extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
         )
     }

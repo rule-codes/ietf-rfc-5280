@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_8824
 public import ISO_8825
 
@@ -20,13 +21,13 @@ extension IETF.RFC.`5280` {
     public struct PolicyConstraints: Hashable, Sendable {
         /// Additional certificates that may appear before an explicit policy
         /// is required (`nil` means the field is absent).
-        public var requireExplicitPolicy: Int?
+        public var requireExplicitPolicy: Cardinal?
 
         /// Additional certificates that may appear before policy mapping is
         /// no longer permitted (`nil` means the field is absent).
-        public var inhibitPolicyMapping: Int?
+        public var inhibitPolicyMapping: Cardinal?
 
-        public init(requireExplicitPolicy: Int? = nil, inhibitPolicyMapping: Int? = nil) {
+        public init(requireExplicitPolicy: Cardinal? = nil, inhibitPolicyMapping: Cardinal? = nil) {
             self.requireExplicitPolicy = requireExplicitPolicy
             self.inhibitPolicyMapping = inhibitPolicyMapping
         }
@@ -40,21 +41,22 @@ extension IETF.RFC.`5280`.PolicyConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
 
     public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
         self = try ISO.`8825`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> Self in
-            let requireExplicitPolicy: Int? = try ISO.`8825`.DER.optionalImplicitlyTagged(
+            let requireExplicitPolicy: Cardinal? = try ISO.`8825`.DER.optionalImplicitlyTagged(
                 &nodes,
                 tag: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)
-            )
-            let inhibitPolicyMapping: Int? = try ISO.`8825`.DER.optionalImplicitlyTagged(
+            ).map { (value: Int) throws(ISO.`8824`.Error) -> Cardinal in
+                try IETF.RFC.`5280`.cardinal(value, of: "SkipCerts")
+            }
+            let inhibitPolicyMapping: Cardinal? = try ISO.`8825`.DER.optionalImplicitlyTagged(
                 &nodes,
                 tag: ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
-            )
+            ).map { (value: Int) throws(ISO.`8824`.Error) -> Cardinal in
+                try IETF.RFC.`5280`.cardinal(value, of: "SkipCerts")
+            }
             guard requireExplicitPolicy != nil || inhibitPolicyMapping != nil else {
                 throw ISO.`8824`.Error.invalidASN1Object(
                     reason: "PolicyConstraints must contain at least one of requireExplicitPolicy and inhibitPolicyMapping"
                 )
-            }
-            for skipCerts in [requireExplicitPolicy, inhibitPolicyMapping].compactMap({ $0 }) where skipCerts < 0 {
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "SkipCerts is INTEGER (0..MAX); got \(skipCerts)")
             }
             return Self(requireExplicitPolicy: requireExplicitPolicy, inhibitPolicyMapping: inhibitPolicyMapping)
         }
@@ -66,16 +68,19 @@ extension IETF.RFC.`5280`.PolicyConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
                 reason: "PolicyConstraints must contain at least one of requireExplicitPolicy and inhibitPolicyMapping"
             )
         }
-        for skipCerts in [self.requireExplicitPolicy, self.inhibitPolicyMapping].compactMap({ $0 }) where skipCerts < 0 {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "SkipCerts is INTEGER (0..MAX); got \(skipCerts)")
+        let requireExplicitPolicy = try self.requireExplicitPolicy.map { (value: Cardinal) throws(ISO.`8824`.Error) -> Int in
+            try IETF.RFC.`5280`.integer(value, of: "SkipCerts")
+        }
+        let inhibitPolicyMapping = try self.inhibitPolicyMapping.map { (value: Cardinal) throws(ISO.`8824`.Error) -> Int in
+            try IETF.RFC.`5280`.integer(value, of: "SkipCerts")
         }
         try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
             try coder.serializeOptionalImplicitlyTagged(
-                self.requireExplicitPolicy,
+                requireExplicitPolicy,
                 withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)
             )
             try coder.serializeOptionalImplicitlyTagged(
-                self.inhibitPolicyMapping,
+                inhibitPolicyMapping,
                 withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
             )
         }
@@ -100,12 +105,12 @@ extension IETF.RFC.`5280`.PolicyConstraints {
     ///
     /// §4.2.1.11 criticality law: conforming CAs MUST mark this extension
     /// critical, hence the default.
-    public func makeExtension(critical: Bool = true) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)
         return IETF.RFC.`5280`.Extension(
             extnID: Self.extensionID,
-            critical: critical,
+            critical: criticality == .critical,
             extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
         )
     }

@@ -125,7 +125,7 @@ extension IETF.RFC.`5280`.TBSCertificate: ISO.`8825`.DER.ImplicitlyTaggable {
     public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
         try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
             if self.version != .v1 {
-                try coder.serialize(self.version.rawValue, explicitlyTaggedWithTagNumber: 0, tagClass: .contextSpecific)
+                try coder.serialize(self.version, explicitlyTaggedWithTagNumber: 0, tagClass: .contextSpecific)
             }
             try coder.serialize(self.serialNumber)
             try coder.serialize(self.signature)

@@ -71,7 +71,7 @@ extension `IETF.RFC.5280.SubjectAlternativeName Tests`.Test.`Edge Case` {
         #expect(certificateExtension.extnID == IETF.RFC.`5280`.Extension.ID.subjectAlternativeName)
         #expect(try IETF.RFC.`5280`.SubjectAlternativeName(certificateExtension) == san)
 
-        let critical = try san.makeExtension(critical: true)
+        let critical = try san.makeExtension(criticality: .critical)
         #expect(critical.critical)
     }
 }

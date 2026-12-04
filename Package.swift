@@ -41,6 +41,8 @@ let package = Package(
         // with an independent Byte-domain judgment, so the previously-deferred
         // Byte primitives dep is now taken (canonical URL per [PKG-DEP-009]).
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        // INTEGER (0..MAX) fields (pathLenConstraint, BaseDistance, SkipCerts) are Cardinal.
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
     ],
     targets: [
         .target(
@@ -53,6 +55,7 @@ let package = Package(
                 .product(name: "RFC 791", package: "ietf-rfc-791"),
                 .product(name: "RFC 4291", package: "ietf-rfc-4291"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .testTarget(

@@ -58,7 +58,7 @@ extension `IETF.RFC.5280.Time Tests`.Test.Unit {
     // RFC 5280 §4.1.2.5: dates through 2049 MUST be UTCTime
     @Test
     func `Cutover chooses UTCTime through 2049`() throws {
-        let time = try IETF.RFC.`5280`.Time(year: 2049, month: 12, day: 31, hours: 23, minutes: 59, seconds: 59)
+        let time = try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2049, month: 12, day: 31, hours: 23, minutes: 59, seconds: 59, fractionalSeconds: 0))
         guard case .utcTime = time else {
             Issue.record("2049 must encode as UTCTime")
             return
@@ -69,7 +69,7 @@ extension `IETF.RFC.5280.Time Tests`.Test.Unit {
     // RFC 5280 §4.1.2.5: dates in 2050 or later MUST be GeneralizedTime
     @Test
     func `Cutover chooses GeneralizedTime from 2050`() throws {
-        let time = try IETF.RFC.`5280`.Time(year: 2050, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0)
+        let time = try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2050, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
         guard case .generalTime = time else {
             Issue.record("2050 must encode as GeneralizedTime")
             return
@@ -79,8 +79,8 @@ extension `IETF.RFC.5280.Time Tests`.Test.Unit {
 
     @Test
     func `Comparable orders across the arms`() throws {
-        let before = try IETF.RFC.`5280`.Time(year: 2049, month: 12, day: 31, hours: 23, minutes: 59, seconds: 59)
-        let after = try IETF.RFC.`5280`.Time(year: 2050, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0)
+        let before = try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2049, month: 12, day: 31, hours: 23, minutes: 59, seconds: 59, fractionalSeconds: 0))
+        let after = try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2050, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
         #expect(before < after)
         #expect(!(after < before))
     }
@@ -108,7 +108,7 @@ extension `IETF.RFC.5280.Time Tests`.Test.`Edge Case` {
 
     @Test
     func `Pre-1950 dates require GeneralizedTime`() throws {
-        let time = try IETF.RFC.`5280`.Time(year: 1949, month: 6, day: 1, hours: 0, minutes: 0, seconds: 0)
+        let time = try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 1949, month: 6, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
         guard case .generalTime = time else {
             Issue.record("1949 cannot be represented as UTCTime")
             return

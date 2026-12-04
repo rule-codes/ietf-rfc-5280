@@ -1,3 +1,4 @@
+public import Cardinal
 public import ISO_8824
 public import ISO_8825
 
@@ -18,9 +19,9 @@ extension IETF.RFC.`5280` {
 
         /// The maximum number of non-self-issued intermediate certificates
         /// that may follow this certificate in a valid certification path.
-        public var pathLenConstraint: Int?
+        public var pathLenConstraint: Cardinal?
 
-        public init(isCA: Bool, pathLenConstraint: Int? = nil) {
+        public init(isCA: Bool, pathLenConstraint: Cardinal? = nil) {
             self.isCA = isCA
             self.pathLenConstraint = pathLenConstraint
         }
@@ -35,11 +36,9 @@ extension IETF.RFC.`5280`.BasicConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
     public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
         self = try ISO.`8825`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> Self in
             let isCA = try ISO.`8825`.DER.decodeDefault(&nodes, defaultValue: false)
-            let pathLenConstraint: Int? = try ISO.`8825`.DER.optionalImplicitlyTagged(&nodes)
-            if let pathLenConstraint {
-                guard pathLenConstraint >= 0 else {
-                    throw ISO.`8824`.Error.invalidASN1Object(reason: "pathLenConstraint is INTEGER (0..MAX); got \(pathLenConstraint)")
-                }
+            let pathLenConstraint: Cardinal? = try ISO.`8825`.DER.optionalImplicitlyTagged(&nodes).map {
+                (value: Int) throws(ISO.`8824`.Error) -> Cardinal in
+                try IETF.RFC.`5280`.cardinal(value, of: "pathLenConstraint")
             }
             return Self(isCA: isCA, pathLenConstraint: pathLenConstraint)
         }
@@ -51,10 +50,7 @@ extension IETF.RFC.`5280`.BasicConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
                 try coder.serialize(true)
             }
             if let pathLenConstraint = self.pathLenConstraint {
-                guard pathLenConstraint >= 0 else {
-                    throw ISO.`8824`.Error.invalidASN1Object(reason: "pathLenConstraint is INTEGER (0..MAX); got \(pathLenConstraint)")
-                }
-                try coder.serialize(pathLenConstraint)
+                try coder.serialize(IETF.RFC.`5280`.integer(pathLenConstraint, of: "pathLenConstraint"))
             }
         }
     }
@@ -78,12 +74,12 @@ extension IETF.RFC.`5280`.BasicConstraints {
     ///
     /// §4.2.1.9 criticality law: CA certificates whose key validates
     /// signatures MUST mark this extension critical, hence the default.
-    public func makeExtension(critical: Bool = true) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)
         return IETF.RFC.`5280`.Extension(
             extnID: Self.extensionID,
-            critical: critical,
+            critical: criticality == .critical,
             extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
         )
     }

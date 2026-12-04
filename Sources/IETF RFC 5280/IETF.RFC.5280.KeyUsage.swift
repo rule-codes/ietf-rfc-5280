@@ -124,14 +124,17 @@ extension IETF.RFC.`5280`.KeyUsage: ISO.`8825`.DER.ImplicitlyTaggable {
         if self.rawValue == 0 {
             bits = try ISO.`8824`.BitString(bytes: [], paddingBits: 0)
         } else {
+            // swift-linter:disable:next chained rawvalue access
+            // REASON: the named-bit encoder of this type is where its raw bits meet the wire.
             let highestSetBit = 15 - self.rawValue.trailingZeroBitCount
-            if highestSetBit <= 7 {
-                bits = try ISO.`8824`.BitString(
-                    bytes: [UInt8(self.rawValue >> 8)],
-                    paddingBits: 7 - highestSetBit
-                )
-            } else {
-                bits = try ISO.`8824`.BitString(
+            bits =
+                if highestSetBit <= 7 {
+                    try ISO.`8824`.BitString(
+                        bytes: [UInt8(self.rawValue >> 8)],
+                        paddingBits: 7 - highestSetBit
+                    )
+                } else {
+                    try ISO.`8824`.BitString(
                     bytes: [UInt8(self.rawValue >> 8), UInt8(truncatingIfNeeded: self.rawValue)],
                     paddingBits: 15 - highestSetBit
                 )
@@ -159,12 +162,12 @@ extension IETF.RFC.`5280`.KeyUsage {
     ///
     /// §4.2.1.3 criticality law: when used, this extension SHOULD be
     /// critical, hence the default.
-    public func makeExtension(critical: Bool = true) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)
         return IETF.RFC.`5280`.Extension(
             extnID: Self.extensionID,
-            critical: critical,
+            critical: criticality == .critical,
             extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
         )
     }

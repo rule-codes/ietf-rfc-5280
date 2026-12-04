@@ -71,12 +71,12 @@ extension IETF.RFC.`5280`.SubjectAlternativeName {
     /// §4.2.1.6 criticality law: SHOULD be non-critical, unless the
     /// certificate's subject is empty, in which case it MUST be critical —
     /// pass `critical: true` for empty-subject certificates.
-    public func makeExtension(critical: Bool = false) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)
         return IETF.RFC.`5280`.Extension(
             extnID: Self.extensionID,
-            critical: critical,
+            critical: criticality == .critical,
             extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
         )
     }

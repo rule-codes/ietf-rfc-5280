@@ -1,3 +1,6 @@
+public import ISO_8824
+public import ISO_8825
+
 extension IETF.RFC.`5280`.Certificate {
     /// `Version ::= INTEGER { v1(0), v2(1), v3(2) }` (RFC 5280 §4.1.2.1).
     ///
@@ -29,6 +32,20 @@ extension IETF.RFC.`5280`.Certificate.Version {
 
     public static func < (lhs: Self, rhs: Self) -> Bool {
         lhs.rawValue < rhs.rawValue
+    }
+}
+
+extension IETF.RFC.`5280`.Certificate.Version: ISO.`8825`.DER.ImplicitlyTaggable {
+    public static var defaultIdentifier: ISO.`8824`.Identifier {
+        .integer
+    }
+
+    public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
+        self.init(rawValue: try Int(derEncoded: node, withIdentifier: identifier))
+    }
+
+    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
+        try self.rawValue.serialize(into: &coder, withIdentifier: identifier)
     }
 }
 
