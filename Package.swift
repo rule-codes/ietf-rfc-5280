@@ -51,9 +51,9 @@ let package = Package(
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "ISO 8824", package: "iso-8824"),
                 .product(name: "ISO 8825", package: "iso-8825"),
-                .product(name: "RFC 1123", package: "ietf-rfc-1123"),
-                .product(name: "RFC 791", package: "ietf-rfc-791"),
-                .product(name: "RFC 4291", package: "ietf-rfc-4291"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
+                .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
+                .product(name: "IETF RFC 4291", package: "ietf-rfc-4291"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
             ]
@@ -61,12 +61,12 @@ let package = Package(
         .testTarget(
             name: "IETF RFC 5280 Tests",
             dependencies: [
-                .product(name: "RFC 791", package: "ietf-rfc-791"),
-                .product(name: "RFC 4291", package: "ietf-rfc-4291"),
+                .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
+                .product(name: "IETF RFC 4291", package: "ietf-rfc-4291"),
                 .product(name: "ISO 8825", package: "iso-8825"),
                 .product(name: "ISO 8824", package: "iso-8824"),
                 .target(name: "IETF RFC 5280"),
-                .product(name: "RFC 791 Standard Library Integration", package: "ietf-rfc-791"),
+                .product(name: "IETF RFC 791 Standard Library Integration", package: "ietf-rfc-791"),
                 .product(name: "Cardinal", package: "cardinal"),
             ]
         ),

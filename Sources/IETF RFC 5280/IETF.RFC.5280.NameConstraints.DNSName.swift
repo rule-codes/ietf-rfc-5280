@@ -1,4 +1,4 @@
-public import RFC_1123
+public import IETF_RFC_1123
 
 extension IETF.RFC.`5280`.NameConstraints {
     /// The §4.2.1.10 constraint-matching law for the `dNSName` name form.
