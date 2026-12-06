@@ -96,7 +96,7 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.`Edge Case` {
     // KeyUsage named bits stop at decipherOnly(8)
     @Test
     func `Bits beyond decipherOnly are refused on serialize as on parse`() {
-        (9...15).forEach { bit in
+        for bit in (9...15) {
             #expect(throws: ISO.`8824`.Error.self, "bit \(bit)") {
                 _ = try derBytes(of: IETF.RFC.`5280`.KeyUsage(rawValue: 0x8000 >> UInt16(bit)))
             }

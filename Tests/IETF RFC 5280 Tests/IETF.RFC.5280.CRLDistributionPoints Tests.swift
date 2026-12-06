@@ -153,7 +153,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
 
     @Test
     func `ReasonFlags refuses bits beyond aACompromise on serialize`() {
-        (9...15).forEach { bit in
+        for bit in (9...15) {
             #expect(throws: ISO.`8824`.Error.self, "bit \(bit)") {
                 _ = try derBytes(of: IETF.RFC.`5280`.ReasonFlags(rawValue: 0x8000 >> UInt16(bit)))
             }

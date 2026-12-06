@@ -1,7 +1,7 @@
 private import Byte
-public import ISO_8824
 public import IETF_RFC_4291
 public import IETF_RFC_791
+public import ISO_8824
 
 extension IETF.RFC.`5280`.NameConstraints {
     /// The §4.2.1.10 constraint form for the `iPAddress` name form: an
