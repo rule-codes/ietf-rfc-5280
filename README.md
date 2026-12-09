@@ -1,6 +1,6 @@
 # ietf-rfc-5280
 
-Use this package when you read or write the DER structures of X.509 certificates and certificate revocation lists as profiled by RFC 5280, and need to know which parts of a value the profile allows. Start from `IETF.RFC.`5280`.TBSCertificate` for the to-be-signed certificate and `IETF.RFC.`5280`.CertificateList` for a signed CRL. Read a certificate extension through its typed value, such as `IETF.RFC.`5280`.BasicConstraints` or `IETF.RFC.`5280`.SubjectAlternativeName`, built from the generic `IETF.RFC.`5280`.Extension`. The package does not verify signatures, build or validate certification paths, or model the outer signed certificate. ASN.1 values come from swift-iso-8824 and DER encoding from swift-iso-8825.
+Use this package when you read or write the DER structures of X.509 certificates and certificate revocation lists as profiled by RFC 5280, and need to know which parts of a value the profile allows. Start from `IETF.RFC.`5280`.TBSCertificate` for the to-be-signed certificate and `IETF.RFC.`5280`.CertificateList` for a signed CRL. Read a certificate extension through its typed value, such as `IETF.RFC.`5280`.BasicConstraints` or `IETF.RFC.`5280`.SubjectAlternativeName`, built from the generic `IETF.RFC.`5280`.Extension`. The package does not verify signatures, build or validate certification paths, or model the outer signed certificate. ASN.1 values come from iso-8824 and DER encoding from iso-8825.
 
 ## Laws
 
