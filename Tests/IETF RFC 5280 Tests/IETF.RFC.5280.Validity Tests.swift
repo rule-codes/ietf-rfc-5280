@@ -1,5 +1,3 @@
-// IETF_RFC_5280.Validity Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,8 +14,6 @@ extension `IETF.RFC.5280.Validity Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.Validity Tests`.Test.Unit {
 
     @Test
@@ -31,11 +27,8 @@ extension `IETF.RFC.5280.Validity Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.Validity Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.1.2.5: no well-defined expiration is 99991231235959Z
     @Test
     func `Recognizes the 9999-12-31 sentinel`() throws {
         let validity = IETF.RFC.`5280`.Validity(

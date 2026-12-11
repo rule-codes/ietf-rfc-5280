@@ -1,5 +1,3 @@
-// IETF_RFC_5280.Time Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.Time Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.Time Tests`.Test.Unit {
 
-    // RFC 5280 §4.1.2.5.1: UTCTime "260723120000Z"
     @Test
     func `Parses UTCTime and reserializes identically`() throws {
         let fixture: [UInt8] = [
@@ -39,7 +34,6 @@ extension `IETF.RFC.5280.Time Tests`.Test.Unit {
         #expect(try derBytes(of: time) == fixture)
     }
 
-    // RFC 5280 §4.1.2.5.2: GeneralizedTime "20500101000000Z"
     @Test
     func `Parses GeneralizedTime and reserializes identically`() throws {
         let fixture: [UInt8] = [
@@ -55,7 +49,6 @@ extension `IETF.RFC.5280.Time Tests`.Test.Unit {
         #expect(try derBytes(of: time) == fixture)
     }
 
-    // RFC 5280 §4.1.2.5: dates through 2049 MUST be UTCTime
     @Test
     func `Cutover chooses UTCTime through 2049`() throws {
         let time = try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2049, month: 12, day: 31, hours: 23, minutes: 59, seconds: 59, fractionalSeconds: 0))
@@ -66,7 +59,6 @@ extension `IETF.RFC.5280.Time Tests`.Test.Unit {
         #expect(time.isRFC5280Conformant)
     }
 
-    // RFC 5280 §4.1.2.5: dates in 2050 or later MUST be GeneralizedTime
     @Test
     func `Cutover chooses GeneralizedTime from 2050`() throws {
         let time = try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2050, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
@@ -86,11 +78,8 @@ extension `IETF.RFC.5280.Time Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.Time Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.1.2.5.1: YY >= 50 is 19YY, YY < 50 is 20YY
     @Test
     func `UTCTime two-digit pivot`() throws {
         let fiftyFixture: [UInt8] = [
@@ -116,7 +105,6 @@ extension `IETF.RFC.5280.Time Tests`.Test.`Edge Case` {
         #expect(time.isRFC5280Conformant)
     }
 
-    // RFC 5280 §4.1.2.5: a GeneralizedTime inside the UTCTime range violates the cutover
     @Test
     func `GeneralizedTime inside the UTCTime range is nonconformant`() throws {
         let time = IETF.RFC.`5280`.Time.generalTime(
@@ -127,7 +115,6 @@ extension `IETF.RFC.5280.Time Tests`.Test.`Edge Case` {
 
     @Test
     func `Rejects a non-time field`() {
-        // An INTEGER node is neither UTCTime nor GeneralizedTime.
         #expect(throws: ISO.`8824`.Error.self) {
             _ = try IETF.RFC.`5280`.Time(derEncoded: [0x02, 0x01, 0x00])
         }

@@ -2,19 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `SubjectDirectoryAttributes ::= SEQUENCE SIZE (1..MAX) OF Attribute`
-    /// (RFC 5280 §4.2.1.8).
-    ///
-    /// Conveys identification attributes of the subject — nationality, age,
-    /// and the like. The profile defines no attribute types of its own here
-    /// and the extension is not used for path validation.
-    ///
-    /// Criticality law: conforming CAs MUST mark this extension as
-    /// non-critical.
-    public struct SubjectDirectoryAttributes: Hashable, Sendable {
-        /// The subject's directory attributes, in wire order. Must contain
-        /// at least one; the SIZE (1..MAX) bound is enforced at the wire
-        /// boundary.
+    @frozen public struct SubjectDirectoryAttributes: Hashable, Sendable {
         public var attributes: [IETF.RFC.`5280`.Attribute]
 
         public init(_ attributes: [IETF.RFC.`5280`.Attribute]) {
@@ -57,12 +45,10 @@ extension IETF.RFC.`5280`.SubjectDirectoryAttributes: ISO.`8825`.DER.ImplicitlyT
 }
 
 extension IETF.RFC.`5280`.SubjectDirectoryAttributes {
-    /// `id-ce-subjectDirectoryAttributes` (§4.2.1.8).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.subjectDirectoryAttributes
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-subjectDirectoryAttributes, got \(certificateExtension.extnID)")
@@ -70,10 +56,6 @@ extension IETF.RFC.`5280`.SubjectDirectoryAttributes {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §4.2.1.8 criticality law: conforming CAs MUST mark this extension
-    /// non-critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

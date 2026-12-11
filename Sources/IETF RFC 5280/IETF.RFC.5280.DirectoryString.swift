@@ -2,18 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `DirectoryString ::= CHOICE { teletexString TeletexString,
-    /// printableString PrintableString, universalString UniversalString,
-    /// utf8String UTF8String, bmpString BMPString }` (RFC 5280 §4.1.2.4).
-    ///
-    /// Profile law: CAs conforming to this profile MUST use either
-    /// `PrintableString` or `UTF8String` when encoding attributes of type
-    /// `DirectoryString` (the TeletexString/BMPString/UniversalString arms
-    /// exist to tolerate legacy certificates on parse). New encoders should
-    /// use ``printableString(_:)`` when the value fits and
-    /// ``utf8String(_:)`` otherwise; ``isRFC5280Preferred`` reports which
-    /// arm a parsed value used.
-    public enum DirectoryString: Hashable, Sendable {
+    @frozen public enum DirectoryString: Hashable, Sendable {
         case teletexString(ISO.`8824`.TeletexString)
         case printableString(ISO.`8824`.PrintableString)
         case universalString(ISO.`8824`.UniversalString)
@@ -23,8 +12,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.DirectoryString {
-    /// Whether this value uses one of the two arms the profile permits
-    /// new CAs to emit (`PrintableString` or `UTF8String`).
     public var isRFC5280Preferred: Bool {
         switch self {
         case .printableString, .utf8String: true

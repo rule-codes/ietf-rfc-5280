@@ -1,5 +1,3 @@
-// IETF_RFC_5280.CertificatePolicies Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,15 +14,11 @@ extension `IETF.RFC.5280.CertificatePolicies Tests` {
     }
 }
 
-// A policy OID from the example arc used throughout RFC 5280's own text.
 private let examplePolicy: ISO.`8824`.ObjectIdentifier = [2, 16, 840, 1, 101, 3, 2, 1, 48, 1]
 private let otherPolicy: ISO.`8824`.ObjectIdentifier = [2, 16, 840, 1, 101, 3, 2, 1, 48, 2]
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
 
-    // RFC 5280 §4.2.1.4: the common case is an OID with no qualifiers
     @Test
     func `A bare policy OID round-trips`() throws {
         let policies = IETF.RFC.`5280`.CertificatePolicies([
@@ -73,7 +67,6 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
         #expect(try qualifier.userNotice() == notice)
     }
 
-    // RFC 5280 §4.2.1.4: anyPolicy is { id-ce-certificatePolicies 0 }
     @Test
     func `anyPolicy is recognised`() {
         #expect(IETF.RFC.`5280`.PolicyInformation.ID.anyPolicy == [2, 5, 29, 32, 0])
@@ -88,7 +81,6 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
         )
     }
 
-    // §4.2.1.4 criticality: SHOULD be non-critical
     @Test
     func `The extension bridge defaults to non-critical`() throws {
         let policies = IETF.RFC.`5280`.CertificatePolicies([
@@ -102,11 +94,8 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.`Edge Case` {
 
-    // §4.2.1.4: SEQUENCE SIZE (1..MAX)
     @Test
     func `An empty policy sequence is rejected`() {
         #expect(throws: ISO.`8824`.Error.self) {
@@ -117,7 +106,6 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.`Edge Case` {
         }
     }
 
-    // §4.2.1.4: policyQualifiers is SEQUENCE SIZE (1..MAX) when present
     @Test
     func `An empty qualifier sequence is rejected on serialize`() {
         let policies = IETF.RFC.`5280`.CertificatePolicies([
@@ -128,7 +116,6 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.`Edge Case` {
         }
     }
 
-    // §4.2.1.4: a policy OID must not appear twice
     @Test
     func `Duplicate policy OIDs are reported`() {
         let duplicated = IETF.RFC.`5280`.CertificatePolicies([
@@ -144,8 +131,6 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.`Edge Case` {
         #expect(!distinct.hasDuplicatePolicies)
     }
 
-    // Every preserved profile violation must be reachable through a
-    // predicate, so a fail-closed policy layer can reject it.
     @Test
     func `The aggregate predicate folds duplicates and qualifier types`() throws {
         let conformant = IETF.RFC.`5280`.CertificatePolicies([
@@ -174,7 +159,6 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.`Edge Case` {
         #expect(!(try #require(unknownQualifier.policies.first).isRFC5280Conformant))
     }
 
-    // A qualifier type outside the two the profile defines is preserved
     @Test
     func `An unknown qualifier type is preserved but flagged`() throws {
         let qualifier = IETF.RFC.`5280`.PolicyQualifierInfo(

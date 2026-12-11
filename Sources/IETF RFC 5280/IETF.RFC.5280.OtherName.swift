@@ -2,13 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `OtherName ::= SEQUENCE { type-id OBJECT IDENTIFIER,
-    /// value [0] EXPLICIT ANY DEFINED BY type-id }` (RFC 5280 §4.2.1.6).
-    public struct OtherName: Hashable, Sendable {
-        /// The OBJECT IDENTIFIER naming the value's syntax.
+    @frozen public struct OtherName: Hashable, Sendable {
         public var typeID: ISO.`8824`.ObjectIdentifier
 
-        /// The type-defined value, exactly as encoded.
         public var value: ISO.`8825`.`Any`
 
         public init(typeID: ISO.`8824`.ObjectIdentifier, value: ISO.`8825`.`Any`) {

@@ -1,5 +1,3 @@
-// IETF_RFC_5280.NameConstraints Tests.swift
-
 import Cardinal
 import ISO_8824
 import ISO_8825
@@ -17,11 +15,8 @@ extension `IETF.RFC.5280.NameConstraints Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.NameConstraints Tests`.Test.Unit {
 
-    // RFC 5280 §4.2.1.10: a permitted dNSName subtree
     @Test
     func `Serializes a permitted dNSName subtree to the known DER bytes`() throws {
         let constraints = IETF.RFC.`5280`.NameConstraints(
@@ -63,11 +58,8 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.NameConstraints Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.2.1.10: the extension must not be an empty sequence
     @Test
     func `An empty NameConstraints is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.Error.self) {
@@ -78,7 +70,6 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.`Edge Case` {
         }
     }
 
-    // RFC 5280 §4.2.1.10: GeneralSubtrees is SEQUENCE SIZE (1..MAX)
     @Test
     func `An empty subtree list is refused on serialize as on parse`() {
         let subtree = IETF.RFC.`5280`.GeneralSubtree(base: .dNSName(ISO.`8824`.IA5String("example.com")))
@@ -93,7 +84,6 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.`Edge Case` {
         }
     }
 
-    // A non-default minimum survives a round-trip (wire fidelity beyond the profile)
     @Test
     func `Non-default base distances round-trip`() throws {
         let constraints = IETF.RFC.`5280`.NameConstraints(
@@ -104,7 +94,6 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.`Edge Case` {
         #expect(try roundTrips(constraints))
     }
 
-    // RFC 5280 §4.2.1.10: BaseDistance is INTEGER (0..MAX)
     @Test
     func `A negative base distance is refused on parse`() {
         #expect(throws: ISO.`8824`.Error.self) {
@@ -115,8 +104,6 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.`Edge Case` {
         }
     }
 
-    // Non-conformant base distances are preserved for wire fidelity, so the
-    // aggregate predicate is how a fail-closed policy layer reaches them.
     @Test
     func `The aggregate predicate reports non-conformant subtrees`() throws {
         let conformant = IETF.RFC.`5280`.NameConstraints(
@@ -147,7 +134,6 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.`Edge Case` {
         #expect(!presentMaximum.isRFC5280Conformant)
     }
 
-    // RFC 5280 §4.2.1.10 bridge law: MUST be critical
     @Test
     func `The extension bridge defaults to critical`() throws {
         let constraints = IETF.RFC.`5280`.NameConstraints(

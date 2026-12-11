@@ -1,5 +1,3 @@
-// IETF_RFC_5280.AuthorityInformationAccess Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.Unit {
 
-    // RFC 5280 §4.2.2.1: OCSP responder location as a URI
     @Test
     func `Serializes an OCSP access description to the known DER bytes`() throws {
         let aia = IETF.RFC.`5280`.AuthorityInformationAccess([
@@ -63,11 +58,8 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.2.2.1: SEQUENCE SIZE (1..MAX)
     @Test
     func `An empty AIA is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.Error.self) {
@@ -78,7 +70,6 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.`Edge Case` {
         }
     }
 
-    // RFC 5280 §4.2.2.1 bridge law: MUST be non-critical
     @Test
     func `The extension bridge defaults to non-critical`() throws {
         let aia = IETF.RFC.`5280`.AuthorityInformationAccess([

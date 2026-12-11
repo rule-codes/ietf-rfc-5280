@@ -2,30 +2,11 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280`.TBSCertList {
-    /// One entry of `revokedCertificates SEQUENCE OF SEQUENCE {
-    /// userCertificate CertificateSerialNumber, revocationDate Time,
-    /// crlEntryExtensions Extensions OPTIONAL }` (RFC 5280 §5.1.2.6).
-    ///
-    /// The ASN.1 entry is an anonymous inner SEQUENCE, so it is named here
-    /// for the nest rather than mirroring a spec token.
-    ///
-    /// Version law: if `crlEntryExtensions` is present, the CRL's version
-    /// MUST be v2 — see ``IETF_RFC_5280/TBSCertList/minimumRequiredVersion``.
-    /// The entry extensions themselves are §5.3 surfaces: `reasonCode`
-    /// (``IETF_RFC_5280/CRLReason``), `invalidityDate`
-    /// (``IETF_RFC_5280/InvalidityDate``) and `certificateIssuer`
-    /// (``IETF_RFC_5280/CertificateIssuer``).
-    public struct RevokedCertificate: Hashable, Sendable {
-        /// The serial number of the revoked certificate.
+    @frozen public struct RevokedCertificate: Hashable, Sendable {
         public var userCertificate: IETF.RFC.`5280`.Certificate.SerialNumber
 
-        /// The date on which the revocation occurred.
         public var revocationDate: IETF.RFC.`5280`.Time
 
-        /// The CRL entry extensions.
-        ///
-        /// `Extensions ::= SEQUENCE SIZE (1..MAX) OF Extension`, so an empty
-        /// array encodes as an absent field.
         public var crlEntryExtensions: [IETF.RFC.`5280`.Extension]
 
         public init(

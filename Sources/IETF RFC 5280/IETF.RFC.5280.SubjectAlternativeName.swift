@@ -2,19 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `SubjectAltName ::= GeneralNames` with `GeneralNames ::= SEQUENCE
-    /// SIZE (1..MAX) OF GeneralName` (RFC 5280 §4.2.1.6).
-    ///
-    /// Criticality law: when the certificate's `subject` is an empty
-    /// sequence, this extension MUST be present and MUST be critical;
-    /// otherwise conforming CAs SHOULD mark it non-critical. Value law:
-    /// name forms MUST NOT be empty (for example a zero-length `dNSName`
-    /// or the space-only legacy convention MUST NOT be used), and address
-    /// or name values MUST use their canonical wire forms as documented on
-    /// ``IETF_RFC_5280/GeneralName``.
-    public struct SubjectAlternativeName: Hashable, Sendable {
-        /// The alternative names, in wire order. Must contain at least one
-        /// name; the SIZE (1..MAX) bound is enforced at the wire boundary.
+    @frozen public struct SubjectAlternativeName: Hashable, Sendable {
         public var names: [IETF.RFC.`5280`.GeneralName]
 
         public init(_ names: [IETF.RFC.`5280`.GeneralName]) {
@@ -53,12 +41,10 @@ extension IETF.RFC.`5280`.SubjectAlternativeName: ISO.`8825`.DER.ImplicitlyTagga
 }
 
 extension IETF.RFC.`5280`.SubjectAlternativeName {
-    /// `id-ce-subjectAltName` (§4.2.1.6).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.subjectAlternativeName
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-subjectAltName, got \(certificateExtension.extnID)")
@@ -66,11 +52,6 @@ extension IETF.RFC.`5280`.SubjectAlternativeName {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §4.2.1.6 criticality law: SHOULD be non-critical, unless the
-    /// certificate's subject is empty, in which case it MUST be critical —
-    /// pass `critical: true` for empty-subject certificates.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

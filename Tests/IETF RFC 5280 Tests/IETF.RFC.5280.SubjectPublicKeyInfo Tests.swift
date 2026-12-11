@@ -1,5 +1,3 @@
-// IETF_RFC_5280.SubjectPublicKeyInfo Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -15,11 +13,8 @@ extension `IETF.RFC.5280.SubjectPublicKeyInfo Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.SubjectPublicKeyInfo Tests`.Test.Unit {
 
-    // RFC 5480 §2: id-ecPublicKey with a named-curve parameter
     @Test
     func `Round-trips an EC subject public key info`() throws {
         let spki = IETF.RFC.`5280`.SubjectPublicKeyInfo(

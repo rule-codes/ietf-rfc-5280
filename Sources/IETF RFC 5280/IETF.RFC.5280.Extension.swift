@@ -2,25 +2,11 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `Extension ::= SEQUENCE { extnID OBJECT IDENTIFIER, critical BOOLEAN
-    /// DEFAULT FALSE, extnValue OCTET STRING }` (RFC 5280 §4.2).
-    ///
-    /// The `extnValue` OCTET STRING wraps the DER encoding of the
-    /// extension-specific value. Criticality law: a certificate-using system
-    /// MUST reject a certificate containing a critical extension it does not
-    /// recognize, and MUST process every recognized extension regardless of
-    /// criticality. DER law: `critical` is `DEFAULT FALSE`, so a false value
-    /// MUST be omitted from the encoding (and an encoded false is rejected
-    /// on parse by the substrate's DEFAULT handling).
-    public struct Extension: Hashable, Sendable {
-        /// The OBJECT IDENTIFIER naming the extension.
+    @frozen public struct Extension: Hashable, Sendable {
         public var extnID: ISO.`8824`.ObjectIdentifier
 
-        /// Whether the extension is critical (§4.2 criticality law).
         public var critical: Bool
 
-        /// The DER encoding of the extension value, wrapped in the wire's
-        /// OCTET STRING.
         public var extnValue: ISO.`8824`.OctetString
 
         public init(extnID: ISO.`8824`.ObjectIdentifier, critical: Bool, extnValue: ISO.`8824`.OctetString) {

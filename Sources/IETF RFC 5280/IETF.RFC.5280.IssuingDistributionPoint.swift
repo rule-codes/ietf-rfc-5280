@@ -2,44 +2,17 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `IssuingDistributionPoint ::= SEQUENCE { distributionPoint [0]
-    /// DistributionPointName OPTIONAL, onlyContainsUserCerts [1] BOOLEAN
-    /// DEFAULT FALSE, onlyContainsCACerts [2] BOOLEAN DEFAULT FALSE,
-    /// onlySomeReasons [3] ReasonFlags OPTIONAL, indirectCRL [4] BOOLEAN
-    /// DEFAULT FALSE, onlyContainsAttributeCerts [5] BOOLEAN DEFAULT FALSE }`
-    /// (RFC 5280 §5.2.5).
-    ///
-    /// Names the distribution point for a CRL and states what the CRL
-    /// covers. A relying party must match this against the
-    /// ``IETF_RFC_5280/DistributionPoint`` it followed from the certificate.
-    ///
-    /// Tagging law: `distributionPoint [0]` tags ``IETF_RFC_5280/DistributionPoint/Name``,
-    /// which is a CHOICE, so it is explicitly tagged; every other field
-    /// tags a non-CHOICE type and is implicit.
-    ///
-    /// Criticality law: conforming CAs MUST mark this extension as critical
-    /// — its scope limits are not safely ignorable. Wire law: at most one of
-    /// `onlyContainsUserCerts`, `onlyContainsCACerts`, and
-    /// `onlyContainsAttributeCerts` may be TRUE
-    /// (``isRFC5280Conformant``).
-    public struct IssuingDistributionPoint: Hashable, Sendable {
-        /// The distribution point name this CRL is issued under.
+    @frozen public struct IssuingDistributionPoint: Hashable, Sendable {
         public var distributionPoint: IETF.RFC.`5280`.DistributionPoint.Name?
 
-        /// Whether the CRL covers only end-entity certificates.
         public var onlyContainsUserCerts: Bool
 
-        /// Whether the CRL covers only CA certificates.
         public var onlyContainsCACerts: Bool
 
-        /// The revocation reasons the CRL covers; absence means all reasons.
         public var onlySomeReasons: IETF.RFC.`5280`.ReasonFlags?
 
-        /// Whether the CRL is an indirect CRL, carrying revocations for
-        /// certificates issued by other authorities.
         public var indirectCRL: Bool
 
-        /// Whether the CRL covers only attribute certificates.
         public var onlyContainsAttributeCerts: Bool
 
         public init(
@@ -61,12 +34,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.IssuingDistributionPoint {
-    /// Whether the scope flags satisfy §5.2.5: at most one of
-    /// `onlyContainsUserCerts`, `onlyContainsCACerts`, and
-    /// `onlyContainsAttributeCerts` may be TRUE.
-    ///
-    /// Values violating this are preserved for wire fidelity and reported
-    /// here.
     public var isRFC5280Conformant: Bool {
         let exclusive = [
             self.onlyContainsUserCerts,
@@ -82,11 +49,6 @@ extension IETF.RFC.`5280`.IssuingDistributionPoint: ISO.`8825`.DER.ImplicitlyTag
         .sequence
     }
 
-    /// Decodes one `[n] IMPLICIT BOOLEAN DEFAULT FALSE` field.
-    ///
-    /// `Bool` decodes against whichever identifier it is given, so the
-    /// context tag has to be threaded through the builder rather than left
-    /// to the type's own `BOOLEAN` identifier.
     private static func decodeTaggedDefault(
         _ nodes: inout ISO.`8825`.Node.Collection.Iterator,
         tagNumber: UInt
@@ -151,12 +113,10 @@ extension IETF.RFC.`5280`.IssuingDistributionPoint: ISO.`8825`.DER.ImplicitlyTag
 }
 
 extension IETF.RFC.`5280`.IssuingDistributionPoint {
-    /// `id-ce-issuingDistributionPoint` (§5.2.5).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.issuingDistributionPoint
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-issuingDistributionPoint, got \(certificateExtension.extnID)")
@@ -164,10 +124,6 @@ extension IETF.RFC.`5280`.IssuingDistributionPoint {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §5.2.5 criticality law: conforming CAs MUST mark this extension
-    /// critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

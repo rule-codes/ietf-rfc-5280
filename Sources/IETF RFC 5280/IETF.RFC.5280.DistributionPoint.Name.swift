@@ -2,19 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280`.DistributionPoint {
-    /// `DistributionPointName ::= CHOICE { fullName [0] GeneralNames,
-    /// nameRelativeToCRLIssuer [1] RelativeDistinguishedName }`
-    /// (RFC 5280 §4.2.1.13, Appendix A.1 — IMPLICIT TAGS).
-    ///
-    /// Tagging law: both arms tag a non-CHOICE type (a SEQUENCE OF and a
-    /// SET OF respectively), so both context tags are implicit. The
-    /// enclosing `distributionPoint [0]` field, by contrast, tags this
-    /// CHOICE and is therefore explicit — see ``IETF_RFC_5280/DistributionPoint``.
-    ///
-    /// Profile law: when ``fullName(_:)`` is used the name SHOULD contain a
-    /// URI; ``nameRelativeToCRLIssuer(_:)`` is relative to the CRL issuer's
-    /// name and conforming CAs SHOULD NOT use it.
-    public enum Name: Hashable, Sendable {
+    @frozen public enum Name: Hashable, Sendable {
         case fullName([IETF.RFC.`5280`.GeneralName])
         case nameRelativeToCRLIssuer(IETF.RFC.`5280`.RelativeDistinguishedName)
     }

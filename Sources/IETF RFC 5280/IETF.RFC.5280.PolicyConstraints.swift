@@ -3,28 +3,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `PolicyConstraints ::= SEQUENCE { requireExplicitPolicy [0] SkipCerts
-    /// OPTIONAL, inhibitPolicyMapping [1] SkipCerts OPTIONAL }` with
-    /// `SkipCerts ::= INTEGER (0..MAX)` (RFC 5280 §4.2.1.11).
-    ///
-    /// Used in CA certificates to constrain path validation two ways:
-    /// `requireExplicitPolicy` gives the number of additional certificates
-    /// that may appear before an explicit policy is required for the whole
-    /// path, and `inhibitPolicyMapping` the number before policy mapping is
-    /// no longer permitted.
-    ///
-    /// Criticality law: conforming CAs MUST mark this extension as critical.
-    /// Wire law: conforming CAs MUST NOT issue certificates where this
-    /// extension is an empty sequence — at least one of the two fields MUST
-    /// be present, which is enforced at the wire boundary. Both fields are
-    /// implicitly tagged: `SkipCerts` is an INTEGER, not a CHOICE.
-    public struct PolicyConstraints: Hashable, Sendable {
-        /// Additional certificates that may appear before an explicit policy
-        /// is required (`nil` means the field is absent).
+    @frozen public struct PolicyConstraints: Hashable, Sendable {
         public var requireExplicitPolicy: Cardinal?
 
-        /// Additional certificates that may appear before policy mapping is
-        /// no longer permitted (`nil` means the field is absent).
         public var inhibitPolicyMapping: Cardinal?
 
         public init(requireExplicitPolicy: Cardinal? = nil, inhibitPolicyMapping: Cardinal? = nil) {
@@ -88,12 +69,10 @@ extension IETF.RFC.`5280`.PolicyConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.PolicyConstraints {
-    /// `id-ce-policyConstraints` (§4.2.1.11).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.policyConstraints
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-policyConstraints, got \(certificateExtension.extnID)")
@@ -101,10 +80,6 @@ extension IETF.RFC.`5280`.PolicyConstraints {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §4.2.1.11 criticality law: conforming CAs MUST mark this extension
-    /// critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

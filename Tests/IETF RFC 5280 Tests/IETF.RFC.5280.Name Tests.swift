@@ -1,5 +1,3 @@
-// IETF_RFC_5280.Name Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,18 +14,8 @@ extension `IETF.RFC.5280.Name Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.Name Tests`.Test.Unit {
 
-    // RFC 5280 §4.1.2.4: `RelativeDistinguishedName ::= SET OF
-    // AttributeTypeAndValue`. A SET is unordered, so two RDNs holding the same
-    // attributes are the same RDN whatever order they were supplied in.
-    //
-    // The decisive evidence is not the ASN.1 reading but the wire: DER SET OF
-    // is canonically ordered, so both values below serialize to *byte-identical*
-    // DER. Equality that disagrees with byte-identity is wrong under any
-    // interpretation of the type.
     @Test
     func `An RDN compares as a SET, not by attribute order`() throws {
         let country = IETF.RFC.`5280`.AttributeTypeAndValue(
@@ -42,17 +30,13 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
         let oneOrder = IETF.RFC.`5280`.RelativeDistinguishedName([country, commonName])
         let otherOrder = IETF.RFC.`5280`.RelativeDistinguishedName([commonName, country])
 
-        // Same bytes on the wire — DER canonicalises SET OF ordering.
         #expect(try derBytes(of: oneOrder) == (try derBytes(of: otherOrder)))
-        // Therefore they must compare equal, and hash equally.
         #expect(oneOrder == otherOrder)
         #expect(oneOrder.hashValue == otherOrder.hashValue)
 
-        // And a genuinely different attribute set must still differ.
         #expect(IETF.RFC.`5280`.RelativeDistinguishedName([country]) != oneOrder)
     }
 
-    // The same law for `Attribute`, whose `values` is also a SET OF.
     @Test
     func `An attribute compares its values as a SET`() throws {
         let netherlands = try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("NL"))
@@ -67,7 +51,6 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
         #expect(IETF.RFC.`5280`.Attribute(type: [2, 5, 4, 6], values: [netherlands]) != oneOrder)
     }
 
-    // RFC 5280 §4.1.2.4: CN=Test as a single-RDN name, PrintableString value
     @Test
     func `Serializes CN=Test to the known DER bytes`() throws {
         let name = IETF.RFC.`5280`.Name([
@@ -133,11 +116,8 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.Name Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.1.2.4 / X.690 §11.6: SET OF members sort by encoded bytes
     @Test
     func `Multi-valued RDN serializes in canonical SET OF order`() throws {
         let commonName = IETF.RFC.`5280`.AttributeTypeAndValue(
@@ -153,7 +133,6 @@ extension `IETF.RFC.5280.Name Tests`.Test.`Edge Case` {
         #expect(oneOrder == otherOrder)
     }
 
-    // RFC 5280 §4.1.2.4: the empty name is a zero-length RDNSequence
     @Test
     func `The empty name round-trips as an empty sequence`() throws {
         let empty = IETF.RFC.`5280`.Name([])
@@ -162,7 +141,6 @@ extension `IETF.RFC.5280.Name Tests`.Test.`Edge Case` {
         #expect(try IETF.RFC.`5280`.Name(derEncoded: [0x30, 0x00]) == empty)
     }
 
-    // RFC 5280 §4.1.2.4: RelativeDistinguishedName is SET SIZE (1..MAX)
     @Test
     func `An empty RDN is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.Error.self) {

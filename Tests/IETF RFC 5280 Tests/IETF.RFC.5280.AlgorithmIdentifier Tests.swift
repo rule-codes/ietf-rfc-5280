@@ -1,5 +1,3 @@
-// IETF_RFC_5280.AlgorithmIdentifier Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.AlgorithmIdentifier Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.AlgorithmIdentifier Tests`.Test.Unit {
 
-    // RFC 4055 §5: sha256WithRSAEncryption carries an explicit NULL parameter
     @Test
     func `Parses sha256WithRSAEncryption with NULL parameters`() throws {
         let fixture: [UInt8] = [
@@ -34,7 +29,6 @@ extension `IETF.RFC.5280.AlgorithmIdentifier Tests`.Test.Unit {
         #expect(try derBytes(of: identifier) == fixture)
     }
 
-    // RFC 5758 §3.2: ecdsa-with-SHA256 omits the parameters field entirely
     @Test
     func `Parses ecdsa-with-SHA256 with absent parameters`() throws {
         let fixture: [UInt8] = [
@@ -48,11 +42,8 @@ extension `IETF.RFC.5280.AlgorithmIdentifier Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.AlgorithmIdentifier Tests`.Test.`Edge Case` {
 
-    // Wire fidelity: NULL parameters and absent parameters are distinct encodings
     @Test
     func `NULL and absent parameters are distinct values`() throws {
         let algorithm: ISO.`8824`.ObjectIdentifier = [1, 2, 840, 113549, 1, 1, 11]

@@ -3,21 +3,11 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `GeneralSubtree ::= SEQUENCE { base GeneralName, minimum [0]
-    /// BaseDistance DEFAULT 0, maximum [1] BaseDistance OPTIONAL }` with
-    /// `BaseDistance ::= INTEGER (0..MAX)` (RFC 5280 §4.2.1.10).
-    ///
-    /// Profile law: within this profile `minimum` MUST be zero and `maximum`
-    /// MUST be absent — the fields exist for wire fidelity with the X.509
-    /// syntax. `isRFC5280Conformant` reports the profile judgment.
-    public struct GeneralSubtree: Hashable, Sendable {
-        /// The subtree base name.
+    @frozen public struct GeneralSubtree: Hashable, Sendable {
         public var base: IETF.RFC.`5280`.GeneralName
 
-        /// The `minimum` base distance; the profile requires 0.
         public var minimum: Cardinal
 
-        /// The `maximum` base distance; the profile requires absence.
         public var maximum: Cardinal?
 
         public init(base: IETF.RFC.`5280`.GeneralName, minimum: Cardinal = .zero, maximum: Cardinal? = nil) {
@@ -29,8 +19,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.GeneralSubtree {
-    /// Whether this subtree satisfies the §4.2.1.10 profile law
-    /// (`minimum` zero, `maximum` absent).
     public var isRFC5280Conformant: Bool {
         self.minimum == .zero && self.maximum == nil
     }

@@ -2,30 +2,13 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280`.Certificate {
-    /// `CertificateSerialNumber ::= INTEGER` (RFC 5280 §4.1.2.2).
-    ///
-    /// Profile law: CAs MUST issue positive serial numbers no longer than 20
-    /// content octets. Because non-conforming certificates exist in the wild,
-    /// users (parsers) SHOULD gracefully handle values that are negative or
-    /// longer than 20 octets — so this type preserves whatever INTEGER content
-    /// arrives on the wire and exposes the profile judgment separately via
-    /// ``isRFC5280Conformant``.
-    public struct SerialNumber: Hashable, Sendable {
-        /// The big-endian two's-complement content octets of the INTEGER,
-        /// exactly as they appear on the wire (minimal DER form).
+    @frozen public struct SerialNumber: Hashable, Sendable {
         public var bytes: ArraySlice<UInt8>
 
-        /// Creates a serial number from raw big-endian two's-complement
-        /// content octets.
-        ///
-        /// The caller is responsible for supplying minimal DER integer form
-        /// (no redundant leading `0x00`/`0xFF` octets); non-minimal forms are
-        /// rejected at the wire boundary.
         public init(bytes: ArraySlice<UInt8>) {
             self.bytes = bytes
         }
 
-        /// Creates a positive serial number from an unsigned integer value.
         public init(_ value: some FixedWidthInteger & UnsignedInteger) {
             var content: [UInt8] = []
             var remaining = value
@@ -46,8 +29,6 @@ extension IETF.RFC.`5280`.Certificate {
 }
 
 extension IETF.RFC.`5280`.Certificate.SerialNumber {
-    /// Whether this value satisfies the §4.1.2.2 CA issuance law:
-    /// a positive integer of at most 20 content octets.
     public var isRFC5280Conformant: Bool {
         guard let first = self.bytes.first else { return false }
         guard first & 0x80 == 0 else { return false }

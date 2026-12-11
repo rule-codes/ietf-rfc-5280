@@ -2,18 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `BaseCRLNumber ::= CRLNumber` (RFC 5280 §5.2.4).
-    ///
-    /// Identifies a CRL as a delta CRL and names the CRL number of the base
-    /// CRL it is computed against. It shares ``IETF_RFC_5280/CRLNumber``'s syntax
-    /// but is a distinct extension with its own identifier and criticality
-    /// law, so it is modelled as its own type rather than an alias.
-    ///
-    /// Criticality law: conforming CAs MUST mark this extension as critical
-    /// — a relying party that does not understand delta CRLs must not treat
-    /// one as a complete CRL.
-    public struct DeltaCRLIndicator: Hashable, Sendable {
-        /// The CRL number of the base CRL this delta is computed against.
+    @frozen public struct DeltaCRLIndicator: Hashable, Sendable {
         public var baseCRLNumber: IETF.RFC.`5280`.CRLNumber
 
         public init(baseCRLNumber: IETF.RFC.`5280`.CRLNumber) {
@@ -37,12 +26,10 @@ extension IETF.RFC.`5280`.DeltaCRLIndicator: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.DeltaCRLIndicator {
-    /// `id-ce-deltaCRLIndicator` (§5.2.4).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.deltaCRLIndicator
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-deltaCRLIndicator, got \(certificateExtension.extnID)")
@@ -50,10 +37,6 @@ extension IETF.RFC.`5280`.DeltaCRLIndicator {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §5.2.4 criticality law: conforming CAs MUST mark this extension
-    /// critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

@@ -1,5 +1,3 @@
-// IETF_RFC_5280.PolicyMappings Tests.swift
-
 import Cardinal
 import ISO_8824
 import ISO_8825
@@ -20,8 +18,6 @@ extension `IETF.RFC.5280.PolicyMappings Tests` {
 private let issuerPolicy: ISO.`8824`.ObjectIdentifier = [2, 16, 840, 1, 101, 3, 2, 1, 48, 1]
 private let subjectPolicy: ISO.`8824`.ObjectIdentifier = [2, 16, 840, 1, 101, 3, 2, 1, 48, 2]
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
 
     @Test
@@ -35,7 +31,6 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
         #expect(try roundTrips(mappings))
     }
 
-    // §4.2.1.5 criticality: SHOULD be critical
     @Test
     func `The extension bridge defaults to critical`() throws {
         let mappings = IETF.RFC.`5280`.PolicyMappings([
@@ -50,14 +45,12 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.PolicyMappings(certificateExtension) == mappings)
     }
 
-    // §4.2.1.14: InhibitAnyPolicy is a bare SkipCerts INTEGER
     @Test
     func `InhibitAnyPolicy encodes as a bare integer`() throws {
         let inhibit = IETF.RFC.`5280`.InhibitAnyPolicy(skipCerts: 1)
         #expect(try derBytes(of: inhibit) == [0x02, 0x01, 0x01])
         #expect(try IETF.RFC.`5280`.InhibitAnyPolicy(derEncoded: [0x02, 0x01, 0x01]) == inhibit)
 
-        // §4.2.1.14 criticality: MUST be critical
         let certificateExtension = try inhibit.makeExtension()
         #expect(certificateExtension.critical)
         #expect(certificateExtension.extnID == [2, 5, 29, 54])
@@ -65,11 +58,8 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.PolicyMappings Tests`.Test.`Edge Case` {
 
-    // §4.2.1.5: SEQUENCE SIZE (1..MAX)
     @Test
     func `An empty mapping sequence is rejected`() {
         #expect(throws: ISO.`8824`.Error.self) {
@@ -80,7 +70,6 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.`Edge Case` {
         }
     }
 
-    // §4.2.1.5: policies must not be mapped to or from anyPolicy
     @Test
     func `Mapping to or from anyPolicy is reported non-conformant`() throws {
         let anyPolicy = IETF.RFC.`5280`.PolicyInformation.ID.anyPolicy
@@ -103,11 +92,9 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.`Edge Case` {
         #expect(conformant.isRFC5280Conformant)
         #expect(IETF.RFC.`5280`.PolicyMappings([conformant]).isRFC5280Conformant)
 
-        // Wire fidelity: a non-conformant mapping still round-trips.
         #expect(try roundTrips(IETF.RFC.`5280`.PolicyMappings([fromAny])))
     }
 
-    // SkipCerts ::= INTEGER (0..MAX)
     @Test
     func `A negative InhibitAnyPolicy is rejected`() {
         #expect(throws: ISO.`8824`.Error.self) {

@@ -1,5 +1,3 @@
-// IETF_RFC_5280.NameConstraints.IPAddress Tests.swift
-
 import IETF_RFC_4291
 import IETF_RFC_791
 import IETF_RFC_791_Standard_Library_Integration
@@ -18,11 +16,8 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.Unit {
 
-    // RFC 5280 §4.2.1.10: 8 octets for an IPv4 range, base then mask
     @Test
     func `Splits an IPv4 constraint into base and mask halves`() throws {
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
@@ -68,11 +63,8 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.2.1.10 length law
     @Test
     func `Rejects constraint lengths other than 8 and 32`() {
         #expect(throws: ISO.`8824`.Error.self) {
@@ -97,7 +89,6 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
         #expect(!range.contains([]))
     }
 
-    // RFC 4632 style requires contiguous masks; wire fidelity preserves others
     @Test
     func `Non-contiguous masks are preserved but reported non-conformant`() {
         let range = IETF.RFC.`5280`.NameConstraints.IPAddress.v4(
@@ -106,7 +97,6 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
         )
         #expect(!range.isCIDRConformant)
         #expect(range.prefixLength == nil)
-        // Matching still applies the mask literally.
         #expect(range.contains(IETF.RFC.`791`.IPv4.Address(10, 99, 0, 42)))
         #expect(!range.contains(IETF.RFC.`791`.IPv4.Address(10, 99, 1, 42)))
     }
@@ -142,11 +132,9 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
         )
     }
 
-    // An IPv6 mask whose one-bits resume after a zero-bit is not CIDR
     @Test
     func `IPv6 contiguity is judged across all segments`() throws {
         var octets = [UInt8](repeating: 0, count: 32)
-        // base ::, mask ff00::ff00:0:0:0 — ones resuming after zeros.
         octets[16] = 0xFF
         octets[24] = 0xFF
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(

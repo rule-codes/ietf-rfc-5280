@@ -2,30 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `Attribute ::= SEQUENCE { type AttributeType, values SET OF
-    /// AttributeValue }` with `AttributeType ::= OBJECT IDENTIFIER` and
-    /// `AttributeValue ::= ANY -- DEFINED BY AttributeType`
-    /// (RFC 5280 Appendix A.1, used by §4.2.1.8).
-    ///
-    /// Unlike ``IETF_RFC_5280/AttributeTypeAndValue`` — one type with exactly one
-    /// value, as used inside a distinguished name — this carries a SET of
-    /// values for a single type. Each value's syntax is defined by its
-    /// type, so values are preserved exactly as encoded.
-    /// **Equality compares ``values`` as a set, not positionally** — a SET OF
-    /// is unordered, and because DER canonicalises its ordering on
-    /// serialization, two differently-ordered values encode to byte-identical
-    /// DER. See ``IETF_RFC_5280/RelativeDistinguishedName`` for the same law stated
-    /// at length.
-    public struct Attribute: Sendable {
-        /// The attribute type OBJECT IDENTIFIER.
+    @frozen public struct Attribute: Sendable {
         public var type: ISO.`8824`.ObjectIdentifier
 
-        /// The attribute values, exactly as encoded, in parsed wire order.
-        ///
-        /// DER law: the SET OF elements are transmitted in ascending order
-        /// of their encoded byte value; serialization applies that ordering
-        /// regardless of the order given here, so a parsed value carries the
-        /// canonical order rather than the order originally supplied.
         public var values: [ISO.`8825`.`Any`]
 
         public init(type: ISO.`8824`.ObjectIdentifier, values: [ISO.`8825`.`Any`]) {
@@ -36,8 +15,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.Attribute: Hashable {
-    /// The type compares by identity; ``values`` compares as a multiset, since
-    /// `SET OF` is unordered on the wire.
     public static func == (lhs: Self, rhs: Self) -> Bool {
         guard lhs.type == rhs.type, lhs.values.count == rhs.values.count else { return false }
         var remaining: [ISO.`8825`.`Any`: Int] = [:]
@@ -55,7 +32,6 @@ extension IETF.RFC.`5280`.Attribute: Hashable {
         return remaining.isEmpty
     }
 
-    /// Order-independent over ``values``, so that equal values hash equally.
     public func hash(into hasher: inout Hasher) {
         hasher.combine(self.type)
         var combined = 0

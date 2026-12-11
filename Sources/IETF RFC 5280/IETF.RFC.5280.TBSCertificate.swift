@@ -2,25 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `TBSCertificate ::= SEQUENCE { version [0] EXPLICIT Version DEFAULT v1,
-    /// serialNumber CertificateSerialNumber, signature AlgorithmIdentifier,
-    /// issuer Name, validity Validity, subject Name, subjectPublicKeyInfo
-    /// SubjectPublicKeyInfo, issuerUniqueID [1] IMPLICIT UniqueIdentifier
-    /// OPTIONAL, subjectUniqueID [2] IMPLICIT UniqueIdentifier OPTIONAL,
-    /// extensions [3] EXPLICIT Extensions OPTIONAL }` (RFC 5280 §4.1.2).
-    ///
-    /// Version law (§4.1.2.1): `extensions` non-empty requires `v3`; unique
-    /// identifiers without extensions require `v2` or `v3`; a plain
-    /// certificate MUST be `v1` — see ``minimumRequiredVersion``. The unique
-    /// identifier fields appear only in `v2`/`v3` and CAs conforming to this
-    /// profile MUST NOT generate them (§4.1.2.8). `Extensions ::= SEQUENCE
-    /// SIZE (1..MAX) OF Extension`, so an empty ``extensions`` array encodes
-    /// as an absent `[3]` field.
-    ///
-    /// The `signature` field MUST contain the same algorithm identifier as
-    /// the outer certificate's `signatureAlgorithm` (§4.1.2.3) — a
-    /// cross-structure law the certificate runtime enforces.
-    public struct TBSCertificate: Hashable, Sendable {
+    @frozen public struct TBSCertificate: Hashable, Sendable {
         public var version: IETF.RFC.`5280`.Certificate.Version
         public var serialNumber: IETF.RFC.`5280`.Certificate.SerialNumber
         public var signature: IETF.RFC.`5280`.AlgorithmIdentifier
@@ -59,9 +41,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.TBSCertificate {
-    /// The lowest version §4.1.2.1 permits for this certificate's
-    /// populated fields: `v3` when extensions are present, `v2` when
-    /// unique identifiers are present without extensions, `v1` otherwise.
     public var minimumRequiredVersion: IETF.RFC.`5280`.Certificate.Version {
         if !self.extensions.isEmpty {
             return .v3

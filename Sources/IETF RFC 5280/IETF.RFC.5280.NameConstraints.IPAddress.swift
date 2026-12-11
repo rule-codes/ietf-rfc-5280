@@ -4,34 +4,13 @@ public import IETF_RFC_791
 public import ISO_8824
 
 extension IETF.RFC.`5280`.NameConstraints {
-    /// The §4.2.1.10 constraint form for the `iPAddress` name form: an
-    /// address range as a base address plus a mask.
-    ///
-    /// "For IPv4 addresses, the iPAddress field of GeneralName MUST contain
-    /// eight (8) octets, encoded in the style of RFC 4632 (CIDR) to
-    /// represent an address range. For IPv6 addresses, the iPAddress field
-    /// MUST contain 32 octets similarly encoded." (§4.2.1.10)
-    ///
-    /// The wire form is the base address octets followed by an equal number
-    /// of mask octets, both in network byte order. Address value law belongs
-    /// to ``RFC_791`` and ``RFC_4291``; this
-    /// type owns the profile's range law. RFC 4632 style requires the mask
-    /// to be a contiguous run of one-bits followed by zero-bits; because
-    /// non-conforming constraints exist in the wild, any equal-halves split
-    /// is preserved and the CIDR judgment reported separately via
-    /// ``isCIDRConformant``.
-    public enum IPAddress: Hashable, Sendable {
+    @frozen public enum IPAddress: Hashable, Sendable {
         case v4(base: IETF.RFC.`791`.IPv4.Address, mask: IETF.RFC.`791`.IPv4.Address)
         case v6(base: IETF.RFC.`4291`.IPv6.Address, mask: IETF.RFC.`4291`.IPv6.Address)
     }
 }
 
 extension IETF.RFC.`5280`.NameConstraints.IPAddress {
-    /// Splits the constraint's `iPAddress` content octets into base and
-    /// mask halves.
-    ///
-    /// §4.2.1.10 length law: 8 octets for an IPv4 range, 32 for IPv6;
-    /// any other length is rejected.
     public init(constraint: ISO.`8824`.OctetString) throws(ISO.`8824`.Error) {
         let octets = constraint.bytes
         switch octets.count {
@@ -62,22 +41,17 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         }
     }
 
-    /// Whether this constraint describes an IPv4 range.
     public var isIPv4: Bool {
         if case .v4 = self { return true }
         return false
     }
 
-    /// Whether the IPv4 `address` falls inside this range. An IPv6-family
-    /// constraint never matches an IPv4 address.
     public func contains(_ address: IETF.RFC.`791`.IPv4.Address) -> Bool {
         guard case .v4(let base, let mask) = self else { return false }
         let maskBits = Self.hostOrder(mask)
         return Self.hostOrder(address) & maskBits == Self.hostOrder(base) & maskBits
     }
 
-    /// Whether the IPv6 `address` falls inside this range. An IPv4-family
-    /// constraint never matches an IPv6 address.
     public func contains(_ address: IETF.RFC.`4291`.IPv6.Address) -> Bool {
         guard case .v6(let base, let mask) = self else { return false }
         let pairs = zip(
@@ -89,10 +63,6 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         }
     }
 
-    /// Whether `address` — the raw network-byte-order octets of an
-    /// `iPAddress` GeneralName (4 for IPv4, 16 for IPv6) — falls inside
-    /// this range. An address of a different family than the constraint
-    /// never matches.
     public func contains(_ address: ArraySlice<UInt8>) -> Bool {
         switch self {
         case .v4:
@@ -111,23 +81,10 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         }
     }
 
-    /// Bridges ASN.1 octet content (stdlib `UInt8`) into the byte-domain
-    /// `Byte` substrate the IPv4/IPv6 address parsers require. The bridge is
-    /// contained to this boundary per [API-BYTE-008] (callers bridge at their
-    /// own site rather than the address owner adding a `UInt8` forwarder).
     private static func byteDomain(_ octets: some Swift.Sequence<UInt8>) -> [Byte] {
         octets.map { Byte($0) }
     }
 
-    /// Whether the mask is a contiguous run of one-bits followed by
-    /// zero-bits, as RFC 4632 (CIDR) style requires.
-    ///
-    /// -> RFC 4632: the mask/prefix law implemented here (contiguity,
-    ///    prefix length, masked containment) transfers to the future
-    ///    swift-ietf/swift-rfc-4632 owner for IPv4 and to the RFC 4291
-    ///    (IPv6 Standard) side for v6 prefix containment once those
-    ///    surfaces exist; this type then delegates and keeps only the
-    ///    §4.2.1.10 wire-form split (lead ruling, 2026-07-23).
     public var isCIDRConformant: Bool {
         switch self {
         case .v4(_, let mask):
@@ -141,8 +98,6 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         }
     }
 
-    /// The CIDR prefix length, or `nil` when the mask is not CIDR
-    /// conformant.
     public var prefixLength: Int? {
         guard self.isCIDRConformant else { return nil }
         switch self {
@@ -154,18 +109,11 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         }
     }
 
-    /// A contiguous-high-bits word inverts to a contiguous-low-bits value,
-    /// which is one less than a power of two.
     private static func isContiguous(_ mask: UInt64) -> Bool {
         let inverted = ~mask
         return (inverted &+ 1) & inverted == 0
     }
 
-    /// The address as a host-order `UInt32` — most significant byte first,
-    /// i.e. the first dotted-decimal octet — the representation the mask/prefix
-    /// bit analysis requires. Reads the typed octets and bridges each `Byte` to
-    /// its `UInt8` carrier at this arithmetic boundary ([API-BYTE-004]); this
-    /// avoids `.bigEndian`, which byte-swaps and would invert the bit pattern.
     private static func hostOrder(_ address: IETF.RFC.`791`.IPv4.Address) -> UInt32 {
         let octets = address.octets
         return UInt32(octets.0.underlying) << 24

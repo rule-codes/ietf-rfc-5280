@@ -2,17 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `NoticeReference ::= SEQUENCE { organization DisplayText,
-    /// noticeNumbers SEQUENCE OF INTEGER }` (RFC 5280 §4.2.1.4).
-    ///
-    /// Names an organization and a sequence of notice numbers within a
-    /// notice file that organization publishes; resolving the reference to
-    /// notice text is out of scope for the profile.
-    public struct NoticeReference: Hashable, Sendable {
-        /// The organization that publishes the referenced notice file.
+    @frozen public struct NoticeReference: Hashable, Sendable {
         public var organization: IETF.RFC.`5280`.DisplayText
 
-        /// The notice numbers within that file.
         public var noticeNumbers: [Int]
 
         public init(organization: IETF.RFC.`5280`.DisplayText, noticeNumbers: [Int]) {

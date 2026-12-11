@@ -1,5 +1,3 @@
-// IETF_RFC_5280.KeyUsage Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.KeyUsage Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.KeyUsage Tests`.Test.Unit {
 
-    // X.690 §11.2.2 named-bit law: encode only through the highest set bit
     @Test
     func `digitalSignature alone encodes as one octet with 7 padding bits`() throws {
         var usage = IETF.RFC.`5280`.KeyUsage()
@@ -41,7 +36,6 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.Unit {
         #expect(!reparsed.digitalSignature)
     }
 
-    // decipherOnly is named bit 8, forcing a second content octet
     @Test
     func `decipherOnly encodes as two octets with 7 padding bits`() throws {
         var usage = IETF.RFC.`5280`.KeyUsage()
@@ -75,8 +69,6 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.KeyUsage Tests`.Test.`Edge Case` {
 
     @Test
@@ -93,7 +85,6 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.`Edge Case` {
         }
     }
 
-    // KeyUsage named bits stop at decipherOnly(8)
     @Test
     func `Bits beyond decipherOnly are refused on serialize as on parse`() {
         for bit in (9...15) {
@@ -103,7 +94,6 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.`Edge Case` {
         }
     }
 
-    // RFC 5280 §4.2.1.3 bridge law: SHOULD be critical
     @Test
     func `The extension bridge defaults to critical`() throws {
         var usage = IETF.RFC.`5280`.KeyUsage()

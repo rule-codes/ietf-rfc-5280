@@ -2,20 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280`.PolicyMappings {
-    /// One term of `PolicyMappings ::= SEQUENCE SIZE (1..MAX) OF SEQUENCE {
-    /// issuerDomainPolicy CertPolicyId, subjectDomainPolicy CertPolicyId }`
-    /// (RFC 5280 §4.2.1.5).
-    ///
-    /// The ASN.1 term is an anonymous inner SEQUENCE, so it is named here
-    /// for the nest rather than mirroring a spec token.
-    ///
-    /// Profile law: policies MUST NOT be mapped either to or from the
-    /// special value `anyPolicy` (``isRFC5280Conformant``).
-    public struct Mapping: Hashable, Sendable {
-        /// A policy of the issuer's domain.
+    @frozen public struct Mapping: Hashable, Sendable {
         public var issuerDomainPolicy: ISO.`8824`.ObjectIdentifier
 
-        /// The subject-domain policy it is considered equivalent to.
         public var subjectDomainPolicy: ISO.`8824`.ObjectIdentifier
 
         public init(
@@ -29,8 +18,6 @@ extension IETF.RFC.`5280`.PolicyMappings {
 }
 
 extension IETF.RFC.`5280`.PolicyMappings.Mapping {
-    /// Whether the mapping satisfies the §4.2.1.5 prohibition on mapping
-    /// to or from `anyPolicy`.
     public var isRFC5280Conformant: Bool {
         let anyPolicy = IETF.RFC.`5280`.PolicyInformation.ID.anyPolicy
         return self.issuerDomainPolicy != anyPolicy && self.subjectDomainPolicy != anyPolicy

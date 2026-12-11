@@ -2,25 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `PolicyQualifierInfo ::= SEQUENCE { policyQualifierId
-    /// PolicyQualifierId, qualifier ANY DEFINED BY policyQualifierId }`
-    /// (RFC 5280 §4.2.1.4).
-    ///
-    /// The profile defines two qualifier types — `id-qt-cps`, whose
-    /// qualifier is a `CPSuri` (`IA5String`), and `id-qt-unotice`, whose
-    /// qualifier is a ``IETF_RFC_5280/UserNotice``. Because the field is
-    /// `ANY DEFINED BY`, the value is preserved exactly as encoded and the
-    /// typed views are offered on demand by ``cpsURI()`` and
-    /// ``userNotice()``.
-    ///
-    /// Profile law: conforming CAs SHOULD use only the two qualifier types
-    /// defined here, and SHOULD NOT use qualifiers at all when a policy can
-    /// be identified by OID alone.
-    public struct PolicyQualifierInfo: Hashable, Sendable {
-        /// The OBJECT IDENTIFIER naming the qualifier's syntax.
+    @frozen public struct PolicyQualifierInfo: Hashable, Sendable {
         public var policyQualifierID: ISO.`8824`.ObjectIdentifier
 
-        /// The qualifier value, exactly as encoded.
         public var qualifier: ISO.`8825`.`Any`
 
         public init(policyQualifierID: ISO.`8824`.ObjectIdentifier, qualifier: ISO.`8825`.`Any`) {
@@ -31,24 +15,14 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.PolicyQualifierInfo {
-    /// Interprets the qualifier as a `CPSuri` (`IA5String`).
-    ///
-    /// Throws when the qualifier is not an `IA5String`; check
-    /// ``policyQualifierID`` against ``ID/cps`` first.
     public func cpsURI() throws(ISO.`8824`.Error) -> ISO.`8824`.IA5String {
         try ISO.`8824`.IA5String(asn1Any: self.qualifier)
     }
 
-    /// Interprets the qualifier as a ``IETF_RFC_5280/UserNotice``.
-    ///
-    /// Throws when the qualifier is not a `UserNotice`; check
-    /// ``policyQualifierID`` against ``ID/unotice`` first.
     public func userNotice() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.UserNotice {
         try IETF.RFC.`5280`.UserNotice(asn1Any: self.qualifier)
     }
 
-    /// Whether ``policyQualifierID`` is one of the two types the profile
-    /// defines (§4.2.1.4).
     public var isRFC5280Conformant: Bool {
         self.policyQualifierID == IETF.RFC.`5280`.PolicyQualifierInfo.ID.cps
             || self.policyQualifierID == IETF.RFC.`5280`.PolicyQualifierInfo.ID.unotice

@@ -2,13 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `AccessDescription ::= SEQUENCE { accessMethod OBJECT IDENTIFIER,
-    /// accessLocation GeneralName }` (RFC 5280 §4.2.2.1).
-    public struct AccessDescription: Hashable, Sendable {
-        /// The access method (``IETF_RFC_5280/AccessDescription/ID``).
+    @frozen public struct AccessDescription: Hashable, Sendable {
         public var accessMethod: ISO.`8824`.ObjectIdentifier
 
-        /// Where the described information may be obtained.
         public var accessLocation: IETF.RFC.`5280`.GeneralName
 
         public init(accessMethod: ISO.`8824`.ObjectIdentifier, accessLocation: IETF.RFC.`5280`.GeneralName) {

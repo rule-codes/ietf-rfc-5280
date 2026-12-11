@@ -1,5 +1,3 @@
-// IETF_RFC_5280.ExtendedKeyUsage Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.ExtendedKeyUsage Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.ExtendedKeyUsage Tests`.Test.Unit {
 
-    // RFC 5280 §4.2.1.12: id-kp-serverAuth + id-kp-clientAuth
     @Test
     func `Serializes serverAuth and clientAuth to the known DER bytes`() throws {
         let usage = IETF.RFC.`5280`.ExtendedKeyUsage([
@@ -48,11 +43,8 @@ extension `IETF.RFC.5280.ExtendedKeyUsage Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.ExtendedKeyUsage Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.2.1.12: SEQUENCE SIZE (1..MAX)
     @Test
     func `An empty sequence is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.Error.self) {
@@ -63,7 +55,6 @@ extension `IETF.RFC.5280.ExtendedKeyUsage Tests`.Test.`Edge Case` {
         }
     }
 
-    // RFC 5280 §4.2.1.12 bridge law: criticality is at the CA's discretion
     @Test
     func `The extension bridge defaults to non-critical`() throws {
         let usage = IETF.RFC.`5280`.ExtendedKeyUsage([IETF.RFC.`5280`.ExtendedKeyUsage.ID.serverAuth])

@@ -1,5 +1,3 @@
-// IETF_RFC_5280.DisplayText Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.DisplayText Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.DisplayText Tests`.Test.Unit {
 
-    // RFC 5280 §4.2.1.4: DisplayText is a four-arm CHOICE
     @Test
     func `Every arm round-trips`() throws {
         #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String("Notice"))))
@@ -28,14 +23,12 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.Unit {
         #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.visibleString(ISO.`8824`.VisibleString("Notice"))))
     }
 
-    // §4.2.1.4: conforming CAs SHOULD use UTF8String
     @Test
     func `UTF8String is the preferred arm`() throws {
         #expect(IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String("Notice")).isRFC5280Preferred)
         #expect(!(IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.IA5String("Notice")).isRFC5280Preferred))
     }
 
-    // §4.2.1.4: UserNotice tells its two optional untagged fields apart by type
     @Test
     func `A UserNotice with both fields round-trips`() throws {
         let notice = IETF.RFC.`5280`.UserNotice(
@@ -76,16 +69,12 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.DisplayText Tests`.Test.`Edge Case` {
 
-    // §4.2.1.4: SIZE (1..200)
     @Test
     func `The 200-character bound is reported, not enforced on parse`() throws {
         let long = IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String(String(repeating: "a", count: 201)))
         #expect(!long.isRFC5280Conformant)
-        // Wire fidelity: an over-long value still round-trips.
         #expect(try roundTrips(long))
 
         let bounded = IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String(String(repeating: "a", count: 200)))
@@ -100,12 +89,10 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.`Edge Case` {
     @Test
     func `A non-string node is rejected`() {
         #expect(throws: ISO.`8824`.Error.self) {
-            // An INTEGER is not one of the four DisplayText arms.
             _ = try IETF.RFC.`5280`.DisplayText(derEncoded: [0x02, 0x01, 0x01])
         }
     }
 
-    // §4.2.1.4: conforming CAs SHOULD NOT use the noticeRef option
     @Test
     func `The noticeRef option is reported non-conformant`() {
         let withRef = IETF.RFC.`5280`.UserNotice(

@@ -2,27 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `GeneralName ::= CHOICE { otherName [0] OtherName, rfc822Name [1]
-    /// IA5String, dNSName [2] IA5String, x400Address [3] ORAddress,
-    /// directoryName [4] Name, ediPartyName [5] EDIPartyName,
-    /// uniformResourceIdentifier [6] IA5String, iPAddress [7] OCTET STRING,
-    /// registeredID [8] OBJECT IDENTIFIER }` (RFC 5280 §4.2.1.6,
-    /// Appendix A.2 — IMPLICIT TAGS).
-    ///
-    /// Tagging law: all arms are implicitly tagged except `directoryName`,
-    /// whose target (`Name`) is a CHOICE and therefore takes an explicit tag
-    /// by ASN.1 rule. The X.400 `ORAddress` structure is outside this
-    /// profile's law; its arm preserves the encoded value opaquely so
-    /// certificates containing one still round-trip byte-for-byte.
-    ///
-    /// Value law (owned here as wire law, enforced by verifiers):
-    /// `dNSName` uses the RFC 1034/1123 *preferred name syntax* with IA5
-    /// (ASCII) labels — internationalized names are carried as A-labels;
-    /// `iPAddress` is the raw network-byte-order address, 4 octets for IPv4
-    /// and 16 for IPv6 (name-constraint contexts append an equal-length
-    /// mask, making 8 or 32); `uniformResourceIdentifier` MUST include a
-    /// scheme and be absolute.
-    public enum GeneralName: Hashable, Sendable {
+    @frozen public enum GeneralName: Hashable, Sendable {
         case otherName(IETF.RFC.`5280`.OtherName)
         case rfc822Name(ISO.`8824`.IA5String)
         case dNSName(ISO.`8824`.IA5String)

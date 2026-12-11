@@ -1,5 +1,3 @@
-// IETF_RFC_5280.SubjectAlternativeName Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.SubjectAlternativeName Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.SubjectAlternativeName Tests`.Test.Unit {
 
-    // RFC 5280 §4.2.1.6: a single dNSName SAN
     @Test
     func `Serializes a dNSName SAN to the known DER bytes`() throws {
         let san = IETF.RFC.`5280`.SubjectAlternativeName([
@@ -47,11 +42,8 @@ extension `IETF.RFC.5280.SubjectAlternativeName Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.SubjectAlternativeName Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.2.1.6: GeneralNames is SEQUENCE SIZE (1..MAX)
     @Test
     func `An empty SAN is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.Error.self) {
@@ -62,7 +54,6 @@ extension `IETF.RFC.5280.SubjectAlternativeName Tests`.Test.`Edge Case` {
         }
     }
 
-    // RFC 5280 §4.2.1.6 bridge law: SHOULD be non-critical (unless subject is empty)
     @Test
     func `The extension bridge defaults to non-critical`() throws {
         let san = IETF.RFC.`5280`.SubjectAlternativeName([.dNSName(ISO.`8824`.IA5String("example.com"))])

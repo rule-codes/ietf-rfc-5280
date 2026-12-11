@@ -2,18 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `DisplayText ::= CHOICE { ia5String IA5String (SIZE (1..200)),
-    /// visibleString VisibleString (SIZE (1..200)), bmpString BMPString
-    /// (SIZE (1..200)), utf8String UTF8String (SIZE (1..200)) }`
-    /// (RFC 5280 §4.2.1.4).
-    ///
-    /// Profile law: conforming CAs SHOULD use the `UTF8String` arm, and MUST
-    /// NOT encode more than 200 characters. The `IA5String` arm is retained
-    /// for compatibility with legacy certificates. Because non-conforming
-    /// values exist in the wild, any length that survives DER parsing is
-    /// preserved and the profile judgment is reported by
-    /// ``isRFC5280Conformant``.
-    public enum DisplayText: Hashable, Sendable {
+    @frozen public enum DisplayText: Hashable, Sendable {
         case ia5String(ISO.`8824`.IA5String)
         case visibleString(ISO.`8824`.VisibleString)
         case bmpString(ISO.`8824`.BMPString)
@@ -22,11 +11,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.DisplayText {
-    /// The encoded content octets of the selected arm.
-    ///
-    /// The SIZE (1..200) bound counts characters, which equals the octet
-    /// count only for the single-octet arms; ``isRFC5280Conformant`` applies
-    /// the per-arm rule.
     public var contentBytes: ArraySlice<UInt8> {
         switch self {
         case .ia5String(let text): text.bytes
@@ -36,11 +20,6 @@ extension IETF.RFC.`5280`.DisplayText {
         }
     }
 
-    /// Whether this value satisfies the §4.2.1.4 SIZE (1..200) bound.
-    ///
-    /// `BMPString` encodes each character in two octets, so its bound is 400
-    /// octets; the other arms are counted in octets directly (UTF-8
-    /// multi-byte sequences are counted conservatively by octet).
     public var isRFC5280Conformant: Bool {
         let count = self.contentBytes.count
         guard count >= 1 else { return false }
@@ -50,7 +29,6 @@ extension IETF.RFC.`5280`.DisplayText {
         }
     }
 
-    /// Whether this value uses the arm the profile tells new CAs to prefer.
     public var isRFC5280Preferred: Bool {
         if case .utf8String = self { return true }
         return false

@@ -2,22 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `PolicyInformation ::= SEQUENCE { policyIdentifier CertPolicyId,
-    /// policyQualifiers SEQUENCE SIZE (1..MAX) OF PolicyQualifierInfo
-    /// OPTIONAL }` with `CertPolicyId ::= OBJECT IDENTIFIER`
-    /// (RFC 5280 §4.2.1.4).
-    ///
-    /// Profile law: the special policy ``ID/anyPolicy`` asserts that the
-    /// certificate may be used for any policy; a certificate policy OID
-    /// MUST NOT appear more than once within one extension, and to promote
-    /// interoperability CAs SHOULD identify policies by OID alone rather
-    /// than by qualifier.
-    public struct PolicyInformation: Hashable, Sendable {
-        /// The policy OBJECT IDENTIFIER.
+    @frozen public struct PolicyInformation: Hashable, Sendable {
         public var policyIdentifier: ISO.`8824`.ObjectIdentifier
 
-        /// The policy qualifiers (`nil` means the field is absent; when
-        /// present it must hold at least one qualifier).
         public var policyQualifiers: [IETF.RFC.`5280`.PolicyQualifierInfo]?
 
         public init(
@@ -31,17 +18,10 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.PolicyInformation {
-    /// Whether this is the ``ID/anyPolicy`` assertion.
     public var isAnyPolicy: Bool {
         self.policyIdentifier == IETF.RFC.`5280`.PolicyInformation.ID.anyPolicy
     }
 
-    /// Whether every qualifier carried here is one of the two types the
-    /// profile defines (§4.2.1.4) — see
-    /// ``IETF_RFC_5280/PolicyQualifierInfo/isRFC5280Conformant``.
-    ///
-    /// Qualifiers of other types are preserved for wire fidelity; this
-    /// reports their presence so a policy layer can act on it.
     public var isRFC5280Conformant: Bool {
         self.policyQualifiers?.allSatisfy(\.isRFC5280Conformant) ?? true
     }

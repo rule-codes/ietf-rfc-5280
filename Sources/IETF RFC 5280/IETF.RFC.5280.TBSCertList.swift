@@ -2,48 +2,19 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `TBSCertList ::= SEQUENCE { version Version OPTIONAL, signature
-    /// AlgorithmIdentifier, issuer Name, thisUpdate Time, nextUpdate Time
-    /// OPTIONAL, revokedCertificates SEQUENCE OF SEQUENCE { ... } OPTIONAL,
-    /// crlExtensions [0] EXPLICIT Extensions OPTIONAL }`
-    /// (RFC 5280 §5.1.1, §5.1.2).
-    ///
-    /// Version law (§5.1.2.1): if any extensions are present — CRL
-    /// extensions or entry extensions — the version MUST be `v2`; otherwise
-    /// the field MUST be absent, which this type models as `nil`. See
-    /// ``minimumRequiredVersion``. Note that CRL versions stop at `v2`,
-    /// unlike certificates, which reach `v3`.
-    ///
-    /// The `signature` field MUST contain the same algorithm identifier as
-    /// the enclosing ``IETF_RFC_5280/CertificateList``'s `signatureAlgorithm`
-    /// (§5.1.1.2) — a cross-structure law the CRL runtime enforces.
-    /// Deciding whether a certificate is revoked is CRL-processing runtime
-    /// law; this type carries the list's wire law only.
-    public struct TBSCertList: Hashable, Sendable {
-        /// The CRL version; `nil` when the field is absent, which the
-        /// profile requires for a v1 CRL.
+    @frozen public struct TBSCertList: Hashable, Sendable {
         public var version: IETF.RFC.`5280`.Certificate.Version?
 
-        /// The algorithm used to sign this CRL.
         public var signature: IETF.RFC.`5280`.AlgorithmIdentifier
 
-        /// The CRL issuer. §5.1.2.3 requires a non-empty distinguished name.
         public var issuer: IETF.RFC.`5280`.Name
 
-        /// The issue date of this CRL.
         public var thisUpdate: IETF.RFC.`5280`.Time
 
-        /// The date by which the next CRL will be issued.
         public var nextUpdate: IETF.RFC.`5280`.Time?
 
-        /// The revoked certificates. An empty array encodes as an absent
-        /// field, which is how a CRL with no revocations is expressed.
         public var revokedCertificates: [IETF.RFC.`5280`.TBSCertList.RevokedCertificate]
 
-        /// The CRL extensions (§5.2).
-        ///
-        /// `Extensions ::= SEQUENCE SIZE (1..MAX) OF Extension`, so an empty
-        /// array encodes as an absent `[0]` field.
         public var crlExtensions: [IETF.RFC.`5280`.Extension]
 
         public init(
@@ -67,9 +38,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.TBSCertList {
-    /// The version §5.1.2.1 requires for this CRL's populated fields: `v2`
-    /// when any CRL extension or entry extension is present, and otherwise
-    /// `nil` — the field MUST be absent for a v1 CRL.
     public var minimumRequiredVersion: IETF.RFC.`5280`.Certificate.Version? {
         if !self.crlExtensions.isEmpty {
             return .v2
@@ -80,8 +48,6 @@ extension IETF.RFC.`5280`.TBSCertList {
         return nil
     }
 
-    /// Whether ``version`` matches what §5.1.2.1 requires for the populated
-    /// fields, and stays within the `v1`/`v2` range CRLs define.
     public var isRFC5280Conformant: Bool {
         guard self.version != .v3 else { return false }
         return self.version == self.minimumRequiredVersion

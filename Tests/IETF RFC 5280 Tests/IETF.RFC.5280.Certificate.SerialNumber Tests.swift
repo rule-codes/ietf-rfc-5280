@@ -1,5 +1,3 @@
-// IETF_RFC_5280.Certificate.SerialNumber Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -15,8 +13,6 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests` {
         @Suite struct `Edge Case` {}
     }
 }
-
-// MARK: - Unit Tests
 
 extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.Unit {
 
@@ -42,11 +38,8 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.1.2.2: serial numbers MUST be positive
     @Test
     func `Negative values are nonconformant but preserved`() throws {
         let fixture: [UInt8] = [0x02, 0x01, 0xff]
@@ -55,7 +48,6 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
         #expect(try derBytes(of: serial) == fixture)
     }
 
-    // RFC 5280 §4.1.2.2: zero is not a positive integer
     @Test
     func `Zero is nonconformant`() {
         let serial = IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(0))
@@ -63,7 +55,6 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
         #expect(!serial.isRFC5280Conformant)
     }
 
-    // RFC 5280 §4.1.2.2: no longer than 20 octets
     @Test
     func `Values longer than 20 octets are nonconformant but preserved`() throws {
         let content = [UInt8](repeating: 0x7f, count: 21)

@@ -2,22 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `certificatePolicies ::= SEQUENCE SIZE (1..MAX) OF PolicyInformation`
-    /// (RFC 5280 §4.2.1.4).
-    ///
-    /// Criticality law: conforming CAs SHOULD mark this extension as
-    /// non-critical, but MAY mark it critical — in which case a
-    /// certificate-using system MUST be able to process the extension,
-    /// including the optional qualifiers, or MUST reject the certificate.
-    ///
-    /// Wire law: a certificate policy OID MUST NOT appear more than once in
-    /// this extension (``hasDuplicatePolicies`` reports violations that
-    /// survive parsing). Applying the policies to a certification path — the
-    /// §6.1 valid-policy tree — is verifier runtime law, not wire law.
-    public struct CertificatePolicies: Hashable, Sendable {
-        /// The policy information terms, in wire order. Must contain at
-        /// least one; the SIZE (1..MAX) bound is enforced at the wire
-        /// boundary.
+    @frozen public struct CertificatePolicies: Hashable, Sendable {
         public var policies: [IETF.RFC.`5280`.PolicyInformation]
 
         public init(_ policies: [IETF.RFC.`5280`.PolicyInformation]) {
@@ -27,8 +12,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.CertificatePolicies {
-    /// Whether any policy OID appears more than once, which §4.2.1.4
-    /// forbids.
     public var hasDuplicatePolicies: Bool {
         var seen: Set<ISO.`8824`.ObjectIdentifier> = []
         for policy in self.policies where !seen.insert(policy.policyIdentifier).inserted {
@@ -37,17 +20,10 @@ extension IETF.RFC.`5280`.CertificatePolicies {
         return false
     }
 
-    /// Whether the extension asserts ``IETF_RFC_5280/PolicyInformation/ID/anyPolicy``.
     public var assertsAnyPolicy: Bool {
         self.policies.contains { $0.isAnyPolicy }
     }
 
-    /// Whether the extension satisfies the §4.2.1.4 rules that survive DER
-    /// parsing: no policy OID repeats, and every qualifier is one of the two
-    /// types the profile defines.
-    ///
-    /// This is the aggregate of ``hasDuplicatePolicies`` and each policy's
-    /// ``IETF_RFC_5280/PolicyInformation/isRFC5280Conformant``.
     public var isRFC5280Conformant: Bool {
         !self.hasDuplicatePolicies && self.policies.allSatisfy(\.isRFC5280Conformant)
     }
@@ -87,12 +63,10 @@ extension IETF.RFC.`5280`.CertificatePolicies: ISO.`8825`.DER.ImplicitlyTaggable
 }
 
 extension IETF.RFC.`5280`.CertificatePolicies {
-    /// `id-ce-certificatePolicies` (§4.2.1.4).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.certificatePolicies
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-certificatePolicies, got \(certificateExtension.extnID)")
@@ -100,10 +74,6 @@ extension IETF.RFC.`5280`.CertificatePolicies {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §4.2.1.4 criticality law: conforming CAs SHOULD mark this extension
-    /// non-critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

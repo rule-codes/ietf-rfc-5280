@@ -1,5 +1,3 @@
-// IETF_RFC_5280.AuthorityKeyIdentifier Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.AuthorityKeyIdentifier Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.AuthorityKeyIdentifier Tests`.Test.Unit {
 
-    // RFC 5280 §4.2.1.1: keyIdentifier is implicitly [0]-tagged
     @Test
     func `Serializes a keyIdentifier-only value to the known DER bytes`() throws {
         let aki = IETF.RFC.`5280`.AuthorityKeyIdentifier(
@@ -49,11 +44,8 @@ extension `IETF.RFC.5280.AuthorityKeyIdentifier Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.AuthorityKeyIdentifier Tests`.Test.`Edge Case` {
 
-    // RFC 5280 §4.2.1.1 bridge law: MUST be non-critical
     @Test
     func `The extension bridge defaults to non-critical`() throws {
         let aki = IETF.RFC.`5280`.AuthorityKeyIdentifier(
@@ -65,7 +57,6 @@ extension `IETF.RFC.5280.AuthorityKeyIdentifier Tests`.Test.`Edge Case` {
         #expect(try IETF.RFC.`5280`.AuthorityKeyIdentifier(certificateExtension) == aki)
     }
 
-    // RFC 5280 §4.2.1.6: GeneralNames is SEQUENCE SIZE (1..MAX)
     @Test
     func `An empty authorityCertIssuer is refused on parse and serialize`() {
         #expect(throws: ISO.`8824`.Error.self) {

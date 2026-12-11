@@ -2,21 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `KeyUsage ::= BIT STRING { digitalSignature(0), nonRepudiation(1),
-    /// keyEncipherment(2), dataEncipherment(3), keyAgreement(4),
-    /// keyCertSign(5), cRLSign(6), encipherOnly(7), decipherOnly(8) }`
-    /// (RFC 5280 §4.2.1.3). Bit 1 is also named `contentCommitment` in
-    /// recent editions of X.509.
-    ///
-    /// Criticality law: when this extension appears, conforming CAs SHOULD
-    /// mark it critical; when it appears, at least one bit MUST be set.
-    /// `encipherOnly`/`decipherOnly` are meaningful only alongside
-    /// `keyAgreement`. DER named-bit law: trailing zero bits MUST NOT be
-    /// encoded, so the BIT STRING carries only up to the highest set bit —
-    /// an all-zero value encodes as an empty BIT STRING.
-    public struct KeyUsage: Hashable, Sendable {
-        /// The named bits in wire order: named bit `i` is mask `0x8000 >> i`
-        /// (bit 0 = first transmitted bit, per X.680 named-bit numbering).
+    @frozen public struct KeyUsage: Hashable, Sendable {
         public var rawValue: UInt16
 
         public init(rawValue: UInt16) {
@@ -41,55 +27,46 @@ extension IETF.RFC.`5280`.KeyUsage {
         }
     }
 
-    /// Named bit 0.
     public var digitalSignature: Bool {
         get { self[bit: 0] }
         set { self[bit: 0] = newValue }
     }
 
-    /// Named bit 1 (`contentCommitment` in current X.509).
     public var nonRepudiation: Bool {
         get { self[bit: 1] }
         set { self[bit: 1] = newValue }
     }
 
-    /// Named bit 2.
     public var keyEncipherment: Bool {
         get { self[bit: 2] }
         set { self[bit: 2] = newValue }
     }
 
-    /// Named bit 3.
     public var dataEncipherment: Bool {
         get { self[bit: 3] }
         set { self[bit: 3] = newValue }
     }
 
-    /// Named bit 4.
     public var keyAgreement: Bool {
         get { self[bit: 4] }
         set { self[bit: 4] = newValue }
     }
 
-    /// Named bit 5.
     public var keyCertSign: Bool {
         get { self[bit: 5] }
         set { self[bit: 5] = newValue }
     }
 
-    /// Named bit 6.
     public var cRLSign: Bool {
         get { self[bit: 6] }
         set { self[bit: 6] = newValue }
     }
 
-    /// Named bit 7.
     public var encipherOnly: Bool {
         get { self[bit: 7] }
         set { self[bit: 7] = newValue }
     }
 
-    /// Named bit 8.
     public var decipherOnly: Bool {
         get { self[bit: 8] }
         set { self[bit: 8] = newValue }
@@ -145,12 +122,10 @@ extension IETF.RFC.`5280`.KeyUsage: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.KeyUsage {
-    /// `id-ce-keyUsage` (§4.2.1.3).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.keyUsage
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-keyUsage, got \(certificateExtension.extnID)")
@@ -158,10 +133,6 @@ extension IETF.RFC.`5280`.KeyUsage {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §4.2.1.3 criticality law: when used, this extension SHOULD be
-    /// critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

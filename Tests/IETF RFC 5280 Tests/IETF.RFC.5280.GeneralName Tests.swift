@@ -1,5 +1,3 @@
-// IETF_RFC_5280.GeneralName Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.GeneralName Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
 
-    // RFC 5280 §4.2.1.6: dNSName is an implicitly [2]-tagged IA5String
     @Test
     func `dNSName serializes with implicit context tag 2`() throws {
         let name = IETF.RFC.`5280`.GeneralName.dNSName(ISO.`8824`.IA5String("example.com"))
@@ -32,7 +27,6 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.GeneralName(derEncoded: fixture) == name)
     }
 
-    // RFC 5280 §4.2.1.6: iPAddress is 4 octets for IPv4, network byte order
     @Test
     func `iPAddress serializes with implicit context tag 7`() throws {
         let name = IETF.RFC.`5280`.GeneralName.iPAddress(ISO.`8824`.OctetString(contentBytes: [0xc0, 0x00, 0x02, 0x01]))
@@ -41,8 +35,6 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.GeneralName(derEncoded: fixture) == name)
     }
 
-    // RFC 5280 §4.2.1.6 / Appendix A.2: directoryName takes an explicit tag
-    // because Name is a CHOICE
     @Test
     func `directoryName wraps the Name in a constructed explicit tag`() throws {
         let directoryName = IETF.RFC.`5280`.Name([
@@ -101,14 +93,11 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.GeneralName Tests`.Test.`Edge Case` {
 
     @Test
     func `Rejects a universal-class node`() {
         #expect(throws: ISO.`8824`.Error.self) {
-            // A bare IA5String without a context tag is not a GeneralName.
             _ = try IETF.RFC.`5280`.GeneralName(derEncoded: [0x16, 0x01, 0x41])
         }
     }
@@ -120,10 +109,8 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.`Edge Case` {
         }
     }
 
-    // The x400Address arm preserves the encoding opaquely for round-trip fidelity
     @Test
     func `x400Address content is preserved byte-for-byte`() throws {
-        // A constructed [3] wrapping an arbitrary SEQUENCE.
         let fixture: [UInt8] = [0xa3, 0x04, 0x30, 0x02, 0x05, 0x00]
         let name = try IETF.RFC.`5280`.GeneralName(derEncoded: fixture)
         guard case .x400Address = name else {

@@ -3,22 +3,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `BasicConstraints ::= SEQUENCE { cA BOOLEAN DEFAULT FALSE,
-    /// pathLenConstraint INTEGER (0..MAX) OPTIONAL }` (RFC 5280 §4.2.1.9).
-    ///
-    /// Criticality law: conforming CAs MUST include this extension in all CA
-    /// certificates that contain public keys used to validate certificate
-    /// signatures, and MUST mark it critical in such certificates.
-    /// `pathLenConstraint` is meaningful only when `cA` is TRUE and the
-    /// certificate's key usage asserts `keyCertSign`; CAs MUST NOT include a
-    /// `pathLenConstraint` otherwise.
-    public struct BasicConstraints: Hashable, Sendable {
-        /// Whether the certified public key may be used to verify
-        /// certificate signatures (the subject is a CA).
+    @frozen public struct BasicConstraints: Hashable, Sendable {
         public var isCA: Bool
 
-        /// The maximum number of non-self-issued intermediate certificates
-        /// that may follow this certificate in a valid certification path.
         public var pathLenConstraint: Cardinal?
 
         public init(isCA: Bool, pathLenConstraint: Cardinal? = nil) {
@@ -57,12 +44,10 @@ extension IETF.RFC.`5280`.BasicConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.BasicConstraints {
-    /// `id-ce-basicConstraints` (§4.2.1.9).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.basicConstraints
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-basicConstraints, got \(certificateExtension.extnID)")
@@ -70,10 +55,6 @@ extension IETF.RFC.`5280`.BasicConstraints {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §4.2.1.9 criticality law: CA certificates whose key validates
-    /// signatures MUST mark this extension critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

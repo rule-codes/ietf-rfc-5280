@@ -1,5 +1,3 @@
-// IETF_RFC_5280.Extension Tests.swift
-
 import ISO_8824
 import ISO_8825
 import Testing
@@ -16,11 +14,8 @@ extension `IETF.RFC.5280.Extension Tests` {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
 
-    // RFC 5280 §4.2: critical BOOLEAN DEFAULT FALSE
     @Test
     func `A critical extension encodes the boolean`() throws {
         let certificateExtension = IETF.RFC.`5280`.Extension(
@@ -38,7 +33,6 @@ extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.Extension(derEncoded: fixture) == certificateExtension)
     }
 
-    // DER law: DEFAULT FALSE must be omitted from the encoding
     @Test
     func `A non-critical extension omits the boolean`() throws {
         let certificateExtension = IETF.RFC.`5280`.Extension(
@@ -68,11 +62,8 @@ extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
     }
 }
 
-// MARK: - Edge Case Tests
-
 extension `IETF.RFC.5280.Extension Tests`.Test.`Edge Case` {
 
-    // DER law: an encoded DEFAULT value is invalid
     @Test
     func `Rejects an explicitly encoded critical FALSE`() {
         let bytes: [UInt8] = [
@@ -86,7 +77,6 @@ extension `IETF.RFC.5280.Extension Tests`.Test.`Edge Case` {
         }
     }
 
-    // §4.2 bridge law: a typed decode checks the extension identifier
     @Test
     func `Typed decode rejects a mismatched extnID`() throws {
         let keyUsageExtension = try IETF.RFC.`5280`.KeyUsage(rawValue: 0x8000).makeExtension()

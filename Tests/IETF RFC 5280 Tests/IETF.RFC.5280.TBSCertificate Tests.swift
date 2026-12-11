@@ -1,5 +1,3 @@
-// IETF_RFC_5280.TBSCertificate Tests.swift
-
 import Cardinal
 import ISO_8824
 import ISO_8825
@@ -16,8 +14,6 @@ extension `IETF.RFC.5280.TBSCertificate Tests` {
         @Suite struct Integration {}
     }
 }
-
-// MARK: - Fixtures
 
 private func makeName(commonName: String) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Name {
     IETF.RFC.`5280`.Name([
@@ -49,7 +45,6 @@ private func makeValidity() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Validity
 
 private let ecdsaWithSHA256 = IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 2, 840, 10045, 4, 3, 2])
 
-// The DER prefix of an explicitly tagged version field: [0] { INTEGER v }
 private func versionField(_ value: UInt8) -> [UInt8] {
     [0xa0, 0x03, 0x02, 0x01, value]
 }
@@ -61,11 +56,8 @@ private func contains(_ haystack: [UInt8], _ needle: [UInt8]) -> Bool {
     }
 }
 
-// MARK: - Unit Tests
-
 extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
 
-    // RFC 5280 §4.1.2.1: DEFAULT v1 must be omitted from the DER encoding
     @Test
     func `A v1 certificate omits the version field`() throws {
         let tbs = IETF.RFC.`5280`.TBSCertificate(
@@ -101,7 +93,6 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.TBSCertificate(derEncoded: bytes) == tbs)
     }
 
-    // RFC 5280 §4.1.2.1: version floor follows the populated fields
     @Test
     func `minimumRequiredVersion follows the populated fields`() throws {
         var tbs = IETF.RFC.`5280`.TBSCertificate(
@@ -126,11 +117,8 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
     }
 }
 
-// MARK: - Integration Tests
-
 extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Integration {
 
-    // A CA-profile certificate exercising every typed extension in one structure
     @Test
     func `A fully populated v3 CA certificate round-trips`() throws {
         var keyUsage = IETF.RFC.`5280`.KeyUsage()
@@ -181,7 +169,6 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Integration {
         #expect(reparsed == tbs)
         #expect(try derBytes(of: reparsed) == bytes)
 
-        // The typed views decode back out of the reparsed generic extensions.
         let extensionsByID = Dictionary(
             uniqueKeysWithValues: reparsed.extensions.map { ($0.extnID, $0) }
         )

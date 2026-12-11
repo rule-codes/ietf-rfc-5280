@@ -2,20 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `CRLNumber ::= INTEGER (0..MAX)` (RFC 5280 §5.2.3).
-    ///
-    /// A monotonically increasing sequence number for a given CRL scope and
-    /// issuer, letting a relying party tell whether one CRL supersedes
-    /// another.
-    ///
-    /// Criticality law: conforming CAs MUST include this extension in all
-    /// CRLs and MUST mark it non-critical. CRL numbers may exceed the range
-    /// of common fixed-width integers — conforming CRL issuers MUST use a
-    /// value no longer than 20 octets — so the value is carried as the
-    /// INTEGER's content octets rather than a machine integer.
-    public struct CRLNumber: Hashable, Sendable {
-        /// The big-endian two's-complement content octets of the INTEGER,
-        /// exactly as they appear on the wire (minimal DER form).
+    @frozen public struct CRLNumber: Hashable, Sendable {
         public var bytes: ArraySlice<UInt8>
 
         public init(bytes: ArraySlice<UInt8>) {
@@ -25,7 +12,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.CRLNumber {
-    /// Creates a CRL number from an unsigned integer value.
     public init(_ value: some FixedWidthInteger & UnsignedInteger) {
         var content: [UInt8] = []
         var remaining = value
@@ -43,8 +29,6 @@ extension IETF.RFC.`5280`.CRLNumber {
         self.bytes = content[...]
     }
 
-    /// Whether this value satisfies the §5.2.3 issuance law: a non-negative
-    /// integer of at most 20 content octets.
     public var isRFC5280Conformant: Bool {
         guard let first = self.bytes.first else { return false }
         guard first & 0x80 == 0 else { return false }
@@ -67,12 +51,10 @@ extension IETF.RFC.`5280`.CRLNumber: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.CRLNumber {
-    /// `id-ce-cRLNumber` (§5.2.3).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.cRLNumber
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-cRLNumber, got \(certificateExtension.extnID)")
@@ -80,10 +62,6 @@ extension IETF.RFC.`5280`.CRLNumber {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §5.2.3 criticality law: conforming CAs MUST mark this extension
-    /// non-critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

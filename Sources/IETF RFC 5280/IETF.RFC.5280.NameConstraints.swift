@@ -2,27 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `NameConstraints ::= SEQUENCE { permittedSubtrees [0] GeneralSubtrees
-    /// OPTIONAL, excludedSubtrees [1] GeneralSubtrees OPTIONAL }` with
-    /// `GeneralSubtrees ::= SEQUENCE SIZE (1..MAX) OF GeneralSubtree`
-    /// (RFC 5280 §4.2.1.10).
-    ///
-    /// Criticality law: this extension MUST be used only in CA certificates,
-    /// and conforming CAs MUST mark it critical. Wire law: conforming CAs
-    /// MUST NOT issue certificates where this extension is an empty sequence
-    /// — at least one of `permittedSubtrees` and `excludedSubtrees` MUST be
-    /// present, and each present field must hold at least one subtree.
-    /// The constraint-matching law per name form (§4.2.1.10) lives in
-    /// ``IETF_RFC_5280/NameConstraints/DNSName``,
-    /// ``IETF_RFC_5280/NameConstraints/IPAddress``, and
-    /// ``IETF_RFC_5280/NameConstraints/URI``; *applying* those predicates across
-    /// a certification path (subtree union, state tracking) is verifier
-    /// runtime law.
-    public struct NameConstraints: Hashable, Sendable {
-        /// The permitted subtrees (`nil` means the field is absent).
+    @frozen public struct NameConstraints: Hashable, Sendable {
         public var permittedSubtrees: [IETF.RFC.`5280`.GeneralSubtree]?
 
-        /// The excluded subtrees (`nil` means the field is absent).
         public var excludedSubtrees: [IETF.RFC.`5280`.GeneralSubtree]?
 
         public init(permittedSubtrees: [IETF.RFC.`5280`.GeneralSubtree]? = nil, excludedSubtrees: [IETF.RFC.`5280`.GeneralSubtree]? = nil) {
@@ -33,12 +15,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.NameConstraints {
-    /// Whether every subtree satisfies the §4.2.1.10 profile law — within
-    /// this profile `minimum` MUST be zero and `maximum` MUST be absent.
-    ///
-    /// Subtrees violating either are preserved for wire fidelity; this
-    /// reports their presence so a policy layer can act on it. See
-    /// ``IETF_RFC_5280/GeneralSubtree/isRFC5280Conformant``.
     public var isRFC5280Conformant: Bool {
         let subtrees = (self.permittedSubtrees ?? []) + (self.excludedSubtrees ?? [])
         return subtrees.allSatisfy(\.isRFC5280Conformant)
@@ -105,12 +81,10 @@ extension IETF.RFC.`5280`.NameConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.NameConstraints {
-    /// `id-ce-nameConstraints` (§4.2.1.10).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.nameConstraints
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-nameConstraints, got \(certificateExtension.extnID)")
@@ -118,10 +92,6 @@ extension IETF.RFC.`5280`.NameConstraints {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §4.2.1.10 criticality law: conforming CAs MUST mark this extension
-    /// critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

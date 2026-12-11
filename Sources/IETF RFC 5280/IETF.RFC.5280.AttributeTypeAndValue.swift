@@ -2,20 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `AttributeTypeAndValue ::= SEQUENCE { type AttributeType,
-    /// value AttributeValue }` where `AttributeType ::= OBJECT IDENTIFIER`
-    /// and `AttributeValue ::= ANY -- DEFINED BY AttributeType`
-    /// (RFC 5280 §4.1.2.4).
-    ///
-    /// The standard naming attributes (`ISO_8824.ObjectIdentifier.NameAttributes`)
-    /// carry `DirectoryString` values; other attribute types define their own
-    /// value syntax, so the value is preserved as ``ISO_8825/Any`` and
-    /// ``directoryStringValue()`` offers the profile's typed view on demand.
-    public struct AttributeTypeAndValue: Hashable, Sendable {
-        /// The attribute type OBJECT IDENTIFIER.
+    @frozen public struct AttributeTypeAndValue: Hashable, Sendable {
         public var type: ISO.`8824`.ObjectIdentifier
 
-        /// The attribute value, exactly as encoded.
         public var value: ISO.`8825`.`Any`
 
         public init(type: ISO.`8824`.ObjectIdentifier, value: ISO.`8825`.`Any`) {
@@ -26,10 +15,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.AttributeTypeAndValue {
-    /// Interprets the value under the profile's `DirectoryString` syntax.
-    ///
-    /// Throws when the encoded value is not one of the five
-    /// `DirectoryString` arms.
     public func directoryStringValue() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.DirectoryString {
         try IETF.RFC.`5280`.DirectoryString(asn1Any: self.value)
     }

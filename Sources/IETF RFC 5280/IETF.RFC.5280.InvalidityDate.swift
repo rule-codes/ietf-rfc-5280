@@ -2,18 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `InvalidityDate ::= GeneralizedTime` (RFC 5280 §5.3.2).
-    ///
-    /// The date on which the private key is known or suspected to have been
-    /// compromised, which may precede the CRL entry's `revocationDate`. It
-    /// is a non-authoritative hint: a relying party may have other evidence
-    /// of an earlier compromise.
-    ///
-    /// Criticality law: conforming CAs MUST mark this extension
-    /// non-critical. Unlike §4.1.2.5 certificate validity, this field is
-    /// always `GeneralizedTime` — there is no UTCTime cutover here.
-    public struct InvalidityDate: Hashable, Sendable {
-        /// The invalidity date.
+    @frozen public struct InvalidityDate: Hashable, Sendable {
         public var date: ISO.`8824`.GeneralizedTime
 
         public init(date: ISO.`8824`.GeneralizedTime) {
@@ -37,12 +26,10 @@ extension IETF.RFC.`5280`.InvalidityDate: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.InvalidityDate {
-    /// `id-ce-invalidityDate` (§5.3.2).
     public static var extensionID: ISO.`8824`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.invalidityDate
     }
 
-    /// Decodes the typed value from a generic ``IETF_RFC_5280/Extension``.
     public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-invalidityDate, got \(certificateExtension.extnID)")
@@ -50,10 +37,6 @@ extension IETF.RFC.`5280`.InvalidityDate {
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    /// Wraps this value as a generic ``IETF_RFC_5280/Extension``.
-    ///
-    /// §5.3.2 criticality law: conforming CAs MUST mark this extension
-    /// non-critical, hence the default.
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(self)

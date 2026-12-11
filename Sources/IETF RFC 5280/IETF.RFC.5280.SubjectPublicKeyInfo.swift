@@ -2,17 +2,9 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    /// `SubjectPublicKeyInfo ::= SEQUENCE { algorithm AlgorithmIdentifier,
-    /// subjectPublicKey BIT STRING }` (RFC 5280 §4.1.2.7).
-    ///
-    /// The BIT STRING carries the algorithm-specific key encoding opaquely;
-    /// interpreting it (RFC 3279 / RFC 5480 key formats) is the concern of
-    /// the cryptographic runtime layer, not of this profile-law type.
-    public struct SubjectPublicKeyInfo: Hashable, Sendable {
-        /// The algorithm this key is for, with its parameter law.
+    @frozen public struct SubjectPublicKeyInfo: Hashable, Sendable {
         public var algorithm: IETF.RFC.`5280`.AlgorithmIdentifier
 
-        /// The encoded public key.
         public var subjectPublicKey: ISO.`8824`.BitString
 
         public init(algorithm: IETF.RFC.`5280`.AlgorithmIdentifier, subjectPublicKey: ISO.`8824`.BitString) {

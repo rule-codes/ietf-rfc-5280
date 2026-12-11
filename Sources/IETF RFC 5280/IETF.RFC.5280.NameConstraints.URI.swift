@@ -1,33 +1,10 @@
 import IETF_RFC_1123
 
 extension IETF.RFC.`5280`.NameConstraints {
-    /// The §4.2.1.10 constraint-matching law for the
-    /// `uniformResourceIdentifier` name form.
-    ///
-    /// "For URIs, the constraint applies to the host part of the name. The
-    /// constraint MUST be specified as a fully qualified domain name and MAY
-    /// specify a host or a domain. Examples would be 'host.example.com' and
-    /// '.example.com'. When the constraint begins with a period, it MAY be
-    /// expanded with one or more labels. That is, the constraint
-    /// '.example.com' is satisfied by both host.example.com and
-    /// my.host.example.com. However, the constraint '.example.com' is not
-    /// satisfied by 'example.com'. When the constraint does not begin with
-    /// a period, it specifies a host." (§4.2.1.10)
-    ///
-    /// The law here takes the already-extracted host: parsing a URI into
-    /// components is RFC 3986 law and is owned by that RFC's module, not
-    /// duplicated in this profile. Domain syntax and comparison law belong
-    /// to the RFC 1123 domain type. Constraints are domain names, so a
-    /// URI whose authority is an IP address or is absent never satisfies a
-    /// URI constraint.
-    public enum URI {}
+    @frozen public enum URI {}
 }
 
 extension IETF.RFC.`5280`.NameConstraints.URI {
-    /// Whether a URI's `host` satisfies the URI `constraint` under
-    /// §4.2.1.10: a leading-period constraint matches any host expanded
-    /// from it by one or more labels; otherwise the constraint names
-    /// exactly one host.
     public static func satisfies(host: some StringProtocol, constraint: some StringProtocol) -> Bool {
         guard let host = Self.domain(host) else { return false }
         if constraint.first == "." {
@@ -38,8 +15,6 @@ extension IETF.RFC.`5280`.NameConstraints.URI {
         return host == constraint
     }
 
-    /// Invalid domain syntax is a non-match, not an error, so the parse
-    /// failure is deliberately discarded.
     private static func domain(_ string: some StringProtocol) -> IETF.RFC.`1123`.Domain? {
         do throws(IETF.RFC.`1123`.Domain.Error) {
             return try IETF.RFC.`1123`.Domain(string)
