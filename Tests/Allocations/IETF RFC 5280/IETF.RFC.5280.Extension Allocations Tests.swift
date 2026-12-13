@@ -16,7 +16,7 @@
         @Test
         func `AuthorityKeyIdentifier.makeExtension(criticality:) makes its encoded value`() {
             Self.record("IETF.RFC.`5280`.AuthorityKeyIdentifier.makeExtension(criticality:)", expected: 1) {
-                Benchmark.consume(try? Self.authorityKeyIdentifierValue.makeExtension())
+                do { Benchmark.consume(try Self.authorityKeyIdentifierValue.makeExtension()) } catch {}
             }
         }
 
@@ -25,7 +25,7 @@
         @Test
         func `BasicConstraints.makeExtension(criticality:) makes its encoded value`() {
             Self.record("IETF.RFC.`5280`.BasicConstraints.makeExtension(criticality:)", expected: 1) {
-                Benchmark.consume(try? Self.basicConstraintsValue.makeExtension())
+                do { Benchmark.consume(try Self.basicConstraintsValue.makeExtension()) } catch {}
             }
         }
 
@@ -34,7 +34,7 @@
         @Test
         func `CRLDistributionPoints.makeExtension(criticality:) makes its encoded value`() {
             Self.record("IETF.RFC.`5280`.CRLDistributionPoints.makeExtension(criticality:)", expected: 1) {
-                Benchmark.consume(try? Self.cRLDistributionPointsValue.makeExtension())
+                do { Benchmark.consume(try Self.cRLDistributionPointsValue.makeExtension()) } catch {}
             }
         }
 
@@ -43,7 +43,7 @@
         @Test
         func `CRLNumber.makeExtension(criticality:) makes its encoded value`() {
             Self.record("IETF.RFC.`5280`.CRLNumber.makeExtension(criticality:)", expected: 1) {
-                Benchmark.consume(try? Self.cRLNumberValue.makeExtension())
+                do { Benchmark.consume(try Self.cRLNumberValue.makeExtension()) } catch {}
             }
         }
 
@@ -52,7 +52,7 @@
         @Test
         func `CRLReason.makeExtension(criticality:) makes its encoded value`() {
             Self.record("IETF.RFC.`5280`.CRLReason.makeExtension(criticality:)", expected: 1) {
-                Benchmark.consume(try? Self.cRLReasonValue.makeExtension())
+                do { Benchmark.consume(try Self.cRLReasonValue.makeExtension()) } catch {}
             }
         }
 
@@ -61,7 +61,7 @@
         @Test
         func `DeltaCRLIndicator.makeExtension(criticality:) makes its encoded value`() {
             Self.record("IETF.RFC.`5280`.DeltaCRLIndicator.makeExtension(criticality:)", expected: 1) {
-                Benchmark.consume(try? Self.deltaCRLIndicatorValue.makeExtension())
+                do { Benchmark.consume(try Self.deltaCRLIndicatorValue.makeExtension()) } catch {}
             }
         }
 
@@ -70,7 +70,7 @@
         @Test
         func `FreshestCRL.makeExtension(criticality:) makes its encoded value`() {
             Self.record("IETF.RFC.`5280`.FreshestCRL.makeExtension(criticality:)", expected: 1) {
-                Benchmark.consume(try? Self.freshestCRLValue.makeExtension())
+                do { Benchmark.consume(try Self.freshestCRLValue.makeExtension()) } catch {}
             }
         }
 
@@ -79,7 +79,7 @@
         @Test
         func `InhibitAnyPolicy.makeExtension(criticality:) makes its encoded value`() {
             Self.record("IETF.RFC.`5280`.InhibitAnyPolicy.makeExtension(criticality:)", expected: 1) {
-                Benchmark.consume(try? Self.inhibitAnyPolicyValue.makeExtension())
+                do { Benchmark.consume(try Self.inhibitAnyPolicyValue.makeExtension()) } catch {}
             }
         }
 
@@ -88,7 +88,7 @@
         @Test
         func `IssuingDistributionPoint.makeExtension(criticality:) makes its encoded value`() {
             Self.record("IETF.RFC.`5280`.IssuingDistributionPoint.makeExtension(criticality:)", expected: 1) {
-                Benchmark.consume(try? Self.issuingDistributionPointValue.makeExtension())
+                do { Benchmark.consume(try Self.issuingDistributionPointValue.makeExtension()) } catch {}
             }
         }
     }
