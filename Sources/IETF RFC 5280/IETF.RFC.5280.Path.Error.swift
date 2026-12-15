@@ -1,0 +1,18 @@
+public import Cardinal
+public import ISO_8824
+
+extension IETF.RFC.`5280`.Path {
+    @frozen public enum Error: Swift.Error, Hashable, Sendable {
+        case empty
+        case signature(certificate: Cardinal)
+        case notYetValid(certificate: Cardinal)
+        case expired(certificate: Cardinal)
+        case issuer(certificate: Cardinal)
+        case notCertificateAuthority(certificate: Cardinal)
+        case pathLength(certificate: Cardinal)
+        case keyCertSign(certificate: Cardinal)
+        case duplicateExtension(certificate: Cardinal, extnID: ISO.`8824`.ObjectIdentifier)
+        case criticalExtension(certificate: Cardinal, extnID: ISO.`8824`.ObjectIdentifier)
+        case malformedExtension(certificate: Cardinal, ISO.`8824`.Error)
+    }
+}

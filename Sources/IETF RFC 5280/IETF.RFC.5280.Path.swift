@@ -1,0 +1,114 @@
+internal import Cardinal
+public import ISO_8824
+
+extension IETF.RFC.`5280` {
+    @frozen public struct Path: Hashable, Sendable {
+        public var certificates: [IETF.RFC.`5280`.Certificate]
+
+        public init(_ certificates: [IETF.RFC.`5280`.Certificate]) {
+            self.certificates = certificates
+        }
+    }
+}
+
+extension IETF.RFC.`5280`.Path {
+    public static let recognizedExtensions: [ISO.`8824`.ObjectIdentifier] = [
+        IETF.RFC.`5280`.Extension.ID.basicConstraints,
+        IETF.RFC.`5280`.Extension.ID.keyUsage,
+        IETF.RFC.`5280`.Extension.ID.extendedKeyUsage,
+        IETF.RFC.`5280`.Extension.ID.subjectKeyIdentifier,
+        IETF.RFC.`5280`.Extension.ID.authorityKeyIdentifier,
+        IETF.RFC.`5280`.Extension.ID.subjectAlternativeName,
+        IETF.RFC.`5280`.Extension.ID.issuerAlternativeName,
+        IETF.RFC.`5280`.Extension.ID.authorityInformationAccess,
+        IETF.RFC.`5280`.Extension.ID.cRLDistributionPoints,
+        IETF.RFC.`5280`.Extension.ID.freshestCRL,
+    ]
+
+    public func validate(
+        from anchor: IETF.RFC.`5280`.TrustAnchor,
+        at time: IETF.RFC.`5280`.Time,
+        verifying signature: (IETF.RFC.`5280`.Certificate, IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
+    ) throws(Error) {
+        guard let last = self.certificates.indices.last else {
+            throw .empty
+        }
+        var workingPublicKey = anchor.subjectPublicKeyInfo
+        var workingIssuerName = anchor.name
+        var maxPathLength = Cardinal(UInt(self.certificates.count))
+        for (index, certificate) in self.certificates.enumerated() {
+            let position = Cardinal(UInt(index))
+            let tbs = certificate.tbsCertificate
+            guard signature(certificate, workingPublicKey) else {
+                throw .signature(certificate: position)
+            }
+            guard tbs.validity.notBefore <= time else {
+                throw .notYetValid(certificate: position)
+            }
+            guard time <= tbs.validity.notAfter else {
+                throw .expired(certificate: position)
+            }
+            guard tbs.issuer == workingIssuerName else {
+                throw .issuer(certificate: position)
+            }
+            try Self.checkExtensions(of: tbs, at: position)
+            guard index != last else {
+                return
+            }
+            let basicConstraints = try Self.extensionValue(of: tbs, at: position, identified: IETF.RFC.`5280`.BasicConstraints.extensionID, as: IETF.RFC.`5280`.BasicConstraints.init)
+            if tbs.version >= .v3 {
+                guard let basicConstraints, basicConstraints.isCA else {
+                    throw .notCertificateAuthority(certificate: position)
+                }
+            }
+            if !certificate.isSelfIssued {
+                guard maxPathLength > .zero else {
+                    throw .pathLength(certificate: position)
+                }
+                maxPathLength = maxPathLength.subtract.saturating(.one)
+            }
+            if let constraint = basicConstraints?.pathLenConstraint, constraint < maxPathLength {
+                maxPathLength = constraint
+            }
+            if let keyUsage = try Self.extensionValue(of: tbs, at: position, identified: IETF.RFC.`5280`.KeyUsage.extensionID, as: IETF.RFC.`5280`.KeyUsage.init) {
+                guard keyUsage.keyCertSign else {
+                    throw .keyCertSign(certificate: position)
+                }
+            }
+            workingPublicKey = tbs.subjectPublicKeyInfo
+            workingIssuerName = tbs.subject
+        }
+    }
+}
+
+extension IETF.RFC.`5280`.Path {
+    private static func checkExtensions(of tbs: IETF.RFC.`5280`.TBSCertificate, at position: Cardinal) throws(Error) {
+        var seen: [ISO.`8824`.ObjectIdentifier] = []
+        seen.reserveCapacity(tbs.extensions.count)
+        for `extension` in tbs.extensions {
+            guard !seen.contains(`extension`.extnID) else {
+                throw .duplicateExtension(certificate: position, extnID: `extension`.extnID)
+            }
+            seen.append(`extension`.extnID)
+            guard !`extension`.critical || Self.recognizedExtensions.contains(`extension`.extnID) else {
+                throw .criticalExtension(certificate: position, extnID: `extension`.extnID)
+            }
+        }
+    }
+
+    private static func extensionValue<Value>(
+        of tbs: IETF.RFC.`5280`.TBSCertificate,
+        at position: Cardinal,
+        identified extnID: ISO.`8824`.ObjectIdentifier,
+        as decode: (IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) -> Value
+    ) throws(Error) -> Value? {
+        guard let found = tbs.extensions.first(where: { $0.extnID == extnID }) else {
+            return nil
+        }
+        do {
+            return try decode(found)
+        } catch {
+            throw .malformedExtension(certificate: position, error)
+        }
+    }
+}
