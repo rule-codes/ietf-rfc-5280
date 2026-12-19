@@ -120,3 +120,22 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.`Edge Case` {
         #expect(try derBytes(of: name) == fixture)
     }
 }
+
+extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
+    @Test
+    func `accessors read the domain and the addresses`() {
+        let dns = IETF.RFC.`5280`.GeneralName.dNSName(ISO.`8824`.IA5String("example.com"))
+        #expect(dns.domain != nil)
+        #expect(dns.ipv4Address == nil)
+        let wildcard = IETF.RFC.`5280`.GeneralName.dNSName(ISO.`8824`.IA5String("*.example.com"))
+        #expect(wildcard.domain == nil)
+        #expect(wildcard.wildcardParent == dns.domain)
+        let v4 = IETF.RFC.`5280`.GeneralName.iPAddress(ISO.`8824`.OctetString(contentBytes: [0xc0, 0x00, 0x02, 0x01]))
+        #expect(v4.ipv4Address != nil)
+        #expect(v4.ipv6Address == nil)
+        #expect(v4.domain == nil)
+        let v6 = IETF.RFC.`5280`.GeneralName.iPAddress(ISO.`8824`.OctetString(contentBytes: [UInt8](repeating: 1, count: 16)[...]))
+        #expect(v6.ipv6Address != nil)
+        #expect(v6.ipv4Address == nil)
+    }
+}
