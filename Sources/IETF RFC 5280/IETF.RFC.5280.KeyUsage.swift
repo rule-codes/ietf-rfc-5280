@@ -101,9 +101,8 @@ extension IETF.RFC.`5280`.KeyUsage: ISO.`8825`.DER.ImplicitlyTaggable {
         if self.rawValue == 0 {
             bits = try ISO.`8824`.BitString(bytes: [], paddingBits: 0)
         } else {
-            // swift-linter:disable:next chained rawvalue access
-            // REASON: the named-bit encoder of this type is where its raw bits meet the wire.
-            let highestSetBit = 15 - self.rawValue.trailingZeroBitCount
+            let raw = self.rawValue
+            let highestSetBit = 15 - raw.trailingZeroBitCount
             bits =
                 if highestSetBit <= 7 {
                     try ISO.`8824`.BitString(

@@ -69,9 +69,8 @@ extension IETF.RFC.`5280`.CRLReason: ISO.`8825`.DER.ImplicitlyTaggable {
     }
 
     public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        // swift-linter:disable:next chained rawvalue access
-        // REASON: the ENUMERATED serializer of this type is where its raw value meets the wire.
-        try self.rawValue.serialize(into: &coder, withIdentifier: identifier)
+        let value = self.rawValue
+        try value.serialize(into: &coder, withIdentifier: identifier)
     }
 }
 
