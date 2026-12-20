@@ -43,6 +43,9 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         // INTEGER (0..MAX) fields (pathLenConstraint, BaseDistance, SkipCerts) are Cardinal.
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        // `Time` converts from and to a `Time.Instant` through the Gregorian calendar.
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
     ],
     targets: [
         .target(
@@ -56,6 +59,8 @@ let package = Package(
                 .product(name: "IETF RFC 4291", package: "ietf-rfc-4291"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Time", package: "time"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
             ]
         ),
         .testTarget(
@@ -68,6 +73,7 @@ let package = Package(
                 .target(name: "IETF RFC 5280"),
                 .product(name: "IETF RFC 791 Standard Library Integration", package: "ietf-rfc-791"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Time", package: "time"),
             ]
         ),
     ],

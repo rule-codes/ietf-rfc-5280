@@ -1,6 +1,7 @@
 import ISO_8824
 import ISO_8825
 import Testing
+import Time
 
 @testable import IETF_RFC_5280
 
@@ -118,5 +119,59 @@ extension `IETF.RFC.5280.Time Tests`.Test.`Edge Case` {
         #expect(throws: ISO.`8824`.Error.self) {
             _ = try IETF.RFC.`5280`.Time(derEncoded: [0x02, 0x01, 0x00])
         }
+    }
+}
+
+extension `IETF.RFC.5280.Time Tests`.Test.Unit {
+
+    @Test
+    func `Converts from and to a Time Instant`() throws {
+        let instant = Time.Instant(secondsSinceUnixEpoch: 1_784_808_000)
+        let time = try IETF.RFC.`5280`.Time(instant)
+        guard case .utcTime = time else {
+            Issue.record("Expected the utcTime arm")
+            return
+        }
+        #expect(time.year == 2026)
+        #expect(time.month == 7)
+        #expect(time.day == 23)
+        #expect(time.hours == 12)
+        #expect(try time.instant == instant)
+    }
+
+    @Test
+    func `Converts a year after 2049 to GeneralizedTime`() throws {
+        let instant = Time.Instant(secondsSinceUnixEpoch: 2_556_144_000)
+        let time = try IETF.RFC.`5280`.Time(instant)
+        guard case .generalTime = time else {
+            Issue.record("Expected the generalTime arm")
+            return
+        }
+        #expect(time.year == 2051)
+        #expect(try time.instant == instant)
+    }
+
+    @Test
+    func `Drops the fraction of a second`() throws {
+        let instant = try Time.Instant(secondsSinceUnixEpoch: 1_784_808_000, nanosecondFraction: 500_000_000)
+        let time = try IETF.RFC.`5280`.Time(instant)
+        #expect(time.fractionalSeconds == 0)
+        #expect(try time.instant == Time.Instant(secondsSinceUnixEpoch: 1_784_808_000))
+    }
+
+    @Test
+    func `Compares a validity period with an instant`() throws {
+        let validity = IETF.RFC.`5280`.Validity(
+            notBefore: try IETF.RFC.`5280`.Time(Time.Instant(secondsSinceUnixEpoch: 1_767_225_600)),
+            notAfter: try IETF.RFC.`5280`.Time(Time.Instant(secondsSinceUnixEpoch: 1_798_761_600))
+        )
+        let inside = Time.Instant(secondsSinceUnixEpoch: 1_784_808_000)
+        let before = Time.Instant(secondsSinceUnixEpoch: 1_767_225_599)
+        let after = Time.Instant(secondsSinceUnixEpoch: 1_798_761_601)
+        let notBefore = try validity.notBefore.instant
+        let notAfter = try validity.notAfter.instant
+        #expect(notBefore <= inside && inside <= notAfter)
+        #expect(before < notBefore)
+        #expect(notAfter < after)
     }
 }
