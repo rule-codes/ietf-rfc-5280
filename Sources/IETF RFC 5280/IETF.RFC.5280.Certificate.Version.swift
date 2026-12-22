@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280`.Certificate {
-    @frozen public struct Version: Hashable, Sendable, RawRepresentable, Comparable {
+    @frozen public struct Version: Hashable, RawRepresentable, Comparable {
         public var rawValue: Int
 
         public init(rawValue: Int) {

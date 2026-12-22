@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct DistributionPoint: Hashable, Sendable {
+    @frozen public struct DistributionPoint: Hashable {
         public var distributionPoint: IETF.RFC.`5280`.DistributionPoint.Name?
 
         public var reasons: IETF.RFC.`5280`.ReasonFlags?

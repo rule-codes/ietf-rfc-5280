@@ -2,7 +2,7 @@ internal import Cardinal
 public import ISO_8824
 
 extension IETF.RFC.`5280` {
-    @frozen public struct Path: Hashable, Sendable {
+    @frozen public struct Path: Hashable {
         public var certificates: [IETF.RFC.`5280`.Certificate]
 
         public init(_ certificates: [IETF.RFC.`5280`.Certificate]) {

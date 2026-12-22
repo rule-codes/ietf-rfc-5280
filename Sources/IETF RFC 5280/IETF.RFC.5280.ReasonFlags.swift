@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct ReasonFlags: Hashable, Sendable {  // swiftlint:disable:this options_not_flags
+    @frozen public struct ReasonFlags: Hashable {  // swiftlint:disable:this options_not_flags
         public var rawValue: UInt16
 
         public init(rawValue: UInt16) {

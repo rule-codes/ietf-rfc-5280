@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public enum DirectoryString: Hashable, Sendable {
+    @frozen public enum DirectoryString: Hashable {
         case teletexString(ISO.`8824`.TeletexString)
         case printableString(ISO.`8824`.PrintableString)
         case universalString(ISO.`8824`.UniversalString)

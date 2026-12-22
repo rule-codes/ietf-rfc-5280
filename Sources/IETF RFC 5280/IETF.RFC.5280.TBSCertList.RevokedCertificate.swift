@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280`.TBSCertList {
-    @frozen public struct RevokedCertificate: Hashable, Sendable {
+    @frozen public struct RevokedCertificate: Hashable {
         public var userCertificate: IETF.RFC.`5280`.Certificate.SerialNumber
 
         public var revocationDate: IETF.RFC.`5280`.Time

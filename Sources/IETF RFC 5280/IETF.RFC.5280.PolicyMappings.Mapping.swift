@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280`.PolicyMappings {
-    @frozen public struct Mapping: Hashable, Sendable {
+    @frozen public struct Mapping: Hashable {
         public var issuerDomainPolicy: ISO.`8824`.ObjectIdentifier
 
         public var subjectDomainPolicy: ISO.`8824`.ObjectIdentifier

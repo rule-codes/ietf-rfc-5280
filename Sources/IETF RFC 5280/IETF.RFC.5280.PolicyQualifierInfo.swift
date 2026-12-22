@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct PolicyQualifierInfo: Hashable, Sendable {
+    @frozen public struct PolicyQualifierInfo: Hashable {
         public var policyQualifierID: ISO.`8824`.ObjectIdentifier
 
         public var qualifier: ISO.`8825`.`Any`

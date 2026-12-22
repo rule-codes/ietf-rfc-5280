@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct RelativeDistinguishedName: Sendable {
+    @frozen public struct RelativeDistinguishedName {
         public var attributes: [IETF.RFC.`5280`.AttributeTypeAndValue]
 
         public init(_ attributes: [IETF.RFC.`5280`.AttributeTypeAndValue]) {

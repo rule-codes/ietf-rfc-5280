@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public enum GeneralName: Hashable, Sendable {
+    @frozen public enum GeneralName: Hashable {
         case otherName(IETF.RFC.`5280`.OtherName)
         case rfc822Name(ISO.`8824`.IA5String)
         case dNSName(ISO.`8824`.IA5String)

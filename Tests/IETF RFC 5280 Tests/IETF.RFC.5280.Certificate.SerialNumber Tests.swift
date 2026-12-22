@@ -17,6 +17,11 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests` {
 extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.Unit {
 
     @Test
+    func `The description is each octet as two hexadecimal digits`() {
+        #expect(IETF.RFC.`5280`.Certificate.SerialNumber(bytes: [0x00, 0x8f, 0x0a]).description == "00:8f:0a")
+    }
+
+    @Test
     func `Encodes an unsigned value in minimal big-endian form`() throws {
         let serial = IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(256))
         #expect(Array(serial.bytes) == [0x01, 0x00])

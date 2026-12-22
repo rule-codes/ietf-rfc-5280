@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct Extension: Hashable, Sendable {
+    @frozen public struct Extension: Hashable {
         public var extnID: ISO.`8824`.ObjectIdentifier
 
         public var critical: Bool
@@ -39,5 +39,21 @@ extension IETF.RFC.`5280`.Extension: ISO.`8825`.DER.ImplicitlyTaggable {
             }
             try coder.serialize(self.extnValue)
         }
+    }
+}
+
+extension IETF.RFC.`5280`.Extension {
+    internal init(
+        _ extnID: ISO.`8824`.ObjectIdentifier,
+        criticality: Criticality,
+        encoding value: some ISO.`8825`.DER.Serializable
+    ) throws(ISO.`8824`.Error) {
+        var serializer = ISO.`8825`.DER.Serializer()
+        try serializer.serialize(value)
+        self.init(
+            extnID: extnID,
+            critical: criticality == .critical,
+            extnValue: ISO.`8824`.OctetString(contentBytes: ArraySlice(serializer.serializedBytes))
+        )
     }
 }

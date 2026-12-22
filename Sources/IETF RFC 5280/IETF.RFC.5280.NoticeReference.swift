@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct NoticeReference: Hashable, Sendable {
+    @frozen public struct NoticeReference: Hashable {
         public var organization: IETF.RFC.`5280`.DisplayText
 
         public var noticeNumbers: [Int]

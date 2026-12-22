@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct EDIPartyName: Hashable, Sendable {
+    @frozen public struct EDIPartyName: Hashable {
         public var nameAssigner: IETF.RFC.`5280`.DirectoryString?
         public var partyName: IETF.RFC.`5280`.DirectoryString
 

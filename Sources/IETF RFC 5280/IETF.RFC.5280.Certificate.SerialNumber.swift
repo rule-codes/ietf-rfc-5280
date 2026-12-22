@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280`.Certificate {
-    @frozen public struct SerialNumber: Hashable, Sendable {
+    @frozen public struct SerialNumber: Hashable {
         public var bytes: ArraySlice<UInt8>
 
         public init(bytes: ArraySlice<UInt8>) {
@@ -23,7 +23,7 @@ extension IETF.RFC.`5280`.Certificate {
             if let first = content.first, first & 0x80 == 0x80 {
                 content.insert(0, at: 0)
             }
-            self.bytes = content[...]
+            self.bytes = ArraySlice(content)
         }
     }
 }

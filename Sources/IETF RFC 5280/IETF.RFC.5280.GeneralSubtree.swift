@@ -3,7 +3,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct GeneralSubtree: Hashable, Sendable {
+    @frozen public struct GeneralSubtree: Hashable {
         public var base: IETF.RFC.`5280`.GeneralName
 
         public var minimum: Cardinal

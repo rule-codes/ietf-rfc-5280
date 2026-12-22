@@ -40,6 +40,7 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.Unit {
     func `decipherOnly encodes as two octets with 7 padding bits`() throws {
         var usage = IETF.RFC.`5280`.KeyUsage()
         usage.decipherOnly = true
+        #expect(usage.decipherOnly)
         #expect(try derBytes(of: usage) == [0x03, 0x03, 0x07, 0x00, 0x80])
         #expect(try IETF.RFC.`5280`.KeyUsage(derEncoded: [0x03, 0x03, 0x07, 0x00, 0x80]) == usage)
     }
@@ -57,6 +58,7 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.Unit {
         var usage = IETF.RFC.`5280`.KeyUsage()
         usage.nonRepudiation = true
         #expect(usage.rawValue == 0x4000)
+        #expect(usage.nonRepudiation)
         usage.keyEncipherment = true
         #expect(usage.rawValue == 0x6000)
         usage.nonRepudiation = false

@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public enum Time: Hashable, Sendable {
+    @frozen public enum Time: Hashable {
         case utcTime(ISO.`8824`.UTCTime)
         case generalTime(ISO.`8824`.GeneralizedTime)
     }

@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct CRLNumber: Hashable, Sendable {
+    @frozen public struct CRLNumber: Hashable {
         public var bytes: ArraySlice<UInt8>
 
         public init(bytes: ArraySlice<UInt8>) {
@@ -13,20 +13,7 @@ extension IETF.RFC.`5280` {
 
 extension IETF.RFC.`5280`.CRLNumber {
     public init(_ value: some FixedWidthInteger & UnsignedInteger) {
-        var content: [UInt8] = []
-        var remaining = value
-        while remaining > 0 {
-            content.append(UInt8(truncatingIfNeeded: remaining))
-            remaining >>= 8
-        }
-        if content.isEmpty {
-            content = [0]
-        }
-        content.reverse()
-        if let first = content.first, first & 0x80 == 0x80 {
-            content.insert(0, at: 0)
-        }
-        self.bytes = content[...]
+        self.init(bytes: IETF.RFC.`5280`.Certificate.SerialNumber(value).bytes)
     }
 
     public var isRFC5280Conformant: Bool {
@@ -42,11 +29,12 @@ extension IETF.RFC.`5280`.CRLNumber: ISO.`8825`.DER.ImplicitlyTaggable {
     }
 
     public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        self.init(bytes: try ArraySlice<UInt8>(derEncoded: node, withIdentifier: identifier))
+        _ = try ArraySlice<UInt8>(derEncoded: node, withIdentifier: identifier)
+        self.init(bytes: try IETF.RFC.`5280`.Certificate.SerialNumber(derEncoded: node, withIdentifier: identifier).bytes)
     }
 
     public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        try self.bytes.serialize(into: &coder, withIdentifier: identifier)
+        try IETF.RFC.`5280`.Certificate.SerialNumber(bytes: self.bytes).serialize(into: &coder, withIdentifier: identifier)
     }
 }
 
@@ -63,12 +51,6 @@ extension IETF.RFC.`5280`.CRLNumber {
     }
 
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
-        var serializer = ISO.`8825`.DER.Serializer()
-        try serializer.serialize(self)
-        return IETF.RFC.`5280`.Extension(
-            extnID: Self.extensionID,
-            critical: criticality == .critical,
-            extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
-        )
+        try IETF.RFC.`5280`.Extension(Self.extensionID, criticality: criticality, encoding: self)
     }
 }

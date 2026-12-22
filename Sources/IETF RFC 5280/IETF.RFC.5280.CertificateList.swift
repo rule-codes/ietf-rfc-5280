@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct CertificateList: Hashable, Sendable {
+    @frozen public struct CertificateList: Hashable {
         public var tbsCertList: IETF.RFC.`5280`.TBSCertList
 
         public var signatureAlgorithm: IETF.RFC.`5280`.AlgorithmIdentifier

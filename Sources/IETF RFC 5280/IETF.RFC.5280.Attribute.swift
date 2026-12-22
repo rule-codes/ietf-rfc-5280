@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct Attribute: Sendable {
+    @frozen public struct Attribute {
         public var type: ISO.`8824`.ObjectIdentifier
 
         public var values: [ISO.`8825`.`Any`]

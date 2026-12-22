@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct Validity: Hashable, Sendable {
+    @frozen public struct Validity: Hashable {
         public var notBefore: IETF.RFC.`5280`.Time
         public var notAfter: IETF.RFC.`5280`.Time
 

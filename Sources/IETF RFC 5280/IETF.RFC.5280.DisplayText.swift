@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public enum DisplayText: Hashable, Sendable {
+    @frozen public enum DisplayText: Hashable {
         case ia5String(ISO.`8824`.IA5String)
         case visibleString(ISO.`8824`.VisibleString)
         case bmpString(ISO.`8824`.BMPString)

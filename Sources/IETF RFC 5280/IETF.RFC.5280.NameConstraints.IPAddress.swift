@@ -4,7 +4,7 @@ public import IETF_RFC_791
 public import ISO_8824
 
 extension IETF.RFC.`5280`.NameConstraints {
-    @frozen public enum IPAddress: Hashable, Sendable {
+    @frozen public enum IPAddress: Hashable {
         case v4(base: IETF.RFC.`791`.IPv4.Address, mask: IETF.RFC.`791`.IPv4.Address)
         case v6(base: IETF.RFC.`4291`.IPv6.Address, mask: IETF.RFC.`4291`.IPv6.Address)
     }

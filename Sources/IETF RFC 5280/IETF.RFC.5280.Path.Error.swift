@@ -2,7 +2,7 @@ public import Cardinal
 public import ISO_8824
 
 extension IETF.RFC.`5280`.Path {
-    @frozen public enum Error: Swift.Error, Hashable, Sendable {
+    @frozen public enum Error: Swift.Error, Hashable {
         case empty
         case signature(certificate: Cardinal)
         case notYetValid(certificate: Cardinal)

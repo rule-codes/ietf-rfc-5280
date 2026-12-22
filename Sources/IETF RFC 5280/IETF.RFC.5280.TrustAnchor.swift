@@ -1,5 +1,5 @@
 extension IETF.RFC.`5280` {
-    @frozen public struct TrustAnchor: Hashable, Sendable {
+    @frozen public struct TrustAnchor: Hashable {
         public var name: IETF.RFC.`5280`.Name
 
         public var subjectPublicKeyInfo: IETF.RFC.`5280`.SubjectPublicKeyInfo

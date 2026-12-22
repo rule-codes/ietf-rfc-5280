@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct Name: Hashable, Sendable {
+    @frozen public struct Name: Hashable {
         public var rdnSequence: [IETF.RFC.`5280`.RelativeDistinguishedName]
 
         public init(_ rdnSequence: [IETF.RFC.`5280`.RelativeDistinguishedName]) {

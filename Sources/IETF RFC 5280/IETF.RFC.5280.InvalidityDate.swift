@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct InvalidityDate: Hashable, Sendable {
+    @frozen public struct InvalidityDate: Hashable {
         public var date: ISO.`8824`.GeneralizedTime
 
         public init(date: ISO.`8824`.GeneralizedTime) {
@@ -38,12 +38,6 @@ extension IETF.RFC.`5280`.InvalidityDate {
     }
 
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
-        var serializer = ISO.`8825`.DER.Serializer()
-        try serializer.serialize(self)
-        return IETF.RFC.`5280`.Extension(
-            extnID: Self.extensionID,
-            critical: criticality == .critical,
-            extnValue: ISO.`8824`.OctetString(contentBytes: serializer.serializedBytes[...])
-        )
+        try IETF.RFC.`5280`.Extension(Self.extensionID, criticality: criticality, encoding: self)
     }
 }

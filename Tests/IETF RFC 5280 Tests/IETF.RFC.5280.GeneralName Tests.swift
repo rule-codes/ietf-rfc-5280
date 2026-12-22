@@ -91,6 +91,20 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
             )
         )
     }
+
+    @Test
+    func `OtherName and EDIPartyName encode as sequences outside a GeneralName`() throws {
+        let other = IETF.RFC.`5280`.OtherName(
+            typeID: [1, 3, 6, 1, 4, 1, 99999, 1],
+            value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.UTF8String("value"))
+        )
+        #expect(try derBytes(of: other).first == 0x30)
+        #expect(try roundTrips(other))
+
+        let party = IETF.RFC.`5280`.EDIPartyName(partyName: .utf8String(ISO.`8824`.UTF8String("Party")))
+        #expect(try derBytes(of: party).first == 0x30)
+        #expect(try roundTrips(party))
+    }
 }
 
 extension `IETF.RFC.5280.GeneralName Tests`.Test.`Edge Case` {

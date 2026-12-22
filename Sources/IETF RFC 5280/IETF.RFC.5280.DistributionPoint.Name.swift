@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280`.DistributionPoint {
-    @frozen public enum Name: Hashable, Sendable {
+    @frozen public enum Name: Hashable {
         case fullName([IETF.RFC.`5280`.GeneralName])
         case nameRelativeToCRLIssuer(IETF.RFC.`5280`.RelativeDistinguishedName)
     }

@@ -2,7 +2,7 @@ public import ISO_8824
 public import ISO_8825
 
 extension IETF.RFC.`5280` {
-    @frozen public struct SubjectPublicKeyInfo: Hashable, Sendable {
+    @frozen public struct SubjectPublicKeyInfo: Hashable {
         public var algorithm: IETF.RFC.`5280`.AlgorithmIdentifier
 
         public var subjectPublicKey: ISO.`8824`.BitString

@@ -1,3 +1,5 @@
+import ISO_8824
+import ISO_8825
 import Testing
 
 @testable import IETF_RFC_5280
@@ -12,6 +14,11 @@ extension `IETF.RFC.5280.Certificate.Version Tests` {
 }
 
 extension `IETF.RFC.5280.Certificate.Version Tests`.Test.Unit {
+
+    @Test
+    func `A version is read from an integer`() throws {
+        #expect(try IETF.RFC.`5280`.Certificate.Version(derEncoded: [0x02, 0x01, 0x02]) == .v3)
+    }
 
     @Test
     func `The named versions carry their wire values`() {
