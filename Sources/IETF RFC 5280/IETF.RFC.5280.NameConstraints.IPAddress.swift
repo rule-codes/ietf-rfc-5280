@@ -15,14 +15,7 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         let octets = constraint.bytes
         switch octets.count {
         case 8:
-            do throws(IETF.RFC.`791`.IPv4.Address.Error) {
-                self = .v4(
-                    base: try IETF.RFC.`791`.IPv4.Address(binary: Self.byteDomain(octets.prefix(4))),
-                    mask: try IETF.RFC.`791`.IPv4.Address(binary: Self.byteDomain(octets.suffix(4)))
-                )
-            } catch {
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "Malformed IPv4 iPAddress name constraint")
-            }
+            self = .v4(base: Self.ipv4(octets.prefix(4)), mask: Self.ipv4(octets.suffix(4)))
 
         case 32:
             do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
@@ -54,25 +47,18 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
 
     public func contains(_ address: IETF.RFC.`4291`.IPv6.Address) -> Bool {
         guard case .v6(let base, let mask) = self else { return false }
-        let pairs = zip(
-            zip(Self.segments(of: address), Self.segments(of: base)),
-            Self.segments(of: mask)
-        )
-        return pairs.allSatisfy { segments, maskSegment in
-            segments.0 & maskSegment == segments.1 & maskSegment
-        }
+        let maskBits = Self.hostOrder(mask)
+        return Self.hostOrder(address) & maskBits == Self.hostOrder(base) & maskBits
     }
 
     public func contains(_ address: ArraySlice<UInt8>) -> Bool {
         switch self {
         case .v4:
-            do throws(IETF.RFC.`791`.IPv4.Address.Error) {
-                return self.contains(try IETF.RFC.`791`.IPv4.Address(binary: Self.byteDomain(address)))
-            } catch {
-                return false
-            }
+            guard address.count == 4 else { return false }
+            return self.contains(Self.ipv4(address))
 
         case .v6:
+            guard address.count == 16 else { return false }
             do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
                 return self.contains(try IETF.RFC.`4291`.IPv6.Address(binary: Self.byteDomain(address)))
             } catch {
@@ -81,20 +67,27 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         }
     }
 
-    private static func byteDomain(_ octets: some Swift.Sequence<UInt8>) -> [Byte] {
-        octets.map { Byte($0) }
+    private static func ipv4(_ octets: ArraySlice<UInt8>) -> IETF.RFC.`791`.IPv4.Address {
+        let first = octets.startIndex
+        return IETF.RFC.`791`.IPv4.Address(
+            Byte(octets[first]),
+            Byte(octets[first + 1]),
+            Byte(octets[first + 2]),
+            Byte(octets[first + 3])
+        )
+    }
+
+    private static func byteDomain(_ octets: ArraySlice<UInt8>) -> some Swift.Collection<Byte> {
+        octets.lazy.map { Byte($0) }
     }
 
     public var isCIDRConformant: Bool {
         switch self {
         case .v4(_, let mask):
-            return Self.isContiguous(UInt64(Self.hostOrder(mask)) << 32)
+            return Self.isContiguous(Self.hostOrder(mask))
 
         case .v6(_, let mask):
-            let segments = Self.segments(of: mask)
-            let high = segments[0..<4].reduce(UInt64(0)) { $0 << 16 | UInt64($1) }
-            let low = segments[4..<8].reduce(UInt64(0)) { $0 << 16 | UInt64($1) }
-            return low == 0 ? Self.isContiguous(high) : high == .max && Self.isContiguous(low)
+            return Self.isContiguous(Self.hostOrder(mask))
         }
     }
 
@@ -105,11 +98,11 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
             return Self.hostOrder(mask).nonzeroBitCount
 
         case .v6(_, let mask):
-            return Self.segments(of: mask).reduce(0) { $0 + $1.nonzeroBitCount }
+            return Self.hostOrder(mask).nonzeroBitCount
         }
     }
 
-    private static func isContiguous(_ mask: UInt64) -> Bool {
+    private static func isContiguous(_ mask: some FixedWidthInteger) -> Bool {
         let inverted = ~mask
         return (inverted &+ 1) & inverted == 0
     }
@@ -122,11 +115,18 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
             | UInt32(octets.3.underlying)
     }
 
-    private static func segments(of address: IETF.RFC.`4291`.IPv6.Address) -> [UInt16] {
+    private static func hostOrder(_ address: IETF.RFC.`4291`.IPv6.Address) -> UInt128 {
         let segments = address.segments
-        return [
-            segments.0, segments.1, segments.2, segments.3,
-            segments.4, segments.5, segments.6, segments.7,
-        ]
+        let high =
+            UInt64(segments.0) << 48
+            | UInt64(segments.1) << 32
+            | UInt64(segments.2) << 16
+            | UInt64(segments.3)
+        let low =
+            UInt64(segments.4) << 48
+            | UInt64(segments.5) << 32
+            | UInt64(segments.6) << 16
+            | UInt64(segments.7)
+        return UInt128(high) << 64 | UInt128(low)
     }
 }

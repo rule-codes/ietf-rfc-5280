@@ -143,4 +143,33 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
         #expect(!range.isCIDRConformant)
         #expect(range.prefixLength == nil)
     }
+
+    @Test
+    func `An IPv6 mask that ends in the low half is contiguous`() throws {
+        var octets = [UInt8](repeating: 0, count: 32)
+        octets[8] = 0x01
+        octets.replaceSubrange(16..<25, with: repeatElement(0xFF, count: 9))
+        let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
+            constraint: ISO.`8824`.OctetString(contentBytes: octets[...])
+        )
+        #expect(range.isCIDRConformant)
+        #expect(range.prefixLength == 72)
+        var address = [UInt8](repeating: 0, count: 16)
+        address[8] = 0x01
+        address[9] = 0xFF
+        #expect(range.contains(address[...]))
+        #expect(!range.contains(address[1...]))
+        #expect(!range.contains(address[..<4]))
+        address[8] = 0x02
+        #expect(!range.contains(address[...]))
+    }
+
+    @Test
+    func `An IPv4 range rejects octets of another length`() throws {
+        let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
+            constraint: ISO.`8824`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])
+        )
+        #expect(!range.contains([10, 0, 0]))
+        #expect(!range.contains([10, 0, 0, 1, 0]))
+    }
 }
