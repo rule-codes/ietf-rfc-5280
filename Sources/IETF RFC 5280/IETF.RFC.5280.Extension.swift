@@ -43,11 +43,11 @@ extension IETF.RFC.`5280`.Extension: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.Extension {
-    internal init(
+    internal init<Value: ISO.`8825`.DER.Serializable>(
         _ extnID: ISO.`8824`.ObjectIdentifier,
         criticality: Criticality,
-        encoding value: some ISO.`8825`.DER.Serializable
-    ) throws(ISO.`8824`.Error) {
+        encoding value: Value
+    ) throws(Value.Failure) {
         var serializer = ISO.`8825`.DER.Serializer()
         try serializer.serialize(value)
         self.init(
