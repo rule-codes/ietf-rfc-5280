@@ -17,6 +17,21 @@ extension IETF.RFC.`5280`.Name {
     }
 }
 
+extension IETF.RFC.`5280`.Name {
+    func relation(to base: Self) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
+        guard self.rdnSequence.count >= base.rdnSequence.count else { return .outside }
+        var result = IETF.RFC.`5280`.GeneralSubtree.Relation.inside
+        for (own, base) in zip(self.rdnSequence, base.rdnSequence) {
+            switch own.relation(to: base) {
+            case .inside: continue
+            case .outside: return .outside
+            case .unclear: result = .unclear
+            }
+        }
+        return result
+    }
+}
+
 extension IETF.RFC.`5280`.Name: ISO.`8825`.DER.ImplicitlyTaggable {
     public static var defaultIdentifier: ISO.`8824`.Identifier {
         .sequence

@@ -93,3 +93,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.5280.TrustAnchor` (struct)
 - `IETF.RFC.5280.UserNotice` (struct)
 - `IETF.RFC.5280.Validity` (struct)
+
+## Notice
+
+The certificates in `Tests/IETF RFC 5280 Tests/PKITS.swift` come from the Public Key Interoperability Test Suite (PKITS) of the National Institute of Standards and Technology, a work of the United States government that is not subject to copyright in the United States (17 U.S.C. 105).

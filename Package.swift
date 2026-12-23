@@ -30,6 +30,8 @@ let package = Package(
         // Name-constraint matching law (§4.2.1.10): dNSName uses the
         // preferred name syntax of RFC 1034 as modified by RFC 1123.
         .package(url: "https://github.com/rule-codes/ietf-rfc-1123", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5321", branch: "main"),
         //    The IP address owners are the RFC packages themselves; the
         //    `-standard` umbrellas over them are re-export shims, so depending
         //    on them would be an edge to a re-export rather than to the owner.
@@ -55,6 +57,8 @@ let package = Package(
                 .product(name: "ISO 8824", package: "iso-8824"),
                 .product(name: "ISO 8825", package: "iso-8825"),
                 .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 5321", package: "ietf-rfc-5321"),
                 .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
                 .product(name: "IETF RFC 4291", package: "ietf-rfc-4291"),
                 .product(name: "Byte", package: "byte"),

@@ -20,6 +20,36 @@ extension IETF.RFC.`5280`.DirectoryString {
     }
 }
 
+extension IETF.RFC.`5280`.DirectoryString {
+    var text: String? {
+        switch self {
+        case .printableString(let string):
+            return String(string)
+
+        case .utf8String(let string):
+            return String(string)
+
+        case .bmpString(let string):
+            guard string.bytes.count.isMultiple(of: 2) else { return nil }
+            return String(decoding: Self.units(of: string.bytes, as: UInt16.self), as: UTF16.self)
+
+        case .universalString(let string):
+            guard string.bytes.count.isMultiple(of: 4) else { return nil }
+            return String(decoding: Self.units(of: string.bytes, as: UInt32.self), as: UTF32.self)
+
+        case .teletexString:
+            return nil
+        }
+    }
+
+    private static func units<Unit: FixedWidthInteger>(of bytes: ArraySlice<UInt8>, as _: Unit.Type) -> [Unit] {
+        let width = Unit.bitWidth / 8
+        return stride(from: bytes.startIndex, to: bytes.endIndex, by: width).map { start in
+            bytes[start..<(start + width)].reduce(0) { $0 << 8 | Unit($1) }
+        }
+    }
+}
+
 extension IETF.RFC.`5280`.DirectoryString: ISO.`8825`.DER.Parseable, ISO.`8825`.DER.Serializable {
     public init(derEncoded node: ISO.`8825`.Node) throws(ISO.`8824`.Error) {
         switch node.identifier {

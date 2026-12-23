@@ -21,6 +21,18 @@ extension IETF.RFC.`5280`.NameConstraints {
     }
 }
 
+extension IETF.RFC.`5280`.NameConstraints {
+    public func permits(_ name: IETF.RFC.`5280`.GeneralName) -> Bool {
+        guard let permitted = self.permittedSubtrees else { return true }
+        let isConstrained = permitted.contains { $0.base.isSameForm(as: name) }
+        return !isConstrained || permitted.contains { $0.contains(name) }
+    }
+
+    public func excludes(_ name: IETF.RFC.`5280`.GeneralName) -> Bool {
+        self.excludedSubtrees?.contains { $0.overlaps(name) } ?? false
+    }
+}
+
 extension IETF.RFC.`5280`.NameConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
     public static var defaultIdentifier: ISO.`8824`.Identifier {
         .sequence

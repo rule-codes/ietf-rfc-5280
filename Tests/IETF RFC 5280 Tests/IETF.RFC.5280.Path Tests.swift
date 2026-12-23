@@ -168,3 +168,207 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
         #expect(failure(of: chain, from: try testAnchor(), at: try time(2025, 6, 1)) == .issuer(certificate: 0))
     }
 }
+
+private func name(_ units: String...) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Name {
+    var names: [IETF.RFC.`5280`.RelativeDistinguishedName] = []
+    for unit in units {
+        let value = try ISO.`8825`.`Any`(erasing: ISO.`8824`.UTF8String(unit))
+        names.append(IETF.RFC.`5280`.RelativeDistinguishedName([IETF.RFC.`5280`.AttributeTypeAndValue(type: [2, 5, 4, 11], value: value)]))
+    }
+    return IETF.RFC.`5280`.Name(names)
+}
+
+private func issued(
+    _ subject: IETF.RFC.`5280`.Name,
+    by issuer: IETF.RFC.`5280`.Name,
+    from fixture: [UInt8],
+    constraints: IETF.RFC.`5280`.NameConstraints? = nil,
+    criticality: IETF.RFC.`5280`.Extension.Criticality = .critical,
+    alternatives: [IETF.RFC.`5280`.GeneralName] = []
+) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Certificate {
+    let source = try certificate(fixture)
+    var tbs = source.tbsCertificate
+    tbs.issuer = issuer
+    tbs.subject = subject
+    tbs.extensions.removeAll { $0.extnID == IETF.RFC.`5280`.Extension.ID.subjectAlternativeName }
+    if let constraints {
+        tbs.extensions.append(try constraints.makeExtension(criticality: criticality))
+    }
+    if !alternatives.isEmpty {
+        tbs.extensions.append(try IETF.RFC.`5280`.SubjectAlternativeName(alternatives).makeExtension())
+    }
+    return try IETF.RFC.`5280`.Certificate(
+        tbsCertificate: tbs,
+        signatureAlgorithm: source.signatureAlgorithm,
+        signatureValue: source.signatureValue
+    )
+}
+
+private func failure(
+    under constraints: IETF.RFC.`5280`.NameConstraints,
+    criticality: IETF.RFC.`5280`.Extension.Criticality = .critical,
+    subject: IETF.RFC.`5280`.Name,
+    alternatives: [IETF.RFC.`5280`.GeneralName] = []
+) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Path.Error? {
+    let authority = try name("authority")
+    let anchor = try testAnchor()
+    let chain = IETF.RFC.`5280`.Path([
+        try issued(authority, by: anchor.name, from: Fixture.ca1, constraints: constraints, criticality: criticality),
+        try issued(subject, by: authority, from: Fixture.leaf, alternatives: alternatives),
+    ])
+    return failure(of: chain, from: anchor, at: try time(2027, 1, 1))
+}
+
+private func permitted(_ names: IETF.RFC.`5280`.GeneralName...) -> IETF.RFC.`5280`.NameConstraints {
+    IETF.RFC.`5280`.NameConstraints(permittedSubtrees: names.map { IETF.RFC.`5280`.GeneralSubtree(base: $0) })
+}
+
+private func excluded(_ names: IETF.RFC.`5280`.GeneralName...) -> IETF.RFC.`5280`.NameConstraints {
+    IETF.RFC.`5280`.NameConstraints(excludedSubtrees: names.map { IETF.RFC.`5280`.GeneralSubtree(base: $0) })
+}
+
+extension `IETF.RFC.5280.Path Tests`.Test.Unit {
+    @Test
+    func `Name constraints are a recognized extension`() {
+        #expect(IETF.RFC.`5280`.Path.recognizedExtensions.contains(IETF.RFC.`5280`.Extension.ID.nameConstraints))
+    }
+
+    @Test(arguments: [IETF.RFC.`5280`.Extension.Criticality.critical, .noncritical])
+    func `Name constraints apply whether or not they are critical`(criticality: IETF.RFC.`5280`.Extension.Criticality) throws {
+        let inside: IETF.RFC.`5280`.GeneralName = .dNSName("host.example.com")
+        let outside: IETF.RFC.`5280`.GeneralName = .dNSName("host.example.org")
+        let constraints = permitted(.dNSName("example.com"))
+        #expect(try failure(under: constraints, criticality: criticality, subject: try name("a"), alternatives: [inside]) == nil)
+        #expect(
+            try failure(under: constraints, criticality: criticality, subject: try name("a"), alternatives: [inside, outside])
+                == .nameNotPermitted(certificate: 1, name: outside)
+        )
+    }
+
+    @Test
+    func `An excluded name is refused where it is also permitted`() throws {
+        let host: IETF.RFC.`5280`.GeneralName = .dNSName("bad.example.com")
+        var constraints = permitted(.dNSName("example.com"))
+        constraints.excludedSubtrees = [IETF.RFC.`5280`.GeneralSubtree(base: host)]
+        #expect(try failure(under: constraints, subject: try name("a"), alternatives: [host]) == .nameExcluded(certificate: 1, name: host))
+    }
+
+    @Test
+    func `The subject is held to directory name constraints`() throws {
+        let unit = try name("unit")
+        let inside = try name("unit", "a")
+        let outside = try name("other", "a")
+        #expect(try failure(under: permitted(.directoryName(unit)), subject: inside) == nil)
+        #expect(
+            try failure(under: permitted(.directoryName(unit)), subject: outside)
+                == .nameNotPermitted(certificate: 1, name: .directoryName(outside))
+        )
+        #expect(
+            try failure(under: excluded(.directoryName(unit)), subject: inside)
+                == .nameExcluded(certificate: 1, name: .directoryName(inside))
+        )
+        #expect(try failure(under: permitted(.directoryName(unit)), subject: IETF.RFC.`5280`.Name([]), alternatives: [.dNSName("a.com")]) == nil)
+    }
+
+    @Test
+    func `A mailbox in the subject counts only without a subject alternative name`() throws {
+        let value = try ISO.`8825`.`Any`(erasing: ISO.`8824`.IA5String("a@example.org"))
+        let subject = IETF.RFC.`5280`.Name([
+            IETF.RFC.`5280`.RelativeDistinguishedName([IETF.RFC.`5280`.AttributeTypeAndValue(type: [1, 2, 840, 113549, 1, 9, 1], value: value)])
+        ])
+        let constraints = permitted(.rfc822Name("example.com"))
+        #expect(
+            try failure(under: constraints, subject: subject)
+                == .nameNotPermitted(certificate: 1, name: .rfc822Name("a@example.org"))
+        )
+        #expect(try failure(under: constraints, subject: subject, alternatives: [.dNSName("example.org")]) == nil)
+    }
+
+    @Test
+    func `A mailbox in the subject that is no text is malformed`() throws {
+        let subject = IETF.RFC.`5280`.Name([
+            IETF.RFC.`5280`.RelativeDistinguishedName([
+                IETF.RFC.`5280`.AttributeTypeAndValue(type: [1, 2, 840, 113549, 1, 9, 1], value: try ISO.`8825`.`Any`(erasing: 5))
+            ])
+        ])
+        let found = try failure(under: permitted(.rfc822Name("example.com")), subject: subject)
+        guard case .malformedName(certificate: 1, _) = found else {
+            Issue.record("expected malformedName, found \(String(describing: found))")
+            return
+        }
+    }
+
+    @Test
+    func `The permitted names of two authorities are intersected and their excluded names joined`() throws {
+        let anchor = try testAnchor()
+        let upper = try name("upper")
+        let lower = try name("lower")
+        var first = permitted(.dNSName("example.com"), .dNSName("example.org"))
+        first.excludedSubtrees = [IETF.RFC.`5280`.GeneralSubtree(base: .dNSName("a.example.com"))]
+        var second = permitted(.dNSName("example.com"), .dNSName("example.net"))
+        second.excludedSubtrees = [IETF.RFC.`5280`.GeneralSubtree(base: .dNSName("b.example.com"))]
+        func found(_ host: ISO.`8824`.IA5String) throws -> IETF.RFC.`5280`.Path.Error? {
+            let chain = IETF.RFC.`5280`.Path([
+                try issued(upper, by: anchor.name, from: Fixture.ca1, constraints: first),
+                try issued(lower, by: upper, from: Fixture.ca0, constraints: second),
+                try issued(try name("a"), by: lower, from: Fixture.leaf, alternatives: [.dNSName(host)]),
+            ])
+            return failure(of: chain, from: anchor, at: try time(2027, 1, 1))
+        }
+        #expect(try found("c.example.com") == nil)
+        #expect(try found("example.org") == .nameNotPermitted(certificate: 2, name: .dNSName("example.org")))
+        #expect(try found("example.net") == .nameNotPermitted(certificate: 2, name: .dNSName("example.net")))
+        #expect(try found("a.example.com") == .nameExcluded(certificate: 2, name: .dNSName("a.example.com")))
+        #expect(try found("b.example.com") == .nameExcluded(certificate: 2, name: .dNSName("b.example.com")))
+    }
+
+    @Test
+    func `A self-issued certificate is excepted in the middle of a path and not at its end`() throws {
+        let anchor = try testAnchor()
+        let authority = try name("authority")
+        let constraints = permitted(.directoryName(try name("unit")))
+        let first = try issued(authority, by: anchor.name, from: Fixture.ca1, constraints: constraints)
+        let again = try issued(authority, by: authority, from: Fixture.ca0)
+        let leaf = try issued(try name("unit", "a"), by: authority, from: Fixture.leaf)
+        let time = try time(2027, 1, 1)
+        #expect(failure(of: IETF.RFC.`5280`.Path([first, again, leaf]), from: anchor, at: time) == nil)
+        #expect(
+            failure(of: IETF.RFC.`5280`.Path([first, again]), from: anchor, at: time)
+                == .nameNotPermitted(certificate: 1, name: .directoryName(authority))
+        )
+    }
+
+    @Test
+    func `A constraint on a form that is not matched refuses only a path with such a name`() throws {
+        let identifier: IETF.RFC.`5280`.GeneralName = .registeredID([1, 2, 3])
+        #expect(try failure(under: permitted(identifier), subject: try name("a"), alternatives: [.dNSName("a.com")]) == nil)
+        #expect(try failure(under: excluded(identifier), subject: try name("a"), alternatives: [.dNSName("a.com")]) == nil)
+        #expect(
+            try failure(under: permitted(identifier), subject: try name("a"), alternatives: [identifier])
+                == .nameNotPermitted(certificate: 1, name: identifier)
+        )
+        #expect(
+            try failure(under: excluded(identifier), subject: try name("a"), alternatives: [.registeredID([1, 2, 4])])
+                == .nameExcluded(certificate: 1, name: .registeredID([1, 2, 4]))
+        )
+    }
+}
+
+extension `IETF.RFC.5280.Path Tests`.Test.Integration {
+    @Test(arguments: PKITS.cases)
+    func `The name constraint cases of PKITS hold`(test: PKITS.Case) throws {
+        let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate")))
+        let found = failure(of: try path(test.path.map(PKITS.bytes)), from: anchor, at: try time(2026, 1, 1))
+        switch found {
+        case nil:
+            #expect(test.isValid)
+
+        case .nameNotPermitted(certificate: let position, _), .nameExcluded(certificate: let position, _):
+            #expect(!test.isValid)
+            #expect(position == Cardinal(UInt(test.path.dropFirst().count)))
+
+        case .some(let error):
+            Issue.record("\(error)")
+        }
+    }
+}

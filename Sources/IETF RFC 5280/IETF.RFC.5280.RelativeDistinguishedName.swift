@@ -39,6 +39,27 @@ extension IETF.RFC.`5280`.RelativeDistinguishedName: Hashable {
     }
 }
 
+extension IETF.RFC.`5280`.RelativeDistinguishedName {
+    func relation(to base: Self) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
+        guard self.attributes.count == base.attributes.count else { return .outside }
+        var result = IETF.RFC.`5280`.GeneralSubtree.Relation.inside
+        let own = Dictionary(grouping: self.attributes, by: \.type)
+        for attribute in base.attributes {
+            guard let candidates = own[attribute.type], let candidate = candidates.first else { return .outside }
+            guard candidates.count == 1 else {
+                result = .unclear
+                continue
+            }
+            switch candidate.relation(to: attribute) {
+            case .inside: continue
+            case .outside: return .outside
+            case .unclear: result = .unclear
+            }
+        }
+        return result
+    }
+}
+
 extension IETF.RFC.`5280`.RelativeDistinguishedName: ISO.`8825`.DER.ImplicitlyTaggable {
     public static var defaultIdentifier: ISO.`8824`.Identifier {
         .set

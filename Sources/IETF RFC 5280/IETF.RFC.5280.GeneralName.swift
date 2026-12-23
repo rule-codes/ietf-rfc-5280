@@ -15,6 +15,26 @@ extension IETF.RFC.`5280` {
     }
 }
 
+extension IETF.RFC.`5280`.GeneralName {
+    func isSameForm(as other: Self) -> Bool {
+        switch (self, other) {
+        case (.otherName, .otherName),
+            (.rfc822Name, .rfc822Name),
+            (.dNSName, .dNSName),
+            (.x400Address, .x400Address),
+            (.directoryName, .directoryName),
+            (.ediPartyName, .ediPartyName),
+            (.uniformResourceIdentifier, .uniformResourceIdentifier),
+            (.iPAddress, .iPAddress),
+            (.registeredID, .registeredID):
+            true
+
+        default:
+            false
+        }
+    }
+}
+
 extension IETF.RFC.`5280`.GeneralName: ISO.`8825`.DER.Parseable, ISO.`8825`.DER.Serializable {
     public init(derEncoded node: ISO.`8825`.Node) throws(ISO.`8824`.Error) {
         guard node.identifier.tagClass == .contextSpecific else {

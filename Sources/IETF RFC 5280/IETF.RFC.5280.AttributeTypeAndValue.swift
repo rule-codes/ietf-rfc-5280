@@ -20,6 +20,40 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
     }
 }
 
+extension IETF.RFC.`5280`.AttributeTypeAndValue {
+    static let emailAddress: ISO.`8824`.ObjectIdentifier = [1, 2, 840, 113549, 1, 9, 1]
+
+    func relation(to base: Self) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
+        guard self.type == base.type else { return .outside }
+        guard self.value != base.value else { return .inside }
+        guard let own = self.text, let base = base.text else { return .unclear }
+        return Self.prepared(own) == Self.prepared(base) ? .inside : .outside
+    }
+
+    var mailbox: ISO.`8824`.IA5String {
+        get throws(ISO.`8824`.Error) {
+            guard let text = self.text else { return try ISO.`8824`.IA5String(asn1Any: self.value) }
+            return try ISO.`8824`.IA5String(text)
+        }
+    }
+
+    var text: String? {
+        do throws(ISO.`8824`.Error) {
+            return String(try ISO.`8824`.IA5String(asn1Any: self.value))
+        } catch {
+            do throws(ISO.`8824`.Error) {
+                return try self.directoryStringValue().text
+            } catch {
+                return nil
+            }
+        }
+    }
+
+    private static func prepared(_ text: String) -> String {
+        text.uppercased().lowercased().split(separator: " ").joined(separator: " ")
+    }
+}
+
 extension IETF.RFC.`5280`.AttributeTypeAndValue: ISO.`8825`.DER.ImplicitlyTaggable {
     public static var defaultIdentifier: ISO.`8824`.Identifier {
         .sequence

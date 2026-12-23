@@ -13,6 +13,9 @@ extension IETF.RFC.`5280`.Path {
         case keyCertSign(certificate: Cardinal)
         case duplicateExtension(certificate: Cardinal, extnID: ISO.`8824`.ObjectIdentifier)
         case criticalExtension(certificate: Cardinal, extnID: ISO.`8824`.ObjectIdentifier)
+        case nameNotPermitted(certificate: Cardinal, name: IETF.RFC.`5280`.GeneralName)
+        case nameExcluded(certificate: Cardinal, name: IETF.RFC.`5280`.GeneralName)
+        case malformedName(certificate: Cardinal, ISO.`8824`.Error)
         case malformedExtension(certificate: Cardinal, ISO.`8824`.Error)
     }
 }

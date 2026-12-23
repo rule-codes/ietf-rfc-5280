@@ -20,6 +20,7 @@ extension IETF.RFC.`5280`.Path {
         IETF.RFC.`5280`.Extension.ID.authorityKeyIdentifier,
         IETF.RFC.`5280`.Extension.ID.subjectAlternativeName,
         IETF.RFC.`5280`.Extension.ID.issuerAlternativeName,
+        IETF.RFC.`5280`.Extension.ID.nameConstraints,
         IETF.RFC.`5280`.Extension.ID.authorityInformationAccess,
         IETF.RFC.`5280`.Extension.ID.cRLDistributionPoints,
         IETF.RFC.`5280`.Extension.ID.freshestCRL,
@@ -35,6 +36,7 @@ extension IETF.RFC.`5280`.Path {
         }
         var workingPublicKey = anchor.subjectPublicKeyInfo
         var workingIssuerName = anchor.name
+        var nameConstraints: [IETF.RFC.`5280`.NameConstraints] = []
         var maxPathLength = Cardinal(UInt(self.certificates.count))
         for (index, certificate) in self.certificates.enumerated() {
             let position = Cardinal(UInt(index))
@@ -52,6 +54,9 @@ extension IETF.RFC.`5280`.Path {
                 throw .issuer(certificate: position)
             }
             try Self.checkExtensions(of: tbs, at: position)
+            if index == last || !certificate.isSelfIssued {
+                try Self.checkNames(of: tbs, at: position, against: nameConstraints)
+            }
             guard index != last else {
                 return
             }
@@ -75,6 +80,9 @@ extension IETF.RFC.`5280`.Path {
                     throw .keyCertSign(certificate: position)
                 }
             }
+            if let constraints = try Self.extensionValue(of: tbs, at: position, identified: IETF.RFC.`5280`.NameConstraints.extensionID, as: IETF.RFC.`5280`.NameConstraints.init) {
+                nameConstraints.append(constraints)
+            }
             workingPublicKey = tbs.subjectPublicKeyInfo
             workingIssuerName = tbs.subject
         }
@@ -94,6 +102,49 @@ extension IETF.RFC.`5280`.Path {
                 throw .criticalExtension(certificate: position, extnID: `extension`.extnID)
             }
         }
+    }
+
+    private static func checkNames(
+        of tbs: IETF.RFC.`5280`.TBSCertificate,
+        at position: Cardinal,
+        against constraints: [IETF.RFC.`5280`.NameConstraints]
+    ) throws(Error) {
+        guard !constraints.isEmpty else { return }
+        for name in try Self.names(of: tbs, at: position) {
+            for constraint in constraints {
+                guard constraint.permits(name) else {
+                    throw .nameNotPermitted(certificate: position, name: name)
+                }
+                guard !constraint.excludes(name) else {
+                    throw .nameExcluded(certificate: position, name: name)
+                }
+            }
+        }
+    }
+
+    private static func names(
+        of tbs: IETF.RFC.`5280`.TBSCertificate,
+        at position: Cardinal
+    ) throws(Error) -> [IETF.RFC.`5280`.GeneralName] {
+        let subject: [IETF.RFC.`5280`.GeneralName] = tbs.subject.isEmpty ? [] : [.directoryName(tbs.subject)]
+        let alternative = try Self.extensionValue(
+            of: tbs,
+            at: position,
+            identified: IETF.RFC.`5280`.SubjectAlternativeName.extensionID,
+            as: IETF.RFC.`5280`.SubjectAlternativeName.init
+        )
+        if let alternative {
+            return subject + alternative.names
+        }
+        var names = subject
+        for attribute in tbs.subject.rdnSequence.flatMap(\.attributes) where attribute.type == IETF.RFC.`5280`.AttributeTypeAndValue.emailAddress {
+            do throws(ISO.`8824`.Error) {
+                names.append(.rfc822Name(try attribute.mailbox))
+            } catch {
+                throw .malformedName(certificate: position, error)
+            }
+        }
+        return names
     }
 
     private static func extensionValue<Value>(

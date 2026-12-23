@@ -11,6 +11,20 @@ extension IETF.RFC.`5280`.NameConstraints {
 }
 
 extension IETF.RFC.`5280`.NameConstraints.IPAddress {
+    static func relation(
+        of name: ISO.`8824`.OctetString,
+        to constraint: ISO.`8824`.OctetString
+    ) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
+        guard name.bytes.count == 4 || name.bytes.count == 16 else { return .unclear }
+        do throws(ISO.`8824`.Error) {
+            let range = try Self(constraint: constraint)
+            guard range.isCIDRConformant else { return .unclear }
+            return range.contains(name.bytes) ? .inside : .outside
+        } catch {
+            return .unclear
+        }
+    }
+
     public init(constraint: ISO.`8824`.OctetString) throws(ISO.`8824`.Error) {
         let octets = constraint.bytes
         switch octets.count {
