@@ -1,12 +1,12 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5280` {
     @frozen public enum DisplayText: Hashable {
-        case ia5String(ISO.`8824`.IA5String)
-        case visibleString(ISO.`8824`.VisibleString)
-        case bmpString(ISO.`8824`.BMPString)
-        case utf8String(ISO.`8824`.UTF8String)
+        case ia5String(ISO.`8824`.`1`.IA5String)
+        case visibleString(ISO.`8824`.`1`.VisibleString)
+        case bmpString(ISO.`8824`.`1`.BMPString)
+        case utf8String(ISO.`8824`.`1`.UTF8String)
     }
 }
 
@@ -35,27 +35,27 @@ extension IETF.RFC.`5280`.DisplayText {
     }
 }
 
-extension IETF.RFC.`5280`.DisplayText: ISO.`8825`.DER.Parseable, ISO.`8825`.DER.Serializable {
-    public init(derEncoded node: ISO.`8825`.Node) throws(ISO.`8824`.Error) {
+extension IETF.RFC.`5280`.DisplayText: ISO.`8825`.`1`.DER.Parseable, ISO.`8825`.`1`.DER.Serializable {
+    public init(derEncoded node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) {
         switch node.identifier {
-        case ISO.`8824`.IA5String.defaultIdentifier:
-            self = .ia5String(try ISO.`8824`.IA5String(derEncoded: node))
+        case ISO.`8824`.`1`.IA5String.defaultIdentifier:
+            self = .ia5String(try ISO.`8824`.`1`.IA5String(derEncoded: node))
 
-        case ISO.`8824`.VisibleString.defaultIdentifier:
-            self = .visibleString(try ISO.`8824`.VisibleString(derEncoded: node))
+        case ISO.`8824`.`1`.VisibleString.defaultIdentifier:
+            self = .visibleString(try ISO.`8824`.`1`.VisibleString(derEncoded: node))
 
-        case ISO.`8824`.BMPString.defaultIdentifier:
-            self = .bmpString(try ISO.`8824`.BMPString(derEncoded: node))
+        case ISO.`8824`.`1`.BMPString.defaultIdentifier:
+            self = .bmpString(try ISO.`8824`.`1`.BMPString(derEncoded: node))
 
-        case ISO.`8824`.UTF8String.defaultIdentifier:
-            self = .utf8String(try ISO.`8824`.UTF8String(derEncoded: node))
+        case ISO.`8824`.`1`.UTF8String.defaultIdentifier:
+            self = .utf8String(try ISO.`8824`.`1`.UTF8String(derEncoded: node))
 
         default:
-            throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
+            throw ISO.`8824`.`1`.Error.unexpectedFieldType(node.identifier)
         }
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) {
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) {
         switch self {
         case .ia5String(let text):
             try coder.serialize(text)

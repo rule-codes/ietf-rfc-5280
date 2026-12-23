@@ -1,6 +1,6 @@
 import Cardinal
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -18,23 +18,23 @@ extension `IETF.RFC.5280.CertificateList Tests` {
 
 private let ecdsaWithSHA256 = IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 2, 840, 10045, 4, 3, 2])
 
-private func issuerName() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Name {
+private func issuerName() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Name {
     IETF.RFC.`5280`.Name([
         IETF.RFC.`5280`.RelativeDistinguishedName([
             IETF.RFC.`5280`.AttributeTypeAndValue(
-                type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-                value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("Test CA"))
+                type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+                value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("Test CA"))
             )
         ])
     ])
 }
 
-private func thisUpdate() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Time {
-    try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2026, month: 7, day: 24, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
+private func thisUpdate() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Time {
+    try IETF.RFC.`5280`.Time(ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 7, day: 24, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
 }
 
-private func nextUpdate() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Time {
-    try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2026, month: 8, day: 24, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
+private func nextUpdate() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Time {
+    try IETF.RFC.`5280`.Time(ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 8, day: 24, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
 }
 
 extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
@@ -169,7 +169,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
         #expect(try derBytes(of: allDefault) == [0x30, 0x00])
         #expect(try IETF.RFC.`5280`.IssuingDistributionPoint(derEncoded: [0x30, 0x00]) == allDefault)
 
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.IssuingDistributionPoint(derEncoded: [0x30, 0x03, 0x81, 0x01, 0x00])
         }
     }
@@ -199,7 +199,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
         #expect(try conformant.makeExtension().critical)
 
         let nonConformant = IETF.RFC.`5280`.CertificateIssuer([
-            .dNSName(ISO.`8824`.IA5String("ca.example.com"))
+            .dNSName(ISO.`8824`.`1`.IA5String("ca.example.com"))
         ])
         #expect(!nonConformant.isRFC5280Conformant)
         #expect(try roundTrips(nonConformant))
@@ -216,7 +216,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
             crlEntryExtensions: [
                 try IETF.RFC.`5280`.CRLReason.cessationOfOperation.makeExtension(),
                 try IETF.RFC.`5280`.InvalidityDate(
-                    date: try ISO.`8824`.GeneralizedTime(
+                    date: try ISO.`8824`.`1`.GeneralizedTime(
                         year: 2026,
                         month: 7,
                         day: 20,
@@ -241,7 +241,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
                 try IETF.RFC.`5280`.CRLNumber(UInt64(42)).makeExtension(),
                 try IETF.RFC.`5280`.IssuingDistributionPoint(
                     distributionPoint: .fullName([
-                        .uniformResourceIdentifier(ISO.`8824`.IA5String("http://example.com/crl"))
+                        .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://example.com/crl"))
                     ]),
                     onlyContainsUserCerts: true
                 ).makeExtension(),
@@ -251,7 +251,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
         let list = IETF.RFC.`5280`.CertificateList(
             tbsCertList: tbsCertList,
             signatureAlgorithm: ecdsaWithSHA256,
-            signatureValue: try ISO.`8824`.BitString(bytes: [0x01, 0x02, 0x03, 0x04], paddingBits: 0)
+            signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x01, 0x02, 0x03, 0x04], paddingBits: 0)
         )
 
         #expect(try roundTrips(list))
@@ -282,7 +282,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
                 thisUpdate: try thisUpdate()
             ),
             signatureAlgorithm: IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 2, 840, 10045, 4, 3, 3]),
-            signatureValue: try ISO.`8824`.BitString(bytes: [0x00], paddingBits: 0)
+            signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x00], paddingBits: 0)
         )
         #expect(!list.hasConsistentSignatureAlgorithm)
         #expect(try roundTrips(list))

@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -19,6 +19,6 @@ struct `IETF.RFC.5280.DeltaCRLIndicator Tests` {
     @Test
     func `An extension with another identifier is refused`() throws {
         let other = try IETF.RFC.`5280`.CRLNumber(UInt64(1)).makeExtension()
-        #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`5280`.DeltaCRLIndicator(other) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5280`.DeltaCRLIndicator(other) }
     }
 }

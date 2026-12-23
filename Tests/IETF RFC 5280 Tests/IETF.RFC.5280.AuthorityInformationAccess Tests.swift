@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -21,7 +21,7 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.Unit {
         let aia = IETF.RFC.`5280`.AuthorityInformationAccess([
             IETF.RFC.`5280`.AccessDescription(
                 accessMethod: IETF.RFC.`5280`.AccessDescription.ID.ocsp,
-                accessLocation: .uniformResourceIdentifier(ISO.`8824`.IA5String("http://ocsp.example.com"))
+                accessLocation: .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://ocsp.example.com"))
             )
         ])
         let fixture: [UInt8] = [
@@ -47,11 +47,11 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.Unit {
         let aia = IETF.RFC.`5280`.AuthorityInformationAccess([
             IETF.RFC.`5280`.AccessDescription(
                 accessMethod: IETF.RFC.`5280`.AccessDescription.ID.ocsp,
-                accessLocation: .uniformResourceIdentifier(ISO.`8824`.IA5String("http://ocsp.example.com"))
+                accessLocation: .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://ocsp.example.com"))
             ),
             IETF.RFC.`5280`.AccessDescription(
                 accessMethod: IETF.RFC.`5280`.AccessDescription.ID.caIssuers,
-                accessLocation: .uniformResourceIdentifier(ISO.`8824`.IA5String("http://ca.example.com/issuers"))
+                accessLocation: .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://ca.example.com/issuers"))
             ),
         ])
         #expect(try roundTrips(aia))
@@ -62,10 +62,10 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.`Edge Case` {
 
     @Test
     func `An empty AIA is rejected at the wire boundary`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.AuthorityInformationAccess(derEncoded: [0x30, 0x00])
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try derBytes(of: IETF.RFC.`5280`.AuthorityInformationAccess([]))
         }
     }
@@ -75,7 +75,7 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.`Edge Case` {
         let aia = IETF.RFC.`5280`.AuthorityInformationAccess([
             IETF.RFC.`5280`.AccessDescription(
                 accessMethod: IETF.RFC.`5280`.AccessDescription.ID.ocsp,
-                accessLocation: .uniformResourceIdentifier(ISO.`8824`.IA5String("http://ocsp.example.com"))
+                accessLocation: .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://ocsp.example.com"))
             )
         ])
         let certificateExtension = try aia.makeExtension()

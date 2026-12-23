@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -8,7 +8,7 @@ import Testing
 struct `IETF.RFC.5280.CertificateIssuer Tests` {
     @Test
     func `The extension is critical and gives the names back`() throws {
-        let issuer = IETF.RFC.`5280`.CertificateIssuer([.dNSName(ISO.`8824`.IA5String("ca.example.com"))])
+        let issuer = IETF.RFC.`5280`.CertificateIssuer([.dNSName(ISO.`8824`.`1`.IA5String("ca.example.com"))])
         let certificateExtension = try issuer.makeExtension()
         #expect(certificateExtension.critical)
         #expect(certificateExtension.extnID == [2, 5, 29, 29])

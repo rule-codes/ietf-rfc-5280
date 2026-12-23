@@ -2,7 +2,7 @@
     import Benchmark
     import Cardinal
     import IETF_RFC_5280
-    import ISO_8824
+    import ISO_8824_1
     import Testing
 
     extension Allocations {
@@ -127,7 +127,7 @@
             }
         }
 
-        static let subjectKeyIdentifierValue = IETF.RFC.`5280`.SubjectKeyIdentifier(keyIdentifier: ISO.`8824`.OctetString(contentBytes: [1]))
+        static let subjectKeyIdentifierValue = IETF.RFC.`5280`.SubjectKeyIdentifier(keyIdentifier: ISO.`8824`.`1`.OctetString(contentBytes: [1]))
 
         // CEILING: The extension keeps its encoded value in one array.
         @Test

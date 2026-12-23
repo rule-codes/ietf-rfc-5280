@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -82,7 +82,7 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.`Edge Case` {
 
     @Test
     func `Rejects more than two content octets`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.KeyUsage(derEncoded: [0x03, 0x04, 0x00, 0x80, 0x00, 0x80])
         }
     }
@@ -90,7 +90,7 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.`Edge Case` {
     @Test
     func `Bits beyond decipherOnly are refused on serialize as on parse`() {
         for bit in (9...15) {
-            #expect(throws: ISO.`8824`.Error.self, "bit \(bit)") {
+            #expect(throws: ISO.`8824`.`1`.Error.self, "bit \(bit)") {
                 _ = try derBytes(of: IETF.RFC.`5280`.KeyUsage(rawValue: 0x8000 >> UInt16(bit)))
             }
         }

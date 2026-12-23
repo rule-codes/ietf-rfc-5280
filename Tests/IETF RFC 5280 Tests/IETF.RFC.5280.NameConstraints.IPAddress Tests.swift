@@ -1,7 +1,7 @@
 import IETF_RFC_4291
 import IETF_RFC_791
 import IETF_RFC_791_Standard_Library_Integration
-import ISO_8824
+import ISO_8824_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -21,7 +21,7 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.Unit {
     @Test
     func `Splits an IPv4 constraint into base and mask halves`() throws {
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
-            constraint: ISO.`8824`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])
+            constraint: ISO.`8824`.`1`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])
         )
         #expect(range == .v4(base: IETF.RFC.`791`.IPv4.Address(10, 0, 0, 0), mask: IETF.RFC.`791`.IPv4.Address(255, 0, 0, 0)))
         #expect(range.isIPv4)
@@ -31,7 +31,7 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.Unit {
     @Test
     func `Contains masks the address before comparing`() throws {
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
-            constraint: ISO.`8824`.OctetString(contentBytes: [192, 0, 2, 0, 255, 255, 255, 0])
+            constraint: ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 0, 255, 255, 255, 0])
         )
         #expect(range.contains(IETF.RFC.`791`.IPv4.Address(192, 0, 2, 1)))
         #expect(range.contains([192, 0, 2, 255]))
@@ -47,7 +47,7 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.Unit {
         constraint[3] = 0xb8
         constraint.replaceSubrange(16..<20, with: repeatElement(0xFF, count: 4))
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
-            constraint: ISO.`8824`.OctetString(contentBytes: constraint[...])
+            constraint: ISO.`8824`.`1`.OctetString(contentBytes: constraint[...])
         )
         #expect(!range.isIPv4)
         #expect(range.prefixLength == 32)
@@ -67,14 +67,14 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
 
     @Test
     func `Rejects constraint lengths other than 8 and 32`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.NameConstraints.IPAddress(
-                constraint: ISO.`8824`.OctetString(contentBytes: [10, 0, 0, 0])
+                constraint: ISO.`8824`.`1`.OctetString(contentBytes: [10, 0, 0, 0])
             )
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.NameConstraints.IPAddress(
-                constraint: ISO.`8824`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0, 0])
+                constraint: ISO.`8824`.`1`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0, 0])
             )
         }
     }
@@ -82,7 +82,7 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
     @Test
     func `An address of the wrong family never matches`() throws {
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
-            constraint: ISO.`8824`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])
+            constraint: ISO.`8824`.`1`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])
         )
         #expect(!range.contains(ArraySlice([UInt8](repeating: 0, count: 16))))
         #expect(!range.contains(IETF.RFC.`4291`.IPv6.Address.loopback))
@@ -138,7 +138,7 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
         octets[16] = 0xFF
         octets[24] = 0xFF
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
-            constraint: ISO.`8824`.OctetString(contentBytes: octets[...])
+            constraint: ISO.`8824`.`1`.OctetString(contentBytes: octets[...])
         )
         #expect(!range.isCIDRConformant)
         #expect(range.prefixLength == nil)
@@ -150,7 +150,7 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
         octets[8] = 0x01
         octets.replaceSubrange(16..<25, with: repeatElement(0xFF, count: 9))
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
-            constraint: ISO.`8824`.OctetString(contentBytes: octets[...])
+            constraint: ISO.`8824`.`1`.OctetString(contentBytes: octets[...])
         )
         #expect(range.isCIDRConformant)
         #expect(range.prefixLength == 72)
@@ -167,7 +167,7 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
     @Test
     func `An IPv4 range rejects octets of another length`() throws {
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
-            constraint: ISO.`8824`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])
+            constraint: ISO.`8824`.`1`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])
         )
         #expect(!range.contains([10, 0, 0]))
         #expect(!range.contains([10, 0, 0, 1, 0]))

@@ -1,6 +1,6 @@
 import Cardinal
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -15,8 +15,8 @@ extension `IETF.RFC.5280.PolicyMappings Tests` {
     }
 }
 
-private let issuerPolicy: ISO.`8824`.ObjectIdentifier = [2, 16, 840, 1, 101, 3, 2, 1, 48, 1]
-private let subjectPolicy: ISO.`8824`.ObjectIdentifier = [2, 16, 840, 1, 101, 3, 2, 1, 48, 2]
+private let issuerPolicy: ISO.`8824`.`1`.ObjectIdentifier = [2, 16, 840, 1, 101, 3, 2, 1, 48, 1]
+private let subjectPolicy: ISO.`8824`.`1`.ObjectIdentifier = [2, 16, 840, 1, 101, 3, 2, 1, 48, 2]
 
 extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
 
@@ -62,10 +62,10 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.`Edge Case` {
 
     @Test
     func `An empty mapping sequence is rejected`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.PolicyMappings(derEncoded: [0x30, 0x00])
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try derBytes(of: IETF.RFC.`5280`.PolicyMappings([]))
         }
     }
@@ -97,7 +97,7 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.`Edge Case` {
 
     @Test
     func `A negative InhibitAnyPolicy is rejected`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.InhibitAnyPolicy(derEncoded: [0x02, 0x01, 0xFF])
         }
     }

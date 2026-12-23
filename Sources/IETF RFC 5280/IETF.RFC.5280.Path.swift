@@ -1,5 +1,5 @@
 internal import Cardinal
-public import ISO_8824
+public import ISO_8824_1
 
 extension IETF.RFC.`5280` {
     @frozen public struct Path: Hashable {
@@ -12,7 +12,7 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.Path {
-    public static let recognizedExtensions: [ISO.`8824`.ObjectIdentifier] = [
+    public static let recognizedExtensions: [ISO.`8824`.`1`.ObjectIdentifier] = [
         IETF.RFC.`5280`.Extension.ID.basicConstraints,
         IETF.RFC.`5280`.Extension.ID.keyUsage,
         IETF.RFC.`5280`.Extension.ID.extendedKeyUsage,
@@ -91,7 +91,7 @@ extension IETF.RFC.`5280`.Path {
 
 extension IETF.RFC.`5280`.Path {
     private static func checkExtensions(of tbs: IETF.RFC.`5280`.TBSCertificate, at position: Cardinal) throws(Error) {
-        var seen: [ISO.`8824`.ObjectIdentifier] = []
+        var seen: [ISO.`8824`.`1`.ObjectIdentifier] = []
         seen.reserveCapacity(tbs.extensions.count)
         for `extension` in tbs.extensions {
             guard !seen.contains(`extension`.extnID) else {
@@ -138,7 +138,7 @@ extension IETF.RFC.`5280`.Path {
         }
         var names = subject
         for attribute in tbs.subject.rdnSequence.flatMap(\.attributes) where attribute.type == IETF.RFC.`5280`.AttributeTypeAndValue.emailAddress {
-            do throws(ISO.`8824`.Error) {
+            do throws(ISO.`8824`.`1`.Error) {
                 names.append(.rfc822Name(try attribute.mailbox))
             } catch {
                 throw .malformedName(certificate: position, error)
@@ -150,8 +150,8 @@ extension IETF.RFC.`5280`.Path {
     private static func extensionValue<Value>(
         of tbs: IETF.RFC.`5280`.TBSCertificate,
         at position: Cardinal,
-        identified extnID: ISO.`8824`.ObjectIdentifier,
-        as decode: (IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) -> Value
+        identified extnID: ISO.`8824`.`1`.ObjectIdentifier,
+        as decode: (IETF.RFC.`5280`.Extension) throws(ISO.`8824`.`1`.Error) -> Value
     ) throws(Error) -> Value? {
         guard let found = tbs.extensions.first(where: { $0.extnID == extnID }) else {
             return nil

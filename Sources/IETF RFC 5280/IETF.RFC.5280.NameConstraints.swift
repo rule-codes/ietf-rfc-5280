@@ -1,5 +1,5 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5280` {
     @frozen public struct NameConstraints: Hashable {
@@ -33,56 +33,58 @@ extension IETF.RFC.`5280`.NameConstraints {
     }
 }
 
-extension IETF.RFC.`5280`.NameConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
-    public static var defaultIdentifier: ISO.`8824`.Identifier {
+extension IETF.RFC.`5280`.NameConstraints: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
+    public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .sequence
     }
 
-    public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        self = try ISO.`8825`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> Self in
-            let permittedSubtrees = try ISO.`8825`.DER.optionalImplicitlyTagged(&nodes, tagNumber: 0, tagClass: .contextSpecific) {
-                (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> [IETF.RFC.`5280`.GeneralSubtree] in
-                try ISO.`8825`.DER.sequence(
+    public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
+            let permittedSubtrees = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(&nodes, tagNumber: 0, tagClass: .contextSpecific) {
+                (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) -> [IETF.RFC.`5280`.GeneralSubtree] in
+                try ISO.`8825`.`1`.DER.sequence(
                     of: IETF.RFC.`5280`.GeneralSubtree.self,
-                    identifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific),
+                    identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific),
                     rootNode: node
                 )
             }
-            let excludedSubtrees = try ISO.`8825`.DER.optionalImplicitlyTagged(&nodes, tagNumber: 1, tagClass: .contextSpecific) {
-                (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> [IETF.RFC.`5280`.GeneralSubtree] in
-                try ISO.`8825`.DER.sequence(
+            let excludedSubtrees = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(&nodes, tagNumber: 1, tagClass: .contextSpecific) {
+                (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) -> [IETF.RFC.`5280`.GeneralSubtree] in
+                try ISO.`8825`.`1`.DER.sequence(
                     of: IETF.RFC.`5280`.GeneralSubtree.self,
-                    identifier: ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific),
+                    identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific),
                     rootNode: node
                 )
             }
             guard permittedSubtrees != nil || excludedSubtrees != nil else {
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "NameConstraints must contain at least one of permittedSubtrees and excludedSubtrees")
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "NameConstraints must contain at least one of permittedSubtrees and excludedSubtrees")
             }
             guard permittedSubtrees.map({ !$0.isEmpty }) ?? true, excludedSubtrees.map({ !$0.isEmpty }) ?? true else {
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "GeneralSubtrees is SEQUENCE SIZE (1..MAX) OF GeneralSubtree; got an empty sequence")
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "GeneralSubtrees is SEQUENCE SIZE (1..MAX) OF GeneralSubtree; got an empty sequence")
             }
             return Self(permittedSubtrees: permittedSubtrees, excludedSubtrees: excludedSubtrees)
         }
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
         guard self.permittedSubtrees != nil || self.excludedSubtrees != nil else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "NameConstraints must contain at least one of permittedSubtrees and excludedSubtrees")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "NameConstraints must contain at least one of permittedSubtrees and excludedSubtrees")
         }
         guard self.permittedSubtrees.map({ !$0.isEmpty }) ?? true, self.excludedSubtrees.map({ !$0.isEmpty }) ?? true else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "GeneralSubtrees is SEQUENCE SIZE (1..MAX) OF GeneralSubtree; got an empty sequence")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "GeneralSubtrees is SEQUENCE SIZE (1..MAX) OF GeneralSubtree; got an empty sequence")
         }
-        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             if let permittedSubtrees = self.permittedSubtrees {
-                try coder.appendConstructedNode(identifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+                try coder.appendConstructedNode(identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)) {
+                    (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
                     for subtree in permittedSubtrees {
                         try coder.serialize(subtree)
                     }
                 }
             }
             if let excludedSubtrees = self.excludedSubtrees {
-                try coder.appendConstructedNode(identifier: ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+                try coder.appendConstructedNode(identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)) {
+                    (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
                     for subtree in excludedSubtrees {
                         try coder.serialize(subtree)
                     }
@@ -93,18 +95,18 @@ extension IETF.RFC.`5280`.NameConstraints: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.NameConstraints {
-    public static var extensionID: ISO.`8824`.ObjectIdentifier {
+    public static var extensionID: ISO.`8824`.`1`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.nameConstraints
     }
 
-    public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
+    public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.`1`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-nameConstraints, got \(certificateExtension.extnID)")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "Expected id-ce-nameConstraints, got \(certificateExtension.extnID)")
         }
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Extension {
         try IETF.RFC.`5280`.Extension(Self.extensionID, criticality: criticality, encoding: self)
     }
 }

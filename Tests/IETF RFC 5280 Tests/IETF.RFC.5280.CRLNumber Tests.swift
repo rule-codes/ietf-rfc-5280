@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -26,11 +26,11 @@ struct `IETF.RFC.5280.CRLNumber Tests` {
 
     @Test
     func `A negative number is refused`() {
-        #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`5280`.CRLNumber(derEncoded: [0x02, 0x01, 0xff]) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5280`.CRLNumber(derEncoded: [0x02, 0x01, 0xff]) }
     }
 
     @Test
     func `An integer with a needless leading octet is refused`() {
-        #expect(throws: ISO.`8824`.Error.self) { try IETF.RFC.`5280`.CRLNumber(derEncoded: [0x02, 0x02, 0x00, 0x01]) }
+        #expect(throws: ISO.`8824`.`1`.Error.self) { try IETF.RFC.`5280`.CRLNumber(derEncoded: [0x02, 0x02, 0x00, 0x01]) }
     }
 }

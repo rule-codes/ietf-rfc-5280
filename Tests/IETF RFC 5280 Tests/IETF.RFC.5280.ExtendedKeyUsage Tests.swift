@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -47,10 +47,10 @@ extension `IETF.RFC.5280.ExtendedKeyUsage Tests`.Test.`Edge Case` {
 
     @Test
     func `An empty sequence is rejected at the wire boundary`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.ExtendedKeyUsage(derEncoded: [0x30, 0x00])
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try derBytes(of: IETF.RFC.`5280`.ExtendedKeyUsage([]))
         }
     }

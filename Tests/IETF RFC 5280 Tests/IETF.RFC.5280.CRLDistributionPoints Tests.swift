@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -21,7 +21,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.Unit {
         let points = IETF.RFC.`5280`.CRLDistributionPoints([
             IETF.RFC.`5280`.DistributionPoint(
                 distributionPoint: .fullName([
-                    .uniformResourceIdentifier(ISO.`8824`.IA5String("http://a.com/c"))
+                    .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://a.com/c"))
                 ])
             )
         ])
@@ -41,8 +41,8 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.Unit {
     func `A nameRelativeToCRLIssuer distribution point round-trips`() throws {
         let rdn = IETF.RFC.`5280`.RelativeDistinguishedName([
             IETF.RFC.`5280`.AttributeTypeAndValue(
-                type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-                value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("CRL1"))
+                type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+                value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("CRL1"))
             )
         ])
         let points = IETF.RFC.`5280`.CRLDistributionPoints([
@@ -60,10 +60,10 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.Unit {
         let points = IETF.RFC.`5280`.CRLDistributionPoints([
             IETF.RFC.`5280`.DistributionPoint(
                 distributionPoint: .fullName([
-                    .uniformResourceIdentifier(ISO.`8824`.IA5String("http://example.com/crl"))
+                    .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://example.com/crl"))
                 ]),
                 reasons: reasons,
-                cRLIssuer: [.dNSName(ISO.`8824`.IA5String("crl.example.com"))]
+                cRLIssuer: [.dNSName(ISO.`8824`.`1`.IA5String("crl.example.com"))]
             )
         ])
         #expect(try roundTrips(points))
@@ -80,7 +80,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.Unit {
         let points = IETF.RFC.`5280`.CRLDistributionPoints([
             IETF.RFC.`5280`.DistributionPoint(
                 distributionPoint: .fullName([
-                    .uniformResourceIdentifier(ISO.`8824`.IA5String("http://example.com/crl"))
+                    .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://example.com/crl"))
                 ])
             )
         ])
@@ -95,7 +95,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.Unit {
         let freshest = IETF.RFC.`5280`.FreshestCRL([
             IETF.RFC.`5280`.DistributionPoint(
                 distributionPoint: .fullName([
-                    .uniformResourceIdentifier(ISO.`8824`.IA5String("http://example.com/delta"))
+                    .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://example.com/delta"))
                 ])
             )
         ])
@@ -111,10 +111,10 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
 
     @Test
     func `An empty distribution point sequence is rejected`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.CRLDistributionPoints(derEncoded: [0x30, 0x00])
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try derBytes(of: IETF.RFC.`5280`.CRLDistributionPoints([]))
         }
     }
@@ -123,14 +123,14 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
     func `A reasons-only distribution point is rejected`() {
         var reasons = IETF.RFC.`5280`.ReasonFlags()
         reasons.superseded = true
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try derBytes(of: IETF.RFC.`5280`.DistributionPoint(reasons: reasons))
         }
     }
 
     @Test
     func `ReasonFlags rejects bits beyond aACompromise`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.ReasonFlags(derEncoded: [0x03, 0x03, 0x00, 0x00, 0x40])
         }
     }
@@ -138,7 +138,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
     @Test
     func `ReasonFlags refuses bits beyond aACompromise on serialize`() {
         for bit in (9...15) {
-            #expect(throws: ISO.`8824`.Error.self, "bit \(bit)") {
+            #expect(throws: ISO.`8824`.`1`.Error.self, "bit \(bit)") {
                 _ = try derBytes(of: IETF.RFC.`5280`.ReasonFlags(rawValue: 0x8000 >> UInt16(bit)))
             }
         }
@@ -152,7 +152,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
 
     @Test
     func `A distribution point name must carry a context tag`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.DistributionPoint.Name(derEncoded: [0x30, 0x00])
         }
     }
@@ -163,14 +163,14 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
             IETF.RFC.`5280`.Name([
                 IETF.RFC.`5280`.RelativeDistinguishedName([
                     IETF.RFC.`5280`.AttributeTypeAndValue(
-                        type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-                        value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("Issuer"))
+                        type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+                        value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("Issuer"))
                     )
                 ])
             ])
         )
         let uri = IETF.RFC.`5280`.GeneralName.uniformResourceIdentifier(
-            ISO.`8824`.IA5String("http://example.com/crl")
+            ISO.`8824`.`1`.IA5String("http://example.com/crl")
         )
 
         let conformant = IETF.RFC.`5280`.DistributionPoint(
@@ -185,8 +185,8 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
             distributionPoint: .nameRelativeToCRLIssuer(
                 IETF.RFC.`5280`.RelativeDistinguishedName([
                     IETF.RFC.`5280`.AttributeTypeAndValue(
-                        type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-                        value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("CRL1"))
+                        type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+                        value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("CRL1"))
                     )
                 ])
             )
@@ -207,10 +207,10 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
     func `An empty cRLIssuer is refused on parse and serialize and is not conformant`() {
         let empty = IETF.RFC.`5280`.DistributionPoint(cRLIssuer: [])
         #expect(!empty.isRFC5280Conformant)
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try derBytes(of: empty)
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.DistributionPoint(derEncoded: [0x30, 0x02, 0xa2, 0x00])
         }
     }

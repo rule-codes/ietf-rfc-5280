@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -46,10 +46,10 @@ extension `IETF.RFC.5280.AlgorithmIdentifier Tests`.Test.`Edge Case` {
 
     @Test
     func `NULL and absent parameters are distinct values`() throws {
-        let algorithm: ISO.`8824`.ObjectIdentifier = [1, 2, 840, 113549, 1, 1, 11]
+        let algorithm: ISO.`8824`.`1`.ObjectIdentifier = [1, 2, 840, 113549, 1, 1, 11]
         let withNull = IETF.RFC.`5280`.AlgorithmIdentifier(
             algorithm: algorithm,
-            parameters: try ISO.`8825`.`Any`(erasing: ISO.`8824`.Null())
+            parameters: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.Null())
         )
         let absent = IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: algorithm)
         #expect(withNull != absent)

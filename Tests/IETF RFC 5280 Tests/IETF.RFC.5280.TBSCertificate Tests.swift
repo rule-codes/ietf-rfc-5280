@@ -1,6 +1,6 @@
 import Cardinal
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -15,31 +15,31 @@ extension `IETF.RFC.5280.TBSCertificate Tests` {
     }
 }
 
-private func makeName(commonName: String) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Name {
+private func makeName(commonName: String) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Name {
     IETF.RFC.`5280`.Name([
         IETF.RFC.`5280`.RelativeDistinguishedName([
             IETF.RFC.`5280`.AttributeTypeAndValue(
-                type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-                value: try ISO.`8825`.`Any`(erasing: try ISO.`8824`.PrintableString(commonName))
+                type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+                value: try ISO.`8825`.`1`.`Any`(erasing: try ISO.`8824`.`1`.PrintableString(commonName))
             )
         ])
     ])
 }
 
-private func makeSubjectPublicKeyInfo() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.SubjectPublicKeyInfo {
+private func makeSubjectPublicKeyInfo() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.SubjectPublicKeyInfo {
     IETF.RFC.`5280`.SubjectPublicKeyInfo(
         algorithm: IETF.RFC.`5280`.AlgorithmIdentifier(
             algorithm: [1, 2, 840, 10045, 2, 1],
-            parameters: try ISO.`8825`.`Any`(erasing: [1, 2, 840, 10045, 3, 1, 7] as ISO.`8824`.ObjectIdentifier)
+            parameters: try ISO.`8825`.`1`.`Any`(erasing: [1, 2, 840, 10045, 3, 1, 7] as ISO.`8824`.`1`.ObjectIdentifier)
         ),
-        subjectPublicKey: try ISO.`8824`.BitString(bytes: [0x04, 0x01, 0x02, 0x03], paddingBits: 0)
+        subjectPublicKey: try ISO.`8824`.`1`.BitString(bytes: [0x04, 0x01, 0x02, 0x03], paddingBits: 0)
     )
 }
 
-private func makeValidity() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Validity {
+private func makeValidity() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Validity {
     IETF.RFC.`5280`.Validity(
-        notBefore: try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2026, month: 7, day: 23, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0)),
-        notAfter: try IETF.RFC.`5280`.Time(ISO.`8824`.GeneralizedTime(year: 2027, month: 7, day: 23, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
+        notBefore: try IETF.RFC.`5280`.Time(ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 7, day: 23, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0)),
+        notAfter: try IETF.RFC.`5280`.Time(ISO.`8824`.`1`.GeneralizedTime(year: 2027, month: 7, day: 23, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0))
     )
 }
 
@@ -106,7 +106,7 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
         )
         #expect(tbs.minimumRequiredVersion == .v1)
 
-        tbs.subjectUniqueID = try ISO.`8824`.BitString(bytes: [0xff], paddingBits: 0)
+        tbs.subjectUniqueID = try ISO.`8824`.`1`.BitString(bytes: [0xff], paddingBits: 0)
         #expect(tbs.minimumRequiredVersion == .v2)
 
         tbs.extensions = [try IETF.RFC.`5280`.BasicConstraints(isCA: true).makeExtension()]
@@ -133,23 +133,23 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Integration {
             validity: try makeValidity(),
             subject: try makeName(commonName: "Test Intermediate CA"),
             subjectPublicKeyInfo: try makeSubjectPublicKeyInfo(),
-            issuerUniqueID: try ISO.`8824`.BitString(bytes: [0x0f], paddingBits: 0),
-            subjectUniqueID: try ISO.`8824`.BitString(bytes: [0xf0], paddingBits: 0),
+            issuerUniqueID: try ISO.`8824`.`1`.BitString(bytes: [0x0f], paddingBits: 0),
+            subjectUniqueID: try ISO.`8824`.`1`.BitString(bytes: [0xf0], paddingBits: 0),
             extensions: [
                 try IETF.RFC.`5280`.BasicConstraints(isCA: true, pathLenConstraint: 0).makeExtension(),
                 try keyUsage.makeExtension(),
                 try IETF.RFC.`5280`.SubjectKeyIdentifier(
-                    keyIdentifier: ISO.`8824`.OctetString(contentBytes: [0x01, 0x02, 0x03, 0x04])
+                    keyIdentifier: ISO.`8824`.`1`.OctetString(contentBytes: [0x01, 0x02, 0x03, 0x04])
                 ).makeExtension(),
                 try IETF.RFC.`5280`.AuthorityKeyIdentifier(
-                    keyIdentifier: ISO.`8824`.OctetString(contentBytes: [0x05, 0x06, 0x07, 0x08])
+                    keyIdentifier: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x06, 0x07, 0x08])
                 ).makeExtension(),
                 try IETF.RFC.`5280`.SubjectAlternativeName([
-                    .dNSName(ISO.`8824`.IA5String("ca.example.com"))
+                    .dNSName(ISO.`8824`.`1`.IA5String("ca.example.com"))
                 ]).makeExtension(),
                 try IETF.RFC.`5280`.NameConstraints(
                     permittedSubtrees: [
-                        IETF.RFC.`5280`.GeneralSubtree(base: .dNSName(ISO.`8824`.IA5String("example.com")))
+                        IETF.RFC.`5280`.GeneralSubtree(base: .dNSName(ISO.`8824`.`1`.IA5String("example.com")))
                     ]
                 ).makeExtension(),
                 try IETF.RFC.`5280`.ExtendedKeyUsage([
@@ -158,7 +158,7 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Integration {
                 try IETF.RFC.`5280`.AuthorityInformationAccess([
                     IETF.RFC.`5280`.AccessDescription(
                         accessMethod: IETF.RFC.`5280`.AccessDescription.ID.ocsp,
-                        accessLocation: .uniformResourceIdentifier(ISO.`8824`.IA5String("http://ocsp.example.com"))
+                        accessLocation: .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://ocsp.example.com"))
                     )
                 ]).makeExtension(),
             ]
@@ -186,6 +186,6 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Integration {
         let san = try IETF.RFC.`5280`.SubjectAlternativeName(
             try #require(extensionsByID[IETF.RFC.`5280`.Extension.ID.subjectAlternativeName])
         )
-        #expect(san.names == [.dNSName(ISO.`8824`.IA5String("ca.example.com"))])
+        #expect(san.names == [.dNSName(ISO.`8824`.`1`.IA5String("ca.example.com"))])
     }
 }

@@ -1,5 +1,5 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5280` {
     @frozen public struct DistributionPoint: Hashable {
@@ -35,68 +35,68 @@ extension IETF.RFC.`5280`.DistributionPoint {
     }
 }
 
-extension IETF.RFC.`5280`.DistributionPoint: ISO.`8825`.DER.ImplicitlyTaggable {
-    public static var defaultIdentifier: ISO.`8824`.Identifier {
+extension IETF.RFC.`5280`.DistributionPoint: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
+    public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .sequence
     }
 
-    public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        self = try ISO.`8825`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> Self in
-            let distributionPoint = try ISO.`8825`.DER.optionalExplicitlyTagged(
+    public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
+            let distributionPoint = try ISO.`8825`.`1`.DER.optionalExplicitlyTagged(
                 &nodes,
                 tagNumber: 0,
                 tagClass: .contextSpecific
-            ) { node throws(ISO.`8824`.Error) in
+            ) { node throws(ISO.`8824`.`1`.Error) in
                 try IETF.RFC.`5280`.DistributionPoint.Name(derEncoded: node)
             }
-            let reasons: IETF.RFC.`5280`.ReasonFlags? = try ISO.`8825`.DER.optionalImplicitlyTagged(
+            let reasons: IETF.RFC.`5280`.ReasonFlags? = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
                 &nodes,
-                tag: ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
+                tag: ISO.`8824`.`1`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
             )
-            let cRLIssuer = try ISO.`8825`.DER.optionalImplicitlyTagged(
+            let cRLIssuer = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
                 &nodes,
                 tagNumber: 2,
                 tagClass: .contextSpecific
-            ) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> [IETF.RFC.`5280`.GeneralName] in
-                try ISO.`8825`.DER.sequence(
+            ) { (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) -> [IETF.RFC.`5280`.GeneralName] in
+                try ISO.`8825`.`1`.DER.sequence(
                     of: IETF.RFC.`5280`.GeneralName.self,
-                    identifier: ISO.`8824`.Identifier(tagWithNumber: 2, tagClass: .contextSpecific),
+                    identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 2, tagClass: .contextSpecific),
                     rootNode: node
                 )
             }
             guard distributionPoint != nil || cRLIssuer != nil else {
-                throw ISO.`8824`.Error.invalidASN1Object(
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(
                     reason: "A DistributionPoint must contain distributionPoint or cRLIssuer; reasons alone is forbidden"
                 )
             }
             guard cRLIssuer.map({ !$0.isEmpty }) ?? true else {
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "cRLIssuer is GeneralNames, SEQUENCE SIZE (1..MAX) OF GeneralName; got an empty sequence")
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "cRLIssuer is GeneralNames, SEQUENCE SIZE (1..MAX) OF GeneralName; got an empty sequence")
             }
             return Self(distributionPoint: distributionPoint, reasons: reasons, cRLIssuer: cRLIssuer)
         }
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
         guard self.distributionPoint != nil || self.cRLIssuer != nil else {
-            throw ISO.`8824`.Error.invalidASN1Object(
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(
                 reason: "A DistributionPoint must contain distributionPoint or cRLIssuer; reasons alone is forbidden"
             )
         }
         guard self.cRLIssuer.map({ !$0.isEmpty }) ?? true else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "cRLIssuer is GeneralNames, SEQUENCE SIZE (1..MAX) OF GeneralName; got an empty sequence")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "cRLIssuer is GeneralNames, SEQUENCE SIZE (1..MAX) OF GeneralName; got an empty sequence")
         }
-        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             if let distributionPoint = self.distributionPoint {
                 try coder.serialize(distributionPoint, explicitlyTaggedWithTagNumber: 0, tagClass: .contextSpecific)
             }
             try coder.serializeOptionalImplicitlyTagged(
                 self.reasons,
-                withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
+                withIdentifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
             )
             if let cRLIssuer = self.cRLIssuer {
                 try coder.appendConstructedNode(
-                    identifier: ISO.`8824`.Identifier(tagWithNumber: 2, tagClass: .contextSpecific)
-                ) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+                    identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 2, tagClass: .contextSpecific)
+                ) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
                     for name in cRLIssuer {
                         try coder.serialize(name)
                     }

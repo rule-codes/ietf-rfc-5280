@@ -1,5 +1,5 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5280` {
     @frozen public struct RelativeDistinguishedName {
@@ -60,26 +60,26 @@ extension IETF.RFC.`5280`.RelativeDistinguishedName {
     }
 }
 
-extension IETF.RFC.`5280`.RelativeDistinguishedName: ISO.`8825`.DER.ImplicitlyTaggable {
-    public static var defaultIdentifier: ISO.`8824`.Identifier {
+extension IETF.RFC.`5280`.RelativeDistinguishedName: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
+    public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .set
     }
 
-    public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        let attributes = try ISO.`8825`.DER.set(
+    public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        let attributes = try ISO.`8825`.`1`.DER.set(
             of: IETF.RFC.`5280`.AttributeTypeAndValue.self,
             identifier: identifier,
             rootNode: node
         )
         guard !attributes.isEmpty else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "RelativeDistinguishedName must contain at least one attribute")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RelativeDistinguishedName must contain at least one attribute")
         }
         self.attributes = attributes
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
         guard !self.attributes.isEmpty else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "RelativeDistinguishedName must contain at least one attribute")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RelativeDistinguishedName must contain at least one attribute")
         }
         try coder.serializeSetOf(self.attributes, identifier: identifier)
     }

@@ -25,8 +25,8 @@ let package = Package(
         // ISO 8824 (X.680) value law and ISO 8825 (X.690) DER encoding law.
         // Published on main this session, so canonical URLs (branch: main) per
         // [PKG-DEP-009]; the mirror config resolves them to the local trees.
-        .package(url: "https://github.com/rule-codes/iso-8824", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-8825", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8824-1", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8825-1", branch: "main"),
         // Name-constraint matching law (§4.2.1.10): dNSName uses the
         // preferred name syntax of RFC 1034 as modified by RFC 1123.
         .package(url: "https://github.com/rule-codes/ietf-rfc-1123", branch: "main"),
@@ -54,8 +54,8 @@ let package = Package(
             name: "IETF RFC 5280",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(name: "ISO 8824", package: "iso-8824"),
-                .product(name: "ISO 8825", package: "iso-8825"),
+                .product(name: "ISO 8824-1", package: "iso-8824-1"),
+                .product(name: "ISO 8825-1", package: "iso-8825-1"),
                 .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 5321", package: "ietf-rfc-5321"),
@@ -72,8 +72,8 @@ let package = Package(
             dependencies: [
                 .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
                 .product(name: "IETF RFC 4291", package: "ietf-rfc-4291"),
-                .product(name: "ISO 8825", package: "iso-8825"),
-                .product(name: "ISO 8824", package: "iso-8824"),
+                .product(name: "ISO 8825-1", package: "iso-8825-1"),
+                .product(name: "ISO 8824-1", package: "iso-8824-1"),
                 .target(name: "IETF RFC 5280"),
                 .product(name: "IETF RFC 791 Standard Library Integration", package: "ietf-rfc-791"),
                 .product(name: "Cardinal", package: "cardinal"),

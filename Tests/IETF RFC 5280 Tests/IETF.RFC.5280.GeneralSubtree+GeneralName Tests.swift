@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -28,7 +28,7 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         !self.contains(base, name) && self.overlaps(base, name)
     }
 
-    private func directory(_ values: ISO.`8825`.`Any`...) -> Name {
+    private func directory(_ values: ISO.`8825`.`1`.`Any`...) -> Name {
         .directoryName(
             IETF.RFC.`5280`.Name(
                 values.map { value in
@@ -38,8 +38,8 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         )
     }
 
-    private func utf8(_ text: String) throws -> ISO.`8825`.`Any` {
-        try ISO.`8825`.`Any`(erasing: ISO.`8824`.UTF8String(text))
+    private func utf8(_ text: String) throws -> ISO.`8825`.`1`.`Any` {
+        try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.UTF8String(text))
     }
 
     @Test
@@ -99,15 +99,15 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
 
     @Test
     func `IP addresses match by their network`() {
-        let network: Name = .iPAddress(ISO.`8824`.OctetString(contentBytes: [192, 0, 2, 0, 255, 255, 255, 0]))
-        #expect(self.isInside(network, .iPAddress(ISO.`8824`.OctetString(contentBytes: [192, 0, 2, 7]))))
-        #expect(self.isOutside(network, .iPAddress(ISO.`8824`.OctetString(contentBytes: [192, 0, 3, 7]))))
-        #expect(self.isOutside(network, .iPAddress(ISO.`8824`.OctetString(contentBytes: ArraySlice(repeating: 0, count: 16)))))
-        #expect(self.isUnclear(network, .iPAddress(ISO.`8824`.OctetString(contentBytes: [192, 0, 2]))))
-        let gaps: Name = .iPAddress(ISO.`8824`.OctetString(contentBytes: [192, 0, 2, 0, 255, 0, 255, 0]))
-        #expect(self.isUnclear(gaps, .iPAddress(ISO.`8824`.OctetString(contentBytes: [192, 0, 2, 7]))))
-        let short: Name = .iPAddress(ISO.`8824`.OctetString(contentBytes: [192, 0, 2, 0]))
-        #expect(self.isUnclear(short, .iPAddress(ISO.`8824`.OctetString(contentBytes: [192, 0, 2, 7]))))
+        let network: Name = .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 0, 255, 255, 255, 0]))
+        #expect(self.isInside(network, .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 7]))))
+        #expect(self.isOutside(network, .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 3, 7]))))
+        #expect(self.isOutside(network, .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: ArraySlice(repeating: 0, count: 16)))))
+        #expect(self.isUnclear(network, .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2]))))
+        let gaps: Name = .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 0, 255, 0, 255, 0]))
+        #expect(self.isUnclear(gaps, .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 7]))))
+        let short: Name = .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 0]))
+        #expect(self.isUnclear(short, .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 7]))))
     }
 
     @Test
@@ -122,10 +122,10 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
     @Test
     func `Directory names compare without case, extra spaces or string type`() throws {
         let base = self.directory(try self.utf8("Example Inc"))
-        let printable = try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString(" EXAMPLE   inc "))
-        let bmp = try ISO.`8825`.`Any`(erasing: ISO.`8824`.BMPString("Example Inc"))
-        let universal = try ISO.`8825`.`Any`(erasing: ISO.`8824`.UniversalString("Example Inc"))
-        let teletex = try ISO.`8825`.`Any`(erasing: ISO.`8824`.TeletexString(contentBytes: ArraySlice("Example Inc".utf8)))
+        let printable = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString(" EXAMPLE   inc "))
+        let bmp = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.BMPString("Example Inc"))
+        let universal = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.UniversalString("Example Inc"))
+        let teletex = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.TeletexString(contentBytes: ArraySlice("Example Inc".utf8)))
         #expect(self.isInside(base, self.directory(printable)))
         #expect(self.isInside(base, self.directory(bmp)))
         #expect(self.isInside(base, self.directory(universal)))
@@ -134,7 +134,7 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
 
     @Test
     func `Relative names of several attributes match in any order`() throws {
-        func names(_ attributes: (ISO.`8824`.ObjectIdentifier, String)...) throws -> Name {
+        func names(_ attributes: (ISO.`8824`.`1`.ObjectIdentifier, String)...) throws -> Name {
             .directoryName(
                 IETF.RFC.`5280`.Name([
                     IETF.RFC.`5280`.RelativeDistinguishedName(

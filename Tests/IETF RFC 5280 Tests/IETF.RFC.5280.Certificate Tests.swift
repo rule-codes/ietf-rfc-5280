@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -30,12 +30,12 @@ extension `IETF.RFC.5280.Certificate Tests`.Test.Unit {
     @Test
     func `A certificate without its signature is refused`() throws {
         let r10 = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.r10)
-        var serializer = ISO.`8825`.DER.Serializer()
-        try serializer.appendConstructedNode(identifier: .sequence) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+        var serializer = ISO.`8825`.`1`.DER.Serializer()
+        try serializer.appendConstructedNode(identifier: .sequence) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             coder.serializeRawBytes(r10.tbsCertificateBytes)
             try coder.serialize(r10.signatureAlgorithm)
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`5280`.Certificate(derEncoded: serializer.serializedBytes)
         }
     }

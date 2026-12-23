@@ -1,6 +1,6 @@
 import Cardinal
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -52,17 +52,17 @@ extension `IETF.RFC.5280.PolicyConstraints Tests`.Test.`Edge Case` {
 
     @Test
     func `An empty PolicyConstraints is rejected at the wire boundary`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.PolicyConstraints(derEncoded: [0x30, 0x00])
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try derBytes(of: IETF.RFC.`5280`.PolicyConstraints())
         }
     }
 
     @Test
     func `A negative SkipCerts is rejected`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.PolicyConstraints(derEncoded: [0x30, 0x03, 0x80, 0x01, 0xFF])
         }
     }

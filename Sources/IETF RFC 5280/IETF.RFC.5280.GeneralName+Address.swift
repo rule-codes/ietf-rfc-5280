@@ -2,7 +2,7 @@ private import Byte
 public import IETF_RFC_1123
 public import IETF_RFC_4291
 public import IETF_RFC_791
-import ISO_8824
+import ISO_8824_1
 
 extension IETF.RFC.`5280`.GeneralName {
     public var domain: IETF.RFC.`1123`.Domain? {

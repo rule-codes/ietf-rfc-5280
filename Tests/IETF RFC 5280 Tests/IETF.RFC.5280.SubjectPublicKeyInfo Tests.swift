@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -20,9 +20,9 @@ extension `IETF.RFC.5280.SubjectPublicKeyInfo Tests`.Test.Unit {
         let spki = IETF.RFC.`5280`.SubjectPublicKeyInfo(
             algorithm: IETF.RFC.`5280`.AlgorithmIdentifier(
                 algorithm: [1, 2, 840, 10045, 2, 1],
-                parameters: try ISO.`8825`.`Any`(erasing: [1, 2, 840, 10045, 3, 1, 7] as ISO.`8824`.ObjectIdentifier)
+                parameters: try ISO.`8825`.`1`.`Any`(erasing: [1, 2, 840, 10045, 3, 1, 7] as ISO.`8824`.`1`.ObjectIdentifier)
             ),
-            subjectPublicKey: try ISO.`8824`.BitString(bytes: [0x04, 0x01, 0x02, 0x03], paddingBits: 0)
+            subjectPublicKey: try ISO.`8824`.`1`.BitString(bytes: [0x04, 0x01, 0x02, 0x03], paddingBits: 0)
         )
         #expect(try roundTrips(spki))
     }

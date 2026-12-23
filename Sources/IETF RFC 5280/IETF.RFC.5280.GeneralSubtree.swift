@@ -1,6 +1,6 @@
 public import Cardinal
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5280` {
     @frozen public struct GeneralSubtree: Hashable {
@@ -24,50 +24,50 @@ extension IETF.RFC.`5280`.GeneralSubtree {
     }
 }
 
-extension IETF.RFC.`5280`.GeneralSubtree: ISO.`8825`.DER.ImplicitlyTaggable {
-    public static var defaultIdentifier: ISO.`8824`.Identifier {
+extension IETF.RFC.`5280`.GeneralSubtree: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
+    public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .sequence
     }
 
-    public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        self = try ISO.`8825`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> Self in
+    public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
             let base = try IETF.RFC.`5280`.GeneralName(derEncoded: &nodes)
             let minimum = try IETF.RFC.`5280`.cardinal(
-                try ISO.`8825`.DER.decodeDefault(
+                try ISO.`8825`.`1`.DER.decodeDefault(
                     &nodes,
-                    identifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific),
+                    identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific),
                     defaultValue: 0
-                ) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) -> Int in
-                    try Int(derEncoded: node, withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific))
+                ) { (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) -> Int in
+                    try Int(derEncoded: node, withIdentifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific))
                 },
                 of: "BaseDistance"
             )
-            let maximum: Cardinal? = try ISO.`8825`.DER.optionalImplicitlyTagged(
+            let maximum: Cardinal? = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
                 &nodes,
-                tag: ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
-            ).map { (value: Int) throws(ISO.`8824`.Error) -> Cardinal in
+                tag: ISO.`8824`.`1`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
+            ).map { (value: Int) throws(ISO.`8824`.`1`.Error) -> Cardinal in
                 try IETF.RFC.`5280`.cardinal(value, of: "BaseDistance")
             }
             return Self(base: base, minimum: minimum, maximum: maximum)
         }
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
         let minimum = try IETF.RFC.`5280`.integer(self.minimum, of: "BaseDistance")
-        let maximum = try self.maximum.map { (value: Cardinal) throws(ISO.`8824`.Error) -> Int in
+        let maximum = try self.maximum.map { (value: Cardinal) throws(ISO.`8824`.`1`.Error) -> Int in
             try IETF.RFC.`5280`.integer(value, of: "BaseDistance")
         }
-        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             try coder.serialize(self.base)
             if minimum != 0 {
                 try minimum.serialize(
                     into: &coder,
-                    withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)
+                    withIdentifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)
                 )
             }
             try coder.serializeOptionalImplicitlyTagged(
                 maximum,
-                withIdentifier: ISO.`8824`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
+                withIdentifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
             )
         }
     }

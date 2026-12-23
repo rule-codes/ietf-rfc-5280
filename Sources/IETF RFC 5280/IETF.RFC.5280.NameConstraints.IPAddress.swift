@@ -1,7 +1,7 @@
 private import Byte
 public import IETF_RFC_4291
 public import IETF_RFC_791
-public import ISO_8824
+public import ISO_8824_1
 
 extension IETF.RFC.`5280`.NameConstraints {
     @frozen public enum IPAddress: Hashable {
@@ -12,11 +12,11 @@ extension IETF.RFC.`5280`.NameConstraints {
 
 extension IETF.RFC.`5280`.NameConstraints.IPAddress {
     static func relation(
-        of name: ISO.`8824`.OctetString,
-        to constraint: ISO.`8824`.OctetString
+        of name: ISO.`8824`.`1`.OctetString,
+        to constraint: ISO.`8824`.`1`.OctetString
     ) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
         guard name.bytes.count == 4 || name.bytes.count == 16 else { return .unclear }
-        do throws(ISO.`8824`.Error) {
+        do throws(ISO.`8824`.`1`.Error) {
             let range = try Self(constraint: constraint)
             guard range.isCIDRConformant else { return .unclear }
             return range.contains(name.bytes) ? .inside : .outside
@@ -25,7 +25,7 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
         }
     }
 
-    public init(constraint: ISO.`8824`.OctetString) throws(ISO.`8824`.Error) {
+    public init(constraint: ISO.`8824`.`1`.OctetString) throws(ISO.`8824`.`1`.Error) {
         let octets = constraint.bytes
         switch octets.count {
         case 8:
@@ -38,11 +38,11 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
                     mask: try IETF.RFC.`4291`.IPv6.Address(binary: Self.byteDomain(octets.suffix(16)))
                 )
             } catch {
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "Malformed IPv6 iPAddress name constraint")
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "Malformed IPv6 iPAddress name constraint")
             }
 
         default:
-            throw ISO.`8824`.Error.invalidASN1Object(
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(
                 reason: "An iPAddress name constraint is 8 octets (IPv4) or 32 octets (IPv6); got \(octets.count)"
             )
         }

@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -21,7 +21,7 @@ extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
         let certificateExtension = IETF.RFC.`5280`.Extension(
             extnID: IETF.RFC.`5280`.Extension.ID.basicConstraints,
             critical: true,
-            extnValue: ISO.`8824`.OctetString(contentBytes: [0x30, 0x00])
+            extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x30, 0x00])
         )
         let fixture: [UInt8] = [
             0x30, 0x0c,
@@ -38,7 +38,7 @@ extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
         let certificateExtension = IETF.RFC.`5280`.Extension(
             extnID: IETF.RFC.`5280`.Extension.ID.basicConstraints,
             critical: false,
-            extnValue: ISO.`8824`.OctetString(contentBytes: [0x30, 0x00])
+            extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x30, 0x00])
         )
         let fixture: [UInt8] = [
             0x30, 0x09,
@@ -72,7 +72,7 @@ extension `IETF.RFC.5280.Extension Tests`.Test.`Edge Case` {
             0x01, 0x01, 0x00,
             0x04, 0x02, 0x30, 0x00,
         ]
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.Extension(derEncoded: bytes)
         }
     }
@@ -80,7 +80,7 @@ extension `IETF.RFC.5280.Extension Tests`.Test.`Edge Case` {
     @Test
     func `Typed decode rejects a mismatched extnID`() throws {
         let keyUsageExtension = try IETF.RFC.`5280`.KeyUsage(rawValue: 0x8000).makeExtension()
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.BasicConstraints(keyUsageExtension)
         }
     }

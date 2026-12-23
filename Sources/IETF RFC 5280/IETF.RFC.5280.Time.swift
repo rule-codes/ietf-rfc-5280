@@ -1,22 +1,22 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5280` {
     @frozen public enum Time: Hashable {
-        case utcTime(ISO.`8824`.UTCTime)
-        case generalTime(ISO.`8824`.GeneralizedTime)
+        case utcTime(ISO.`8824`.`1`.UTCTime)
+        case generalTime(ISO.`8824`.`1`.GeneralizedTime)
     }
 }
 
 extension IETF.RFC.`5280`.Time {
-    public init(_ time: ISO.`8824`.GeneralizedTime) throws(ISO.`8824`.Error) {
+    public init(_ time: ISO.`8824`.`1`.GeneralizedTime) throws(ISO.`8824`.`1`.Error) {
         guard time.fractionalSeconds == 0 else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "RFC 5280 times MUST NOT include fractional seconds")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "RFC 5280 times MUST NOT include fractional seconds")
         }
         self =
             if (1950...2049).contains(time.year) {
                 .utcTime(
-                    try ISO.`8824`.UTCTime(
+                    try ISO.`8824`.`1`.UTCTime(
                         year: time.year,
                         month: time.month,
                         day: time.day,
@@ -102,21 +102,21 @@ extension IETF.RFC.`5280`.Time: Comparable {
     }
 }
 
-extension IETF.RFC.`5280`.Time: ISO.`8825`.DER.Parseable, ISO.`8825`.DER.Serializable {
-    public init(derEncoded node: ISO.`8825`.Node) throws(ISO.`8824`.Error) {
+extension IETF.RFC.`5280`.Time: ISO.`8825`.`1`.DER.Parseable, ISO.`8825`.`1`.DER.Serializable {
+    public init(derEncoded node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) {
         switch node.identifier {
-        case ISO.`8824`.UTCTime.defaultIdentifier:
-            self = .utcTime(try ISO.`8824`.UTCTime(derEncoded: node))
+        case ISO.`8824`.`1`.UTCTime.defaultIdentifier:
+            self = .utcTime(try ISO.`8824`.`1`.UTCTime(derEncoded: node))
 
-        case ISO.`8824`.GeneralizedTime.defaultIdentifier:
-            self = .generalTime(try ISO.`8824`.GeneralizedTime(derEncoded: node))
+        case ISO.`8824`.`1`.GeneralizedTime.defaultIdentifier:
+            self = .generalTime(try ISO.`8824`.`1`.GeneralizedTime(derEncoded: node))
 
         default:
-            throw ISO.`8824`.Error.unexpectedFieldType(node.identifier)
+            throw ISO.`8824`.`1`.Error.unexpectedFieldType(node.identifier)
         }
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) {
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) {
         switch self {
         case .utcTime(let time):
             try coder.serialize(time)

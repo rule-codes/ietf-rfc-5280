@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -19,7 +19,7 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.Unit {
     @Test
     func `A dNSName issuer alternative name round-trips`() throws {
         let names = IETF.RFC.`5280`.IssuerAlternativeName([
-            .dNSName(ISO.`8824`.IA5String("ca.example.com"))
+            .dNSName(ISO.`8824`.`1`.IA5String("ca.example.com"))
         ])
         #expect(try roundTrips(names))
     }
@@ -27,7 +27,7 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.Unit {
     @Test
     func `The extension bridge defaults to non-critical`() throws {
         let names = IETF.RFC.`5280`.IssuerAlternativeName([
-            .rfc822Name(ISO.`8824`.IA5String("ca@example.com"))
+            .rfc822Name(ISO.`8824`.`1`.IA5String("ca@example.com"))
         ])
         let certificateExtension = try names.makeExtension()
         #expect(!certificateExtension.critical)
@@ -40,7 +40,7 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.Unit {
         let attributes = IETF.RFC.`5280`.SubjectDirectoryAttributes([
             IETF.RFC.`5280`.Attribute(
                 type: [2, 5, 4, 6],
-                values: [try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("NL"))]
+                values: [try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("NL"))]
             )
         ])
         #expect(try roundTrips(attributes))
@@ -53,8 +53,8 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.Unit {
 
     @Test
     func `An attribute with several values canonicalises their order`() throws {
-        let netherlands = try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("NL"))
-        let belgium = try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("BE"))
+        let netherlands = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("NL"))
+        let belgium = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("BE"))
 
         let unordered = IETF.RFC.`5280`.SubjectDirectoryAttributes([
             IETF.RFC.`5280`.Attribute(type: [2, 5, 4, 6], values: [netherlands, belgium])
@@ -76,20 +76,20 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.`Edge Case` {
 
     @Test
     func `An empty issuer alternative name is rejected`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.IssuerAlternativeName(derEncoded: [0x30, 0x00])
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try derBytes(of: IETF.RFC.`5280`.IssuerAlternativeName([]))
         }
     }
 
     @Test
     func `Empty subject directory attributes are rejected`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.SubjectDirectoryAttributes(derEncoded: [0x30, 0x00])
         }
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try derBytes(of: IETF.RFC.`5280`.SubjectDirectoryAttributes([]))
         }
     }

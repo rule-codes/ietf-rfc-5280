@@ -1,5 +1,5 @@
 public import IETF_RFC_1123
-import ISO_8824
+import ISO_8824_1
 
 extension IETF.RFC.`5280`.NameConstraints {
     @frozen public enum DNSName {}
@@ -24,7 +24,7 @@ extension IETF.RFC.`5280`.NameConstraints.DNSName {
 
     static func relation(
         of name: IETF.RFC.`5280`.GeneralName,
-        to constraint: ISO.`8824`.IA5String
+        to constraint: ISO.`8824`.`1`.IA5String
     ) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
         guard !constraint.bytes.isEmpty else { return .inside }
         guard let constraint = Self.domain(String(constraint)) else { return .unclear }

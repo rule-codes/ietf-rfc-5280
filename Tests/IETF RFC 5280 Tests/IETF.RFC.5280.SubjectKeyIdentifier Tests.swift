@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -18,7 +18,7 @@ extension `IETF.RFC.5280.SubjectKeyIdentifier Tests`.Test.Unit {
     @Test
     func `Serializes to a bare OCTET STRING`() throws {
         let ski = IETF.RFC.`5280`.SubjectKeyIdentifier(
-            keyIdentifier: ISO.`8824`.OctetString(contentBytes: [0xde, 0xad, 0xbe, 0xef])
+            keyIdentifier: ISO.`8824`.`1`.OctetString(contentBytes: [0xde, 0xad, 0xbe, 0xef])
         )
         let fixture: [UInt8] = [0x04, 0x04, 0xde, 0xad, 0xbe, 0xef]
         #expect(try derBytes(of: ski) == fixture)
@@ -28,7 +28,7 @@ extension `IETF.RFC.5280.SubjectKeyIdentifier Tests`.Test.Unit {
     @Test
     func `The extension bridge defaults to non-critical`() throws {
         let ski = IETF.RFC.`5280`.SubjectKeyIdentifier(
-            keyIdentifier: ISO.`8824`.OctetString(contentBytes: [0x01, 0x02, 0x03])
+            keyIdentifier: ISO.`8824`.`1`.OctetString(contentBytes: [0x01, 0x02, 0x03])
         )
         let certificateExtension = try ski.makeExtension()
         #expect(!certificateExtension.critical)

@@ -1,6 +1,6 @@
 import Cardinal
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -44,14 +44,14 @@ extension `IETF.RFC.5280.BasicConstraints Tests`.Test.`Edge Case` {
 
     @Test
     func `Rejects an explicitly encoded cA FALSE`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.BasicConstraints(derEncoded: [0x30, 0x03, 0x01, 0x01, 0x00])
         }
     }
 
     @Test
     func `Rejects a negative pathLenConstraint`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.BasicConstraints(derEncoded: [0x30, 0x06, 0x01, 0x01, 0xff, 0x02, 0x01, 0xff])
         }
     }

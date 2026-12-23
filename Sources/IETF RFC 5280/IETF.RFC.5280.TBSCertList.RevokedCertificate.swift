@@ -1,5 +1,5 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5280`.TBSCertList {
     @frozen public struct RevokedCertificate: Hashable {
@@ -21,24 +21,24 @@ extension IETF.RFC.`5280`.TBSCertList {
     }
 }
 
-extension IETF.RFC.`5280`.TBSCertList.RevokedCertificate: ISO.`8825`.DER.ImplicitlyTaggable {
-    public static var defaultIdentifier: ISO.`8824`.Identifier {
+extension IETF.RFC.`5280`.TBSCertList.RevokedCertificate: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
+    public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .sequence
     }
 
-    public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        self = try ISO.`8825`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> Self in
+    public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
             let userCertificate = try IETF.RFC.`5280`.Certificate.SerialNumber(derEncoded: &nodes)
             let revocationDate = try IETF.RFC.`5280`.Time(derEncoded: &nodes)
             var crlEntryExtensions: [IETF.RFC.`5280`.Extension] = []
             if let extensionsNode = nodes.next() {
-                crlEntryExtensions = try ISO.`8825`.DER.sequence(
+                crlEntryExtensions = try ISO.`8825`.`1`.DER.sequence(
                     of: IETF.RFC.`5280`.Extension.self,
                     identifier: .sequence,
                     rootNode: extensionsNode
                 )
                 guard !crlEntryExtensions.isEmpty else {
-                    throw ISO.`8824`.Error.invalidASN1Object(
+                    throw ISO.`8824`.`1`.Error.invalidASN1Object(
                         reason: "Extensions is SEQUENCE SIZE (1..MAX); an empty list must be encoded as an absent field"
                     )
                 }
@@ -51,12 +51,12 @@ extension IETF.RFC.`5280`.TBSCertList.RevokedCertificate: ISO.`8825`.DER.Implici
         }
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             try coder.serialize(self.userCertificate)
             try coder.serialize(self.revocationDate)
             if !self.crlEntryExtensions.isEmpty {
-                try coder.appendConstructedNode(identifier: .sequence) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+                try coder.appendConstructedNode(identifier: .sequence) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
                     for entryExtension in self.crlEntryExtensions {
                         try coder.serialize(entryExtension)
                     }

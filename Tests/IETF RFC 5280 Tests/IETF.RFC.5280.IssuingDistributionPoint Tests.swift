@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -9,7 +9,7 @@ struct `IETF.RFC.5280.IssuingDistributionPoint Tests` {
     @Test
     func `The extension is critical and gives the distribution point back`() throws {
         let point = IETF.RFC.`5280`.IssuingDistributionPoint(
-            distributionPoint: .fullName([.uniformResourceIdentifier(ISO.`8824`.IA5String("http://example.com/crl"))])
+            distributionPoint: .fullName([.uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://example.com/crl"))])
         )
         let certificateExtension = try point.makeExtension()
         #expect(certificateExtension.critical)

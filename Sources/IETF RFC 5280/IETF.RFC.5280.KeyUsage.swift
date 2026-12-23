@@ -1,5 +1,5 @@
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`5280` {
     @frozen public struct KeyUsage: Hashable {
@@ -73,44 +73,44 @@ extension IETF.RFC.`5280`.KeyUsage {
     }
 }
 
-extension IETF.RFC.`5280`.KeyUsage: ISO.`8825`.DER.ImplicitlyTaggable {
-    public static var defaultIdentifier: ISO.`8824`.Identifier {
-        ISO.`8824`.BitString.defaultIdentifier
+extension IETF.RFC.`5280`.KeyUsage: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
+    public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
+        ISO.`8824`.`1`.BitString.defaultIdentifier
     }
 
-    public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        let bits = try ISO.`8824`.BitString(derEncoded: node, withIdentifier: identifier)
+    public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        let bits = try ISO.`8824`.`1`.BitString(derEncoded: node, withIdentifier: identifier)
         guard bits.bytes.count <= 2 else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "KeyUsage defines named bits 0–8; got \(bits.bytes.count) content octets")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "KeyUsage defines named bits 0–8; got \(bits.bytes.count) content octets")
         }
         var rawValue: UInt16 = 0
         for (offset, byte) in bits.bytes.enumerated() {
             rawValue |= UInt16(byte) << (8 * (1 - offset))
         }
         guard rawValue & 0x007F == 0 else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "KeyUsage carries set bits beyond decipherOnly(8)")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "KeyUsage carries set bits beyond decipherOnly(8)")
         }
         self.rawValue = rawValue
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
         guard self.rawValue & 0x007F == 0 else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "KeyUsage carries set bits beyond decipherOnly(8)")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "KeyUsage carries set bits beyond decipherOnly(8)")
         }
-        let bits: ISO.`8824`.BitString
+        let bits: ISO.`8824`.`1`.BitString
         if self.rawValue == 0 {
-            bits = try ISO.`8824`.BitString(bytes: [], paddingBits: 0)
+            bits = try ISO.`8824`.`1`.BitString(bytes: [], paddingBits: 0)
         } else {
             let raw = self.rawValue
             let highestSetBit = 15 - raw.trailingZeroBitCount
             bits =
                 if highestSetBit <= 7 {
-                    try ISO.`8824`.BitString(
+                    try ISO.`8824`.`1`.BitString(
                         bytes: [UInt8(self.rawValue >> 8)],
                         paddingBits: Cardinal(UInt(7 - highestSetBit))
                     )
                 } else {
-                    try ISO.`8824`.BitString(
+                    try ISO.`8824`.`1`.BitString(
                         bytes: [UInt8(self.rawValue >> 8), UInt8(truncatingIfNeeded: self.rawValue)],
                         paddingBits: Cardinal(UInt(15 - highestSetBit))
                     )
@@ -121,18 +121,18 @@ extension IETF.RFC.`5280`.KeyUsage: ISO.`8825`.DER.ImplicitlyTaggable {
 }
 
 extension IETF.RFC.`5280`.KeyUsage {
-    public static var extensionID: ISO.`8824`.ObjectIdentifier {
+    public static var extensionID: ISO.`8824`.`1`.ObjectIdentifier {
         IETF.RFC.`5280`.Extension.ID.keyUsage
     }
 
-    public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.Error) {
+    public init(_ certificateExtension: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.`1`.Error) {
         guard certificateExtension.extnID == Self.extensionID else {
-            throw ISO.`8824`.Error.invalidASN1Object(reason: "Expected id-ce-keyUsage, got \(certificateExtension.extnID)")
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "Expected id-ce-keyUsage, got \(certificateExtension.extnID)")
         }
         self = try Self(derEncoded: certificateExtension.extnValue.bytes)
     }
 
-    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Extension {
+    public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Extension {
         try IETF.RFC.`5280`.Extension(Self.extensionID, criticality: criticality, encoding: self)
     }
 }

@@ -1,6 +1,6 @@
 import Cardinal
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -15,11 +15,11 @@ extension `IETF.RFC.5280.Path Tests` {
     }
 }
 
-private func certificate(_ bytes: [UInt8]) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Certificate {
+private func certificate(_ bytes: [UInt8]) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Certificate {
     try IETF.RFC.`5280`.Certificate(derEncoded: bytes)
 }
 
-private func path(_ fixtures: [[UInt8]]) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Path {
+private func path(_ fixtures: [[UInt8]]) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Path {
     var certificates: [IETF.RFC.`5280`.Certificate] = []
     certificates.reserveCapacity(fixtures.count)
     for bytes in fixtures {
@@ -28,13 +28,13 @@ private func path(_ fixtures: [[UInt8]]) throws(ISO.`8824`.Error) -> IETF.RFC.`5
     return IETF.RFC.`5280`.Path(certificates)
 }
 
-private func time(_ year: Int, _ month: Int, _ day: Int) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Time {
+private func time(_ year: Int, _ month: Int, _ day: Int) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Time {
     try IETF.RFC.`5280`.Time(
-        ISO.`8824`.GeneralizedTime(year: year, month: month, day: day, hours: 12, minutes: 0, seconds: 0, fractionalSeconds: 0)
+        ISO.`8824`.`1`.GeneralizedTime(year: year, month: month, day: day, hours: 12, minutes: 0, seconds: 0, fractionalSeconds: 0)
     )
 }
 
-private func testAnchor() throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.TrustAnchor {
+private func testAnchor() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.TrustAnchor {
     IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.root))
 }
 
@@ -169,10 +169,10 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
     }
 }
 
-private func name(_ units: String...) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Name {
+private func name(_ units: String...) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Name {
     var names: [IETF.RFC.`5280`.RelativeDistinguishedName] = []
     for unit in units {
-        let value = try ISO.`8825`.`Any`(erasing: ISO.`8824`.UTF8String(unit))
+        let value = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.UTF8String(unit))
         names.append(IETF.RFC.`5280`.RelativeDistinguishedName([IETF.RFC.`5280`.AttributeTypeAndValue(type: [2, 5, 4, 11], value: value)]))
     }
     return IETF.RFC.`5280`.Name(names)
@@ -185,7 +185,7 @@ private func issued(
     constraints: IETF.RFC.`5280`.NameConstraints? = nil,
     criticality: IETF.RFC.`5280`.Extension.Criticality = .critical,
     alternatives: [IETF.RFC.`5280`.GeneralName] = []
-) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Certificate {
+) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Certificate {
     let source = try certificate(fixture)
     var tbs = source.tbsCertificate
     tbs.issuer = issuer
@@ -209,7 +209,7 @@ private func failure(
     criticality: IETF.RFC.`5280`.Extension.Criticality = .critical,
     subject: IETF.RFC.`5280`.Name,
     alternatives: [IETF.RFC.`5280`.GeneralName] = []
-) throws(ISO.`8824`.Error) -> IETF.RFC.`5280`.Path.Error? {
+) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Path.Error? {
     let authority = try name("authority")
     let anchor = try testAnchor()
     let chain = IETF.RFC.`5280`.Path([
@@ -272,7 +272,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 
     @Test
     func `A mailbox in the subject counts only without a subject alternative name`() throws {
-        let value = try ISO.`8825`.`Any`(erasing: ISO.`8824`.IA5String("a@example.org"))
+        let value = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.IA5String("a@example.org"))
         let subject = IETF.RFC.`5280`.Name([
             IETF.RFC.`5280`.RelativeDistinguishedName([IETF.RFC.`5280`.AttributeTypeAndValue(type: [1, 2, 840, 113549, 1, 9, 1], value: value)])
         ])
@@ -288,7 +288,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
     func `A mailbox in the subject that is no text is malformed`() throws {
         let subject = IETF.RFC.`5280`.Name([
             IETF.RFC.`5280`.RelativeDistinguishedName([
-                IETF.RFC.`5280`.AttributeTypeAndValue(type: [1, 2, 840, 113549, 1, 9, 1], value: try ISO.`8825`.`Any`(erasing: 5))
+                IETF.RFC.`5280`.AttributeTypeAndValue(type: [1, 2, 840, 113549, 1, 9, 1], value: try ISO.`8825`.`1`.`Any`(erasing: 5))
             ])
         ])
         let found = try failure(under: permitted(.rfc822Name("example.com")), subject: subject)
@@ -307,7 +307,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         first.excludedSubtrees = [IETF.RFC.`5280`.GeneralSubtree(base: .dNSName("a.example.com"))]
         var second = permitted(.dNSName("example.com"), .dNSName("example.net"))
         second.excludedSubtrees = [IETF.RFC.`5280`.GeneralSubtree(base: .dNSName("b.example.com"))]
-        func found(_ host: ISO.`8824`.IA5String) throws -> IETF.RFC.`5280`.Path.Error? {
+        func found(_ host: ISO.`8824`.`1`.IA5String) throws -> IETF.RFC.`5280`.Path.Error? {
             let chain = IETF.RFC.`5280`.Path([
                 try issued(upper, by: anchor.name, from: Fixture.ca1, constraints: first),
                 try issued(lower, by: upper, from: Fixture.ca0, constraints: second),

@@ -3,13 +3,13 @@
     import IETF_RFC_4291
     import IETF_RFC_5280
     import IETF_RFC_791
-    import ISO_8824
+    import ISO_8824_1
     import Testing
 
     extension Allocations {
-        static let ipv4Constraint = ISO.`8824`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])
+        static let ipv4Constraint = ISO.`8824`.`1`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])
 
-        static let ipv6Constraint = ISO.`8824`.OctetString(contentBytes: ArraySlice(repeating: 0xFF, count: 32))
+        static let ipv6Constraint = ISO.`8824`.`1`.OctetString(contentBytes: ArraySlice(repeating: 0xFF, count: 32))
 
         static let ipv4Address: ArraySlice<UInt8> = [10, 0, 0, 1]
 

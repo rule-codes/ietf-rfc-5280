@@ -1,7 +1,7 @@
 private import Byte
 import IETF_RFC_1123
 private import IETF_RFC_5321
-import ISO_8824
+import ISO_8824_1
 
 extension IETF.RFC.`5280`.NameConstraints {
     enum RFC822Name {}
@@ -9,8 +9,8 @@ extension IETF.RFC.`5280`.NameConstraints {
 
 extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
     static func relation(
-        of name: ISO.`8824`.IA5String,
-        to constraint: ISO.`8824`.IA5String
+        of name: ISO.`8824`.`1`.IA5String,
+        to constraint: ISO.`8824`.`1`.IA5String
     ) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
         guard let mailbox = Self.mailbox(name) else { return .unclear }
         guard constraint.bytes.contains(UInt8(ascii: "@")) else {
@@ -23,7 +23,7 @@ extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
         return isQuoted ? .unclear : .outside
     }
 
-    private static func mailbox(_ name: ISO.`8824`.IA5String) -> IETF.RFC.`5321`.EmailAddress? {
+    private static func mailbox(_ name: ISO.`8824`.`1`.IA5String) -> IETF.RFC.`5321`.EmailAddress? {
         guard !name.bytes.contains(UInt8(ascii: "<")) else { return nil }
         do throws(IETF.RFC.`5321`.EmailAddress.Error) {
             return try IETF.RFC.`5321`.EmailAddress(ascii: name.bytes.lazy.map { Byte($0) })

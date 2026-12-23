@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -18,36 +18,36 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.Unit {
 
     @Test
     func `Every arm round-trips`() throws {
-        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String("Notice"))))
-        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.IA5String("Notice"))))
-        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.visibleString(ISO.`8824`.VisibleString("Notice"))))
+        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.`1`.UTF8String("Notice"))))
+        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.`1`.IA5String("Notice"))))
+        #expect(try roundTrips(IETF.RFC.`5280`.DisplayText.visibleString(ISO.`8824`.`1`.VisibleString("Notice"))))
     }
 
     @Test
     func `UTF8String is the preferred arm`() throws {
-        #expect(IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String("Notice")).isRFC5280Preferred)
-        #expect(!(IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.IA5String("Notice")).isRFC5280Preferred))
+        #expect(IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.`1`.UTF8String("Notice")).isRFC5280Preferred)
+        #expect(!(IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.`1`.IA5String("Notice")).isRFC5280Preferred))
     }
 
     @Test
     func `A UserNotice with both fields round-trips`() throws {
         let notice = IETF.RFC.`5280`.UserNotice(
             noticeRef: IETF.RFC.`5280`.NoticeReference(
-                organization: .utf8String(ISO.`8824`.UTF8String("Example Org")),
+                organization: .utf8String(ISO.`8824`.`1`.UTF8String("Example Org")),
                 noticeNumbers: [1, 2, 3]
             ),
-            explicitText: .utf8String(ISO.`8824`.UTF8String("See the CPS"))
+            explicitText: .utf8String(ISO.`8824`.`1`.UTF8String("See the CPS"))
         )
         #expect(try roundTrips(notice))
 
         let reparsed = try IETF.RFC.`5280`.UserNotice(derEncoded: try derBytes(of: notice))
         #expect(reparsed.noticeRef?.noticeNumbers == [1, 2, 3])
-        #expect(reparsed.explicitText == .utf8String(ISO.`8824`.UTF8String("See the CPS")))
+        #expect(reparsed.explicitText == .utf8String(ISO.`8824`.`1`.UTF8String("See the CPS")))
     }
 
     @Test
     func `A UserNotice with only explicit text round-trips`() throws {
-        let notice = IETF.RFC.`5280`.UserNotice(explicitText: .utf8String(ISO.`8824`.UTF8String("Text only")))
+        let notice = IETF.RFC.`5280`.UserNotice(explicitText: .utf8String(ISO.`8824`.`1`.UTF8String("Text only")))
         #expect(try roundTrips(notice))
         let reparsed = try IETF.RFC.`5280`.UserNotice(derEncoded: try derBytes(of: notice))
         #expect(reparsed.noticeRef == nil)
@@ -58,7 +58,7 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.Unit {
     func `A UserNotice with only a notice reference round-trips`() throws {
         let notice = IETF.RFC.`5280`.UserNotice(
             noticeRef: IETF.RFC.`5280`.NoticeReference(
-                organization: .utf8String(ISO.`8824`.UTF8String("Example Org")),
+                organization: .utf8String(ISO.`8824`.`1`.UTF8String("Example Org")),
                 noticeNumbers: [7]
             )
         )
@@ -73,22 +73,22 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.`Edge Case` {
 
     @Test
     func `The 200-character bound is reported, not enforced on parse`() throws {
-        let long = IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String(String(repeating: "a", count: 201)))
+        let long = IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.`1`.UTF8String(String(repeating: "a", count: 201)))
         #expect(!long.isRFC5280Conformant)
         #expect(try roundTrips(long))
 
-        let bounded = IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String(String(repeating: "a", count: 200)))
+        let bounded = IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.`1`.UTF8String(String(repeating: "a", count: 200)))
         #expect(bounded.isRFC5280Conformant)
     }
 
     @Test
     func `An empty display text is non-conformant`() {
-        #expect(!IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.UTF8String("")).isRFC5280Conformant)
+        #expect(!IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.`1`.UTF8String("")).isRFC5280Conformant)
     }
 
     @Test
     func `A non-string node is rejected`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.DisplayText(derEncoded: [0x02, 0x01, 0x01])
         }
     }
@@ -97,11 +97,11 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.`Edge Case` {
     func `The noticeRef option is reported non-conformant`() {
         let withRef = IETF.RFC.`5280`.UserNotice(
             noticeRef: IETF.RFC.`5280`.NoticeReference(
-                organization: .utf8String(ISO.`8824`.UTF8String("Org")),
+                organization: .utf8String(ISO.`8824`.`1`.UTF8String("Org")),
                 noticeNumbers: [1]
             )
         )
         #expect(!withRef.isRFC5280Conformant)
-        #expect(IETF.RFC.`5280`.UserNotice(explicitText: .utf8String(ISO.`8824`.UTF8String("Fine"))).isRFC5280Conformant)
+        #expect(IETF.RFC.`5280`.UserNotice(explicitText: .utf8String(ISO.`8824`.`1`.UTF8String("Fine"))).isRFC5280Conformant)
     }
 }

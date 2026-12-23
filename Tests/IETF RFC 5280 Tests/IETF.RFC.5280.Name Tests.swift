@@ -1,5 +1,5 @@
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @testable import IETF_RFC_5280
@@ -20,11 +20,11 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
     func `An RDN compares as a SET, not by attribute order`() throws {
         let country = IETF.RFC.`5280`.AttributeTypeAndValue(
             type: [2, 5, 4, 6],
-            value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("NL"))
+            value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("NL"))
         )
         let commonName = IETF.RFC.`5280`.AttributeTypeAndValue(
-            type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-            value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("Test"))
+            type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+            value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("Test"))
         )
 
         let oneOrder = IETF.RFC.`5280`.RelativeDistinguishedName([country, commonName])
@@ -39,8 +39,8 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
 
     @Test
     func `An attribute compares its values as a SET`() throws {
-        let netherlands = try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("NL"))
-        let belgium = try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("BE"))
+        let netherlands = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("NL"))
+        let belgium = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("BE"))
 
         let oneOrder = IETF.RFC.`5280`.Attribute(type: [2, 5, 4, 6], values: [netherlands, belgium])
         let otherOrder = IETF.RFC.`5280`.Attribute(type: [2, 5, 4, 6], values: [belgium, netherlands])
@@ -56,8 +56,8 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
         let name = IETF.RFC.`5280`.Name([
             IETF.RFC.`5280`.RelativeDistinguishedName([
                 IETF.RFC.`5280`.AttributeTypeAndValue(
-                    type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-                    value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("Test"))
+                    type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+                    value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("Test"))
                 )
             ])
         ])
@@ -76,8 +76,8 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
     @Test
     func `Attribute value reads back as a DirectoryString`() throws {
         let attribute = IETF.RFC.`5280`.AttributeTypeAndValue(
-            type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-            value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("Test"))
+            type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+            value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("Test"))
         )
         let directoryString = try attribute.directoryStringValue()
         guard case .printableString = directoryString else {
@@ -92,20 +92,20 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
         let name = IETF.RFC.`5280`.Name([
             IETF.RFC.`5280`.RelativeDistinguishedName([
                 IETF.RFC.`5280`.AttributeTypeAndValue(
-                    type: ISO.`8824`.ObjectIdentifier.NameAttributes.countryName,
-                    value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("US"))
+                    type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.countryName,
+                    value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("US"))
                 )
             ]),
             IETF.RFC.`5280`.RelativeDistinguishedName([
                 IETF.RFC.`5280`.AttributeTypeAndValue(
-                    type: ISO.`8824`.ObjectIdentifier.NameAttributes.organizationName,
-                    value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("Org"))
+                    type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.organizationName,
+                    value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("Org"))
                 )
             ]),
             IETF.RFC.`5280`.RelativeDistinguishedName([
                 IETF.RFC.`5280`.AttributeTypeAndValue(
-                    type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-                    value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.UTF8String("Tëst"))
+                    type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+                    value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.UTF8String("Tëst"))
                 )
             ]),
         ])
@@ -121,12 +121,12 @@ extension `IETF.RFC.5280.Name Tests`.Test.`Edge Case` {
     @Test
     func `Multi-valued RDN serializes in canonical SET OF order`() throws {
         let commonName = IETF.RFC.`5280`.AttributeTypeAndValue(
-            type: ISO.`8824`.ObjectIdentifier.NameAttributes.commonName,
-            value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("Test"))
+            type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName,
+            value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("Test"))
         )
         let organization = IETF.RFC.`5280`.AttributeTypeAndValue(
-            type: ISO.`8824`.ObjectIdentifier.NameAttributes.organizationName,
-            value: try ISO.`8825`.`Any`(erasing: ISO.`8824`.PrintableString("Org"))
+            type: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.organizationName,
+            value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("Org"))
         )
         let oneOrder = try derBytes(of: IETF.RFC.`5280`.RelativeDistinguishedName([commonName, organization]))
         let otherOrder = try derBytes(of: IETF.RFC.`5280`.RelativeDistinguishedName([organization, commonName]))
@@ -143,7 +143,7 @@ extension `IETF.RFC.5280.Name Tests`.Test.`Edge Case` {
 
     @Test
     func `An empty RDN is rejected at the wire boundary`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.RelativeDistinguishedName(derEncoded: [0x31, 0x00])
         }
     }
