@@ -19,7 +19,7 @@ extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
         }
         guard let constraint = Self.mailbox(constraint) else { return .unclear }
         guard mailbox.domain == constraint.domain else { return .outside }
-        if mailbox.localPart == constraint.localPart { return .inside }
+        if mailbox.localPart.description == constraint.localPart.description { return .inside }
         let isQuoted = [mailbox, constraint].contains { $0.localPart.description.first == "\"" }
         return isQuoted ? .unclear : .outside
     }
