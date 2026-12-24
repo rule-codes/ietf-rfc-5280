@@ -49,6 +49,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8017", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -66,6 +67,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(

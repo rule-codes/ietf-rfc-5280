@@ -1,7 +1,9 @@
 public import ISO_8824_1
 public import ISO_8825_1
+import Product_Macro
 
 extension IETF.RFC.`5280` {
+    @Memberwise
     @frozen public struct TBSCertificate: Hashable {
         public var version: IETF.RFC.`5280`.Certificate.Version
         public var serialNumber: IETF.RFC.`5280`.Certificate.SerialNumber
@@ -12,31 +14,7 @@ extension IETF.RFC.`5280` {
         public var subjectPublicKeyInfo: IETF.RFC.`5280`.SubjectPublicKeyInfo
         public var issuerUniqueID: ISO.`8824`.`1`.BitString?
         public var subjectUniqueID: ISO.`8824`.`1`.BitString?
-        public var extensions: [IETF.RFC.`5280`.Extension]
-
-        public init(
-            version: IETF.RFC.`5280`.Certificate.Version,
-            serialNumber: IETF.RFC.`5280`.Certificate.SerialNumber,
-            signature: IETF.RFC.`5280`.AlgorithmIdentifier,
-            issuer: IETF.RFC.`5280`.Name,
-            validity: IETF.RFC.`5280`.Validity,
-            subject: IETF.RFC.`5280`.Name,
-            subjectPublicKeyInfo: IETF.RFC.`5280`.SubjectPublicKeyInfo,
-            issuerUniqueID: ISO.`8824`.`1`.BitString? = nil,
-            subjectUniqueID: ISO.`8824`.`1`.BitString? = nil,
-            extensions: [IETF.RFC.`5280`.Extension] = []
-        ) {
-            self.version = version
-            self.serialNumber = serialNumber
-            self.signature = signature
-            self.issuer = issuer
-            self.validity = validity
-            self.subject = subject
-            self.subjectPublicKeyInfo = subjectPublicKeyInfo
-            self.issuerUniqueID = issuerUniqueID
-            self.subjectUniqueID = subjectUniqueID
-            self.extensions = extensions
-        }
+        public var extensions: [IETF.RFC.`5280`.Extension] = []
     }
 }
 

@@ -1,7 +1,9 @@
 public import ISO_8824_1
 public import ISO_8825_1
+import Product_Macro
 
 extension IETF.RFC.`5280` {
+    @Memberwise
     @frozen public struct TBSCertList: Hashable {
         public var version: IETF.RFC.`5280`.Certificate.Version?
 
@@ -13,27 +15,9 @@ extension IETF.RFC.`5280` {
 
         public var nextUpdate: IETF.RFC.`5280`.Time?
 
-        public var revokedCertificates: [IETF.RFC.`5280`.TBSCertList.RevokedCertificate]
+        public var revokedCertificates: [IETF.RFC.`5280`.TBSCertList.RevokedCertificate] = []
 
-        public var crlExtensions: [IETF.RFC.`5280`.Extension]
-
-        public init(
-            version: IETF.RFC.`5280`.Certificate.Version? = nil,
-            signature: IETF.RFC.`5280`.AlgorithmIdentifier,
-            issuer: IETF.RFC.`5280`.Name,
-            thisUpdate: IETF.RFC.`5280`.Time,
-            nextUpdate: IETF.RFC.`5280`.Time? = nil,
-            revokedCertificates: [IETF.RFC.`5280`.TBSCertList.RevokedCertificate] = [],
-            crlExtensions: [IETF.RFC.`5280`.Extension] = []
-        ) {
-            self.version = version
-            self.signature = signature
-            self.issuer = issuer
-            self.thisUpdate = thisUpdate
-            self.nextUpdate = nextUpdate
-            self.revokedCertificates = revokedCertificates
-            self.crlExtensions = crlExtensions
-        }
+        public var crlExtensions: [IETF.RFC.`5280`.Extension] = []
     }
 }
 

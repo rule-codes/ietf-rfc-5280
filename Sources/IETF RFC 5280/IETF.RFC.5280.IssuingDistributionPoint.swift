@@ -1,35 +1,21 @@
 public import ISO_8824_1
 public import ISO_8825_1
+import Product_Macro
 
 extension IETF.RFC.`5280` {
+    @Memberwise
     @frozen public struct IssuingDistributionPoint: Hashable {
         public var distributionPoint: IETF.RFC.`5280`.DistributionPoint.Name?
 
-        public var onlyContainsUserCerts: Bool
+        public var onlyContainsUserCerts: Bool = false
 
-        public var onlyContainsCACerts: Bool
+        public var onlyContainsCACerts: Bool = false
 
         public var onlySomeReasons: IETF.RFC.`5280`.ReasonFlags?
 
-        public var indirectCRL: Bool
+        public var indirectCRL: Bool = false
 
-        public var onlyContainsAttributeCerts: Bool
-
-        public init(
-            distributionPoint: IETF.RFC.`5280`.DistributionPoint.Name? = nil,
-            onlyContainsUserCerts: Bool = false,
-            onlyContainsCACerts: Bool = false,
-            onlySomeReasons: IETF.RFC.`5280`.ReasonFlags? = nil,
-            indirectCRL: Bool = false,
-            onlyContainsAttributeCerts: Bool = false
-        ) {
-            self.distributionPoint = distributionPoint
-            self.onlyContainsUserCerts = onlyContainsUserCerts
-            self.onlyContainsCACerts = onlyContainsCACerts
-            self.onlySomeReasons = onlySomeReasons
-            self.indirectCRL = indirectCRL
-            self.onlyContainsAttributeCerts = onlyContainsAttributeCerts
-        }
+        public var onlyContainsAttributeCerts: Bool = false
     }
 }
 
