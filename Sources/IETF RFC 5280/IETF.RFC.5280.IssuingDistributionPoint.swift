@@ -40,7 +40,7 @@ extension IETF.RFC.`5280`.IssuingDistributionPoint {
             self.onlyContainsCACerts,
             self.onlyContainsAttributeCerts,
         ]
-        return exclusive.filter { $0 }.count <= 1
+        return exclusive.count { $0 } <= 1
     }
 }
 
