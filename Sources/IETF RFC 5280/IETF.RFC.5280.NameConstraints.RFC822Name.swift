@@ -37,13 +37,9 @@ extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
     }
 
     private static func host(ofSmtpUTF8Mailbox value: ISO.`8825`.`1`.`Any`) -> IETF.RFC.`1123`.Domain? {
-        do throws(ISO.`8824`.`1`.Error) {
-            let mailbox = Swift.String(try ISO.`8824`.`1`.UTF8String(asn1Any: value))
-            guard let at = mailbox.lastIndex(of: "@"), at != mailbox.startIndex else { return nil }
-            return IETF.RFC.`5280`.NameConstraints.URI.domain(mailbox[mailbox.index(after: at)...])
-        } catch {
-            return nil
-        }
+        let name = IETF.RFC.`5280`.OtherName(typeID: IETF.RFC.`5280`.OtherName.smtpUTF8Mailbox, value: value)
+        guard let mailbox = name.mailbox, let at = mailbox.lastIndex(of: "@"), at != mailbox.startIndex else { return nil }
+        return IETF.RFC.`5280`.NameConstraints.URI.domain(mailbox[mailbox.index(after: at)...])
     }
 
     private static func mailbox(_ name: ISO.`8824`.`1`.IA5String) -> IETF.RFC.`5321`.EmailAddress? {

@@ -49,6 +49,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.5280.DirectoryString` (enum)
 - `IETF.RFC.5280.DisplayText` (enum)
 - `IETF.RFC.5280.DistributionPoint` (struct)
+- `IETF.RFC.5280.DistributionPoint.Error` (enum)
 - `IETF.RFC.5280.DistributionPoint.Name` (enum)
 - `IETF.RFC.5280.EDIPartyName` (struct)
 - `IETF.RFC.5280.ExtendedKeyUsage` (struct)
@@ -106,3 +107,13 @@ What `Path.validate` and the purpose checks leave out, and why:
 - The extendedKeyUsage of a CA certificate does not restrict the certificates below it: RFC 5280 states no such rule.
 - Certificate policies and revocation are not checked, so the PKITS cases that fail only on a CRL are not among the tests.
 - The two signature algorithm fields of a certificate are not compared; `Certificate.hasConsistentSignatureAlgorithm` does that.
+
+## Comparing names
+
+`Name`, `RelativeDistinguishedName`, `AttributeTypeAndValue` and `GeneralName` have `matches(_:)`, and `Name.isWithin(_:)` asks whether a name is within a subtree. They compare as RFC 5280 section 7 says, with 7.2, 7.3 and 7.5 as RFC 9549 replaces them. `==` stays a comparison of the encoded values. Path validation, `Certificate.isSelfIssued` and the name constraints use these comparisons.
+
+What they leave out, and why:
+
+- The string preparation of RFC 4518. Its home is `ietf-rfc-4518`, which does not exist yet. A directory string is compared without case, without leading, trailing and repeated spaces and without regard to its string type, but a soft hyphen and a no-break space still tell two values apart, where RFC 4518 maps them to nothing and to a space.
+- A TeletexString is compared by its bytes: its character set is not decoded.
+- An internationalized host name that a URI writes percent-encoded is not converted to its A-labels, and of the LDAP scheme only the default port is normalized.

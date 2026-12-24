@@ -149,7 +149,8 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         #expect(self.isOutside(base, try names(([2, 5, 4, 10], "a"), ([2, 5, 4, 3], "b"))))
         #expect(self.isOutside(base, try names(([2, 5, 4, 10], "a"), ([2, 5, 4, 10], "b"))))
         let twice = try names(([2, 5, 4, 10], "a"), ([2, 5, 4, 10], "b"))
-        #expect(self.isUnclear(twice, twice))
+        #expect(self.isInside(twice, twice))
+        #expect(self.isOutside(twice, try names(([2, 5, 4, 10], "a"), ([2, 5, 4, 10], "c"))))
     }
 
     @Test

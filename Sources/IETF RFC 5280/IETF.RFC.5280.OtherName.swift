@@ -39,4 +39,13 @@ extension IETF.RFC.`5280`.OtherName: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
 
 extension IETF.RFC.`5280`.OtherName {
     static let smtpUTF8Mailbox: ISO.`8824`.`1`.ObjectIdentifier = [1, 3, 6, 1, 5, 5, 7, 8, 9]
+
+    var mailbox: String? {
+        guard self.typeID == Self.smtpUTF8Mailbox else { return nil }
+        do throws(ISO.`8824`.`1`.Error) {
+            return String(try ISO.`8824`.`1`.UTF8String(asn1Any: self.value))
+        } catch {
+            return nil
+        }
+    }
 }

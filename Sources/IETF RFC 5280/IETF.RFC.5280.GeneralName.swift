@@ -1,3 +1,5 @@
+private import Byte
+private import IETF_RFC_3986
 public import ISO_8824_1
 public import ISO_8825_1
 
@@ -16,6 +18,50 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.GeneralName {
+    public func matches(_ other: Self) -> Bool {
+        switch (self, other) {
+        case (.dNSName(let own), .dNSName(let other)):
+            return String(own).lowercased() == String(other).lowercased()
+
+        case (.rfc822Name(let own), .rfc822Name(let other)):
+            return Self.mailboxes(match: String(own), String(other))
+
+        case (.uniformResourceIdentifier(let own), .uniformResourceIdentifier(let other)):
+            return own == other || Self.normalized(own).map { $0 == Self.normalized(other) } ?? false
+
+        case (.directoryName(let own), .directoryName(let other)):
+            return own.matches(other)
+
+        case (.otherName(let ownName), .otherName(let otherName)):
+            guard ownName.typeID == otherName.typeID, let own = ownName.mailbox, let other = otherName.mailbox else {
+                return self == other
+            }
+            return Self.mailboxes(match: own, other)
+
+        default:
+            return self == other
+        }
+    }
+
+    private static func mailboxes(match own: String, _ other: String) -> Bool {
+        let at = UInt8(ascii: "@")
+        guard let ownAt = own.utf8.lastIndex(of: at), let otherAt = other.utf8.lastIndex(of: at) else {
+            return own.utf8.elementsEqual(other.utf8)
+        }
+        return own.utf8[..<ownAt].elementsEqual(other.utf8[..<otherAt])
+            && String(decoding: own.utf8[ownAt...], as: UTF8.self).lowercased()
+                == String(decoding: other.utf8[otherAt...], as: UTF8.self).lowercased()
+    }
+
+    private static func normalized(_ name: ISO.`8824`.`1`.IA5String) -> IETF.RFC.`3986`.URI? {
+        do throws(IETF.RFC.`3986`.Error) {
+            let uri = try IETF.RFC.`3986`.URI(ascii: name.bytes.lazy.map { Byte($0) })
+            return uri.isRelative ? nil : uri.normalized()
+        } catch {
+            return nil
+        }
+    }
+
     func isSameForm(as other: Self) -> Bool {
         switch (self, other) {
         case (.otherName, .otherName),

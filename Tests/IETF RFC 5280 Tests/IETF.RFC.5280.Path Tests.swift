@@ -412,6 +412,20 @@ private func pkitsFailure(_ test: PKITS.Case) throws(ISO.`8824`.`1`.Error) -> IE
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Integration {
+    @Test(arguments: PKITS.nameChainingCases)
+    func `The name chaining cases of PKITS hold`(test: PKITS.Case) throws {
+        switch try pkitsFailure(test) {
+        case nil:
+            #expect(test.isValid)
+
+        case .issuer:
+            #expect(!test.isValid)
+
+        case .some(let error):
+            Issue.record("\(error)")
+        }
+    }
+
     @Test(arguments: PKITS.basicConstraintsCases)
     func `The basic constraints cases of PKITS hold`(test: PKITS.Case) throws {
         switch try pkitsFailure(test) {

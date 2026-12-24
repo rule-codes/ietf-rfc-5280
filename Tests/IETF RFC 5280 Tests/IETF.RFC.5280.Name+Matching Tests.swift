@@ -1,0 +1,162 @@
+import ISO_8824_1
+import ISO_8825_1
+import Testing
+
+@testable import IETF_RFC_5280
+
+private typealias Attribute = IETF.RFC.`5280`.AttributeTypeAndValue
+private typealias Name = IETF.RFC.`5280`.Name
+private typealias RDN = IETF.RFC.`5280`.RelativeDistinguishedName
+private typealias GeneralName = IETF.RFC.`5280`.GeneralName
+
+private let commonName: ISO.`8824`.`1`.ObjectIdentifier = [2, 5, 4, 3]
+
+private func printable(_ text: String, type: ISO.`8824`.`1`.ObjectIdentifier = commonName) throws -> Attribute {
+    Attribute(type: type, value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString(text)))
+}
+
+private func utf8(_ text: String, type: ISO.`8824`.`1`.ObjectIdentifier = commonName) throws -> Attribute {
+    Attribute(type: type, value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.UTF8String(text)))
+}
+
+private func ia5(_ text: String, type: ISO.`8824`.`1`.ObjectIdentifier) throws -> Attribute {
+    Attribute(type: type, value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.IA5String(text)))
+}
+
+private func name(_ attributes: Attribute...) -> Name {
+    Name(attributes.map { RDN([$0]) })
+}
+
+private func uri(_ text: String) throws -> GeneralName {
+    .uniformResourceIdentifier(try ISO.`8824`.`1`.IA5String(text))
+}
+
+private func mailbox(_ text: String) throws -> GeneralName {
+    .rfc822Name(try ISO.`8824`.`1`.IA5String(text))
+}
+
+private func smtpUTF8Mailbox(_ text: String) throws -> GeneralName {
+    .otherName(
+        IETF.RFC.`5280`.OtherName(
+            typeID: [1, 3, 6, 1, 5, 5, 7, 8, 9],
+            value: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.UTF8String(text))
+        )
+    )
+}
+
+@Suite
+struct `IETF.RFC.5280.Name+Matching Tests` {
+    @Test
+    func `Case, spaces and string type do not tell names apart`() throws {
+        let issuer = name(try printable("Mid CA"))
+        let subject = name(try utf8("MID  ca"))
+        #expect(issuer != subject)
+        #expect(issuer.matches(subject))
+        #expect(!issuer.matches(name(try utf8("MidCA"))))
+        #expect(try printable(" Mid CA ").matches(try utf8("mid ca")))
+    }
+
+    @Test
+    func `A soft hyphen and a no-break space still tell names apart`() throws {
+        #expect(!(try utf8("Mid\u{00AD}CA").matches(try utf8("MidCA"))))
+        #expect(!(try utf8("Mid\u{00A0}CA").matches(try utf8("Mid CA"))))
+    }
+
+    @Test
+    func `A relative name matches in any order of its attributes`() throws {
+        let country = try printable("NL", type: [2, 5, 4, 6])
+        let own = RDN([country, try printable("One"), try printable("Two")])
+        #expect(own.matches(RDN([try utf8("two"), try utf8("one"), country])))
+        #expect(!own.matches(RDN([try utf8("one"), try utf8("one"), country])))
+        #expect(!own.matches(RDN([country])))
+    }
+
+    @Test
+    func `A name is within a base whose relative names it starts with`() throws {
+        let base = name(try printable("Top"))
+        let own = name(try utf8("TOP"), try utf8("Leaf"))
+        #expect(own.isWithin(base))
+        #expect(!base.isWithin(own))
+        #expect(!own.matches(base))
+        #expect(!name(try utf8("Leaf"), try utf8("Top")).isWithin(base))
+    }
+
+    @Test
+    func `Domain components and mail addresses compare without ASCII case only`() throws {
+        let domainComponent: ISO.`8824`.`1`.ObjectIdentifier = [0, 9, 2342, 19_200_300, 100, 1, 25]
+        let emailAddress: ISO.`8824`.`1`.ObjectIdentifier = [1, 2, 840, 113_549, 1, 9, 1]
+        #expect(try ia5("Example", type: domainComponent).matches(try ia5("EXAMPLE", type: domainComponent)))
+        #expect(!(try ia5("a  b", type: domainComponent).matches(try ia5("a b", type: domainComponent))))
+        #expect(try ia5("subscriber@example.com", type: emailAddress).matches(try ia5("SUBSCRIBER@EXAMPLE.COM", type: emailAddress)))
+    }
+
+    @Test
+    func `A DNS name compares without case over the whole name`() throws {
+        let own = GeneralName.dNSName(ISO.`8824`.`1`.IA5String("Host.Example.COM"))
+        #expect(own.matches(.dNSName(ISO.`8824`.`1`.IA5String("host.example.com"))))
+        #expect(!own.matches(.dNSName(ISO.`8824`.`1`.IA5String("example.com"))))
+        #expect(!own.matches(try uri("Host.Example.COM")))
+    }
+
+    @Test
+    func `A mail address has an exact local part and a host without case`() throws {
+        #expect(try mailbox("Root@Example.COM").matches(try mailbox("Root@example.com")))
+        #expect(!(try mailbox("Root@example.com").matches(try mailbox("root@example.com"))))
+        #expect(try smtpUTF8Mailbox("r\u{00F6}ot@Example.COM").matches(try smtpUTF8Mailbox("r\u{00F6}ot@example.com")))
+        #expect(!(try smtpUTF8Mailbox("r\u{00F6}ot@example.com").matches(try smtpUTF8Mailbox("ro\u{0308}ot@example.com"))))
+    }
+
+    @Test(
+        arguments: [
+            ("HTTP://Example.COM:80/a/./b/%7e", "http://example.com/a/b/~", true),
+            ("ldap://a.example:389/o=x", "ldap://A.example/o=x", true),
+            ("https://example.com", "https://example.com/", true),
+            ("https://example.com/A", "https://example.com/a", false),
+            ("urn:a:b", "URN:a:b", true),
+            ("a/../b", "b", false),
+        ]
+    )
+    func `A URI compares after its normalization`(own: String, other: String, matches: Bool) throws {
+        #expect(try uri(own).matches(try uri(other)) == matches)
+    }
+
+    @Test
+    func `A directory name compares as a name and another form by its bytes`() throws {
+        let own = GeneralName.directoryName(name(try printable("Mid CA")))
+        #expect(own.matches(.directoryName(name(try utf8("mid ca")))))
+        #expect(GeneralName.registeredID([1, 2, 3]).matches(.registeredID([1, 2, 3])))
+        #expect(!GeneralName.registeredID([1, 2, 3]).matches(.registeredID([1, 2, 4])))
+    }
+
+    @Test
+    func `A name relative to the CRL issuer is appended to its name`() throws {
+        let certificateIssuer = name(try printable("Certificate Issuer"))
+        let crlIssuer = name(try printable("CRL Issuer"))
+        let fragment = RDN([try printable("CRL 1")])
+        var point = IETF.RFC.`5280`.DistributionPoint(distributionPoint: .nameRelativeToCRLIssuer(fragment))
+        #expect(
+            try point.fullName(certificateIssuer: certificateIssuer)
+                == [.directoryName(Name(certificateIssuer.rdnSequence + [fragment]))]
+        )
+        point.cRLIssuer = [.directoryName(crlIssuer)]
+        #expect(try point.fullName(certificateIssuer: certificateIssuer) == [.directoryName(Name(crlIssuer.rdnSequence + [fragment]))])
+        point.cRLIssuer = [.directoryName(crlIssuer), .directoryName(certificateIssuer)]
+        #expect(throws: IETF.RFC.`5280`.DistributionPoint.Error.severalCRLIssuers) {
+            try point.fullName(certificateIssuer: certificateIssuer)
+        }
+        point.cRLIssuer = [try uri("http://example.com/")]
+        #expect(throws: IETF.RFC.`5280`.DistributionPoint.Error.crlIssuerNotDirectoryName) {
+            try point.fullName(certificateIssuer: certificateIssuer)
+        }
+    }
+
+    @Test
+    func `A distribution point states its full name or none`() throws {
+        let issuer = name(try printable("Issuer"))
+        let names = [try uri("http://example.com/crl")]
+        let stated = IETF.RFC.`5280`.DistributionPoint(distributionPoint: .fullName(names))
+        #expect(try stated.fullName(certificateIssuer: issuer) == names)
+        let omitted = IETF.RFC.`5280`.DistributionPoint(cRLIssuer: [.directoryName(issuer)])
+        #expect(try omitted.fullName(certificateIssuer: issuer) == nil)
+    }
+}

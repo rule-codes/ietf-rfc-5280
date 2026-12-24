@@ -44,7 +44,7 @@ extension IETF.RFC.`5280`.Certificate {
     }
 
     public var isSelfIssued: Bool {
-        self.tbsCertificate.issuer == self.tbsCertificate.subject
+        self.tbsCertificate.issuer.matches(self.tbsCertificate.subject)
     }
 }
 

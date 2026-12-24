@@ -23,11 +23,17 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
 extension IETF.RFC.`5280`.AttributeTypeAndValue {
     static let emailAddress: ISO.`8824`.`1`.ObjectIdentifier = [1, 2, 840, 113549, 1, 9, 1]
 
+    static let domainComponent: ISO.`8824`.`1`.ObjectIdentifier = [0, 9, 2342, 19_200_300, 100, 1, 25]
+
+    public func matches(_ other: Self) -> Bool {
+        self.relation(to: other) == .inside
+    }
+
     func relation(to base: Self) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
         guard self.type == base.type else { return .outside }
         guard self.value != base.value else { return .inside }
         guard let own = self.text, let base = base.text else { return .unclear }
-        return Self.prepared(own) == Self.prepared(base) ? .inside : .outside
+        return self.prepared(own) == self.prepared(base) ? .inside : .outside
     }
 
     var mailbox: ISO.`8824`.`1`.IA5String {
@@ -49,8 +55,14 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
         }
     }
 
-    private static func prepared(_ text: String) -> String {
-        text.uppercased().lowercased().split(separator: " ").joined(separator: " ")
+    private func prepared(_ text: String) -> String {
+        switch self.type {
+        case Self.domainComponent, Self.emailAddress:
+            text.lowercased()
+
+        default:
+            text.uppercased().lowercased().split(separator: " ").joined(separator: " ")
+        }
     }
 }
 

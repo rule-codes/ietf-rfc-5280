@@ -57,7 +57,7 @@ extension IETF.RFC.`5280`.Path {
             guard time <= tbs.validity.notAfter else {
                 throw .expired(certificate: position)
             }
-            guard tbs.issuer == workingIssuerName else {
+            guard tbs.issuer.matches(workingIssuerName) else {
                 throw .issuer(certificate: position)
             }
             try Self.checkExtensions(of: tbs, at: position)

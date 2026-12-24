@@ -18,6 +18,14 @@ extension IETF.RFC.`5280`.Name {
 }
 
 extension IETF.RFC.`5280`.Name {
+    public func matches(_ other: Self) -> Bool {
+        self.rdnSequence.count == other.rdnSequence.count && self.isWithin(other)
+    }
+
+    public func isWithin(_ base: Self) -> Bool {
+        self.relation(to: base) == .inside
+    }
+
     func relation(to base: Self) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
         guard self.rdnSequence.count >= base.rdnSequence.count else { return .outside }
         var result = IETF.RFC.`5280`.GeneralSubtree.Relation.inside

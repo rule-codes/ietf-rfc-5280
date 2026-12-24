@@ -8,6 +8,18 @@ extension IETF.RFC.`5280`.DistributionPoint {
     }
 }
 
+extension IETF.RFC.`5280`.DistributionPoint.Name {
+    public func fullName(relativeTo issuer: IETF.RFC.`5280`.Name) -> [IETF.RFC.`5280`.GeneralName] {
+        switch self {
+        case .fullName(let names):
+            names
+
+        case .nameRelativeToCRLIssuer(let fragment):
+            [.directoryName(IETF.RFC.`5280`.Name(issuer.rdnSequence + [fragment]))]
+        }
+    }
+}
+
 extension IETF.RFC.`5280`.DistributionPoint.Name: ISO.`8825`.`1`.DER.Parseable, ISO.`8825`.`1`.DER.Serializable {
     public init(derEncoded node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) {
         guard node.identifier.tagClass == .contextSpecific else {

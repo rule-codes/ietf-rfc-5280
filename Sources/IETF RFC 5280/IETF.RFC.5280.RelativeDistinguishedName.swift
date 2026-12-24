@@ -40,20 +40,23 @@ extension IETF.RFC.`5280`.RelativeDistinguishedName: Hashable {
 }
 
 extension IETF.RFC.`5280`.RelativeDistinguishedName {
+    public func matches(_ other: Self) -> Bool {
+        self.relation(to: other) == .inside
+    }
+
     func relation(to base: Self) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
         guard self.attributes.count == base.attributes.count else { return .outside }
+        var unmatched = Dictionary(grouping: base.attributes, by: \.type)
         var result = IETF.RFC.`5280`.GeneralSubtree.Relation.inside
-        let own = Dictionary(grouping: self.attributes, by: \.type)
-        for attribute in base.attributes {
-            guard let candidates = own[attribute.type], let candidate = candidates.first else { return .outside }
-            guard candidates.count == 1 else {
+        for attribute in self.attributes {
+            var candidates = unmatched[attribute.type] ?? []
+            if let index = candidates.firstIndex(where: { attribute.matches($0) }) {
+                candidates.remove(at: index)
+                unmatched[attribute.type] = candidates
+            } else if candidates.contains(where: { attribute.relation(to: $0) == .unclear }) {
                 result = .unclear
-                continue
-            }
-            switch candidate.relation(to: attribute) {
-            case .inside: continue
-            case .outside: return .outside
-            case .unclear: result = .unclear
+            } else {
+                return .outside
             }
         }
         return result
