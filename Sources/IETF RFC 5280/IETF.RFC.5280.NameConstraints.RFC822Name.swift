@@ -1,7 +1,8 @@
 private import Byte
-import IETF_RFC_1123
+internal import IETF_RFC_1123
 private import IETF_RFC_5321
-import ISO_8824_1
+internal import ISO_8824_1
+internal import ISO_8825_1
 
 extension IETF.RFC.`5280`.NameConstraints {
     enum RFC822Name {}
@@ -21,6 +22,28 @@ extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
         if mailbox.localPart == constraint.localPart { return .inside }
         let isQuoted = [mailbox, constraint].contains { $0.localPart.description.first == "\"" }
         return isQuoted ? .unclear : .outside
+    }
+
+    static func relation(
+        ofSmtpUTF8Mailbox value: ISO.`8825`.`1`.`Any`,
+        to constraint: ISO.`8824`.`1`.IA5String
+    ) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
+        guard let host = Self.host(ofSmtpUTF8Mailbox: value) else { return .unclear }
+        guard constraint.bytes.contains(UInt8(ascii: "@")) else {
+            return IETF.RFC.`5280`.NameConstraints.URI.relation(ofHost: host, to: String(constraint))
+        }
+        guard let constraint = Self.mailbox(constraint) else { return .unclear }
+        return host == constraint.domain ? .unclear : .outside
+    }
+
+    private static func host(ofSmtpUTF8Mailbox value: ISO.`8825`.`1`.`Any`) -> IETF.RFC.`1123`.Domain? {
+        do throws(ISO.`8824`.`1`.Error) {
+            let mailbox = Swift.String(try ISO.`8824`.`1`.UTF8String(asn1Any: value))
+            guard let at = mailbox.lastIndex(of: "@"), at != mailbox.startIndex else { return nil }
+            return IETF.RFC.`5280`.NameConstraints.URI.domain(mailbox[mailbox.index(after: at)...])
+        } catch {
+            return nil
+        }
     }
 
     private static func mailbox(_ name: ISO.`8824`.`1`.IA5String) -> IETF.RFC.`5321`.EmailAddress? {

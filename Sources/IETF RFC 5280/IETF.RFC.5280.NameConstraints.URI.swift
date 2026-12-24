@@ -43,7 +43,7 @@ extension IETF.RFC.`5280`.NameConstraints.URI {
         }
     }
 
-    private static func domain(_ string: some StringProtocol) -> IETF.RFC.`1123`.Domain? {
+    static func domain(_ string: some StringProtocol) -> IETF.RFC.`1123`.Domain? {
         do throws(IETF.RFC.`1123`.Domain.Error) {
             return try IETF.RFC.`1123`.Domain(string)
         } catch {

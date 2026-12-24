@@ -1,5 +1,6 @@
 internal import Cardinal
 public import ISO_8824_1
+internal import ISO_8825_1
 
 extension IETF.RFC.`5280` {
     @frozen public struct Path: Hashable {
@@ -26,21 +27,27 @@ extension IETF.RFC.`5280`.Path {
         IETF.RFC.`5280`.Extension.ID.freshestCRL,
     ]
 
+    @discardableResult
     public func validate(
         from anchor: IETF.RFC.`5280`.TrustAnchor,
         at time: IETF.RFC.`5280`.Time,
+        within constraints: IETF.RFC.`5280`.NameConstraints? = nil,
         verifying signature: (IETF.RFC.`5280`.Certificate, IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
-    ) throws(Error) {
+    ) throws(Error) -> IETF.RFC.`5280`.SubjectPublicKeyInfo {
         guard let last = self.certificates.indices.last else {
             throw .empty
         }
         var workingPublicKey = anchor.subjectPublicKeyInfo
         var workingIssuerName = anchor.name
-        var nameConstraints: [IETF.RFC.`5280`.NameConstraints] = []
+        var nameConstraints: [IETF.RFC.`5280`.NameConstraints] = constraints.map { [$0] } ?? []
+        var seen = Swift.Set<IETF.RFC.`5280`.TBSCertificate>(minimumCapacity: self.certificates.count)
         var maxPathLength = Cardinal(UInt(self.certificates.count))
         for (index, certificate) in self.certificates.enumerated() {
             let position = Cardinal(UInt(index))
             let tbs = certificate.tbsCertificate
+            guard seen.insert(tbs).inserted else {
+                throw .repeatedCertificate(certificate: position)
+            }
             guard signature(certificate, workingPublicKey) else {
                 throw .signature(certificate: position)
             }
@@ -57,14 +64,13 @@ extension IETF.RFC.`5280`.Path {
             if index == last || !certificate.isSelfIssued {
                 try Self.checkNames(of: tbs, at: position, against: nameConstraints)
             }
+            let nextPublicKey = Self.publicKey(tbs.subjectPublicKeyInfo, inheriting: workingPublicKey)
             guard index != last else {
-                return
+                return nextPublicKey
             }
             let basicConstraints = try Self.extensionValue(of: tbs, at: position, identified: IETF.RFC.`5280`.BasicConstraints.extensionID, as: IETF.RFC.`5280`.BasicConstraints.init)
-            if tbs.version >= .v3 {
-                guard let basicConstraints, basicConstraints.isCA else {
-                    throw .notCertificateAuthority(certificate: position)
-                }
+            guard tbs.version >= .v3, let basicConstraints, basicConstraints.isCA else {
+                throw .notCertificateAuthority(certificate: position)
             }
             if !certificate.isSelfIssued {
                 guard maxPathLength > .zero else {
@@ -72,7 +78,7 @@ extension IETF.RFC.`5280`.Path {
                 }
                 maxPathLength = maxPathLength.subtract.saturating(.one)
             }
-            if let constraint = basicConstraints?.pathLenConstraint, constraint < maxPathLength {
+            if let constraint = basicConstraints.pathLenConstraint, constraint < maxPathLength {
                 maxPathLength = constraint
             }
             if let keyUsage = try Self.extensionValue(of: tbs, at: position, identified: IETF.RFC.`5280`.KeyUsage.extensionID, as: IETF.RFC.`5280`.KeyUsage.init) {
@@ -83,9 +89,10 @@ extension IETF.RFC.`5280`.Path {
             if let constraints = try Self.extensionValue(of: tbs, at: position, identified: IETF.RFC.`5280`.NameConstraints.extensionID, as: IETF.RFC.`5280`.NameConstraints.init) {
                 nameConstraints.append(constraints)
             }
-            workingPublicKey = tbs.subjectPublicKeyInfo
+            workingPublicKey = nextPublicKey
             workingIssuerName = tbs.subject
         }
+        throw .empty
     }
 }
 
@@ -98,9 +105,76 @@ extension IETF.RFC.`5280`.Path {
                 throw .duplicateExtension(certificate: position, extnID: `extension`.extnID)
             }
             seen.append(`extension`.extnID)
-            guard !`extension`.critical || Self.recognizedExtensions.contains(`extension`.extnID) else {
+            guard `extension`.critical else { continue }
+            guard Self.recognizedExtensions.contains(`extension`.extnID) else {
                 throw .criticalExtension(certificate: position, extnID: `extension`.extnID)
             }
+            do throws(ISO.`8824`.`1`.Error) {
+                try Self.decode(`extension`)
+            } catch {
+                throw .malformedExtension(certificate: position, error)
+            }
+        }
+    }
+
+    private static func decode(_ found: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.`1`.Error) {
+        switch found.extnID {
+        case IETF.RFC.`5280`.Extension.ID.basicConstraints:
+            _ = try IETF.RFC.`5280`.BasicConstraints(found)
+
+        case IETF.RFC.`5280`.Extension.ID.keyUsage:
+            _ = try IETF.RFC.`5280`.KeyUsage(found)
+
+        case IETF.RFC.`5280`.Extension.ID.extendedKeyUsage:
+            _ = try IETF.RFC.`5280`.ExtendedKeyUsage(found)
+
+        case IETF.RFC.`5280`.Extension.ID.subjectKeyIdentifier:
+            _ = try IETF.RFC.`5280`.SubjectKeyIdentifier(found)
+
+        case IETF.RFC.`5280`.Extension.ID.authorityKeyIdentifier:
+            _ = try IETF.RFC.`5280`.AuthorityKeyIdentifier(found)
+
+        case IETF.RFC.`5280`.Extension.ID.subjectAlternativeName:
+            _ = try IETF.RFC.`5280`.SubjectAlternativeName(found)
+
+        case IETF.RFC.`5280`.Extension.ID.issuerAlternativeName:
+            _ = try IETF.RFC.`5280`.IssuerAlternativeName(found)
+
+        case IETF.RFC.`5280`.Extension.ID.nameConstraints:
+            _ = try IETF.RFC.`5280`.NameConstraints(found)
+
+        case IETF.RFC.`5280`.Extension.ID.authorityInformationAccess:
+            _ = try IETF.RFC.`5280`.AuthorityInformationAccess(found)
+
+        case IETF.RFC.`5280`.Extension.ID.cRLDistributionPoints:
+            _ = try IETF.RFC.`5280`.CRLDistributionPoints(found)
+
+        case IETF.RFC.`5280`.Extension.ID.freshestCRL:
+            _ = try IETF.RFC.`5280`.FreshestCRL(found)
+
+        default:
+            return
+        }
+    }
+
+    private static func publicKey(
+        _ next: IETF.RFC.`5280`.SubjectPublicKeyInfo,
+        inheriting working: IETF.RFC.`5280`.SubjectPublicKeyInfo
+    ) -> IETF.RFC.`5280`.SubjectPublicKeyInfo {
+        guard next.algorithm.algorithm == working.algorithm.algorithm,
+            !Self.states(next.algorithm.parameters),
+            Self.states(working.algorithm.parameters)
+        else { return next }
+        return IETF.RFC.`5280`.SubjectPublicKeyInfo(algorithm: working.algorithm, subjectPublicKey: next.subjectPublicKey)
+    }
+
+    private static func states(_ parameters: ISO.`8825`.`1`.`Any`?) -> Bool {
+        guard let parameters else { return false }
+        do throws(ISO.`8824`.`1`.Error) {
+            _ = try ISO.`8824`.`1`.Null(asn1Any: parameters)
+            return false
+        } catch {
+            return true
         }
     }
 
@@ -156,7 +230,7 @@ extension IETF.RFC.`5280`.Path {
         guard let found = tbs.extensions.first(where: { $0.extnID == extnID }) else {
             return nil
         }
-        do {
+        do throws(ISO.`8824`.`1`.Error) {
             return try decode(found)
         } catch {
             throw .malformedExtension(certificate: position, error)

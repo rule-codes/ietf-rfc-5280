@@ -97,3 +97,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ## Notice
 
 The certificates in `Tests/IETF RFC 5280 Tests/PKITS.swift` come from the Public Key Interoperability Test Suite (PKITS) of the National Institute of Standards and Technology, a work of the United States government that is not subject to copyright in the United States (17 U.S.C. 105).
+
+What `Path.validate` and the purpose checks leave out, and why:
+
+- A version 1 or version 2 intermediate certificate is refused, and no caller can vouch for one. RFC 5280 (6.1.4 (k)) allows refusing all of them.
+- A name constraint for one single mailbox is no longer defined (RFC 9549). It still holds for an rfc822Name as RFC 5280 states it, and refuses every SmtpUTF8Mailbox at its host, permitted or excluded.
+- The initial name constraints (`within`) cannot state an empty permitted set for a name form, because `NameConstraints` cannot.
+- The extendedKeyUsage of a CA certificate does not restrict the certificates below it: RFC 5280 states no such rule.
+- Certificate policies and revocation are not checked, so the PKITS cases that fail only on a CRL are not among the tests.
+- The two signature algorithm fields of a certificate are not compared; `Certificate.hasConsistentSignatureAlgorithm` does that.

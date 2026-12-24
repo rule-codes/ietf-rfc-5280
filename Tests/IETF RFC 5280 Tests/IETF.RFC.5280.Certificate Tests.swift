@@ -55,6 +55,19 @@ extension `IETF.RFC.5280.Certificate Tests`.Test.Integration {
     }
 
     @Test
+    func `A certificate whose two signature algorithms differ is not consistent`() throws {
+        let r10 = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.r10)
+        var tbs = r10.tbsCertificate
+        tbs.signature = IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 2, 840, 113_549, 1, 1, 12])
+        let mismatched = try IETF.RFC.`5280`.Certificate(
+            tbsCertificate: tbs,
+            signatureAlgorithm: r10.signatureAlgorithm,
+            signatureValue: r10.signatureValue
+        )
+        #expect(!mismatched.hasConsistentSignatureAlgorithm)
+    }
+
+    @Test
     func `ISRG Root X1 is self-issued and issues R10`() throws {
         let root = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.isrgRootX1)
         let r10 = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.r10)
