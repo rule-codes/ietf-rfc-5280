@@ -25,6 +25,10 @@ extension IETF.RFC.`5280`.Path {
         IETF.RFC.`5280`.Extension.ID.authorityInformationAccess,
         IETF.RFC.`5280`.Extension.ID.cRLDistributionPoints,
         IETF.RFC.`5280`.Extension.ID.freshestCRL,
+        IETF.RFC.`5280`.Extension.ID.certificatePolicies,
+        IETF.RFC.`5280`.Extension.ID.policyMappings,
+        IETF.RFC.`5280`.Extension.ID.policyConstraints,
+        IETF.RFC.`5280`.Extension.ID.inhibitAnyPolicy,
     ]
 
     @discardableResult
@@ -32,8 +36,9 @@ extension IETF.RFC.`5280`.Path {
         from anchor: IETF.RFC.`5280`.TrustAnchor,
         at time: IETF.RFC.`5280`.Time,
         within constraints: IETF.RFC.`5280`.NameConstraints? = nil,
+        policy: IETF.RFC.`5280`.Path.Policy = IETF.RFC.`5280`.Path.Policy(),
         verifying signature: (IETF.RFC.`5280`.Certificate, IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
-    ) throws(Error) -> IETF.RFC.`5280`.SubjectPublicKeyInfo {
+    ) throws(Error) -> Output {
         guard let last = self.certificates.indices.last else {
             throw .empty
         }
@@ -42,6 +47,7 @@ extension IETF.RFC.`5280`.Path {
         var nameConstraints: [IETF.RFC.`5280`.NameConstraints] = constraints.map { [$0] } ?? []
         var seen = Swift.Set<IETF.RFC.`5280`.TBSCertificate>(minimumCapacity: self.certificates.count)
         var maxPathLength = Cardinal(UInt(self.certificates.count))
+        var policies = IETF.RFC.`5280`.Path.Policy.State(policy, length: maxPathLength)
         for (index, certificate) in self.certificates.enumerated() {
             let position = Cardinal(UInt(index))
             let tbs = certificate.tbsCertificate
@@ -64,10 +70,12 @@ extension IETF.RFC.`5280`.Path {
             if index == last || !certificate.isSelfIssued {
                 try Self.checkNames(of: tbs, at: position, against: nameConstraints)
             }
+            try policies.process(certificate, at: position, isLast: index == last)
             let nextPublicKey = Self.publicKey(tbs.subjectPublicKeyInfo, inheriting: workingPublicKey)
             guard index != last else {
-                return nextPublicKey
+                return try policies.output(after: certificate, at: position, subjectPublicKeyInfo: nextPublicKey)
             }
+            try policies.prepare(after: certificate, at: position)
             let basicConstraints = try Self.extensionValue(of: tbs, at: position, identified: IETF.RFC.`5280`.BasicConstraints.extensionID, as: IETF.RFC.`5280`.BasicConstraints.init)
             guard tbs.version >= .v3, let basicConstraints, basicConstraints.isCA else {
                 throw .notCertificateAuthority(certificate: position)
@@ -152,6 +160,18 @@ extension IETF.RFC.`5280`.Path {
         case IETF.RFC.`5280`.Extension.ID.freshestCRL:
             _ = try IETF.RFC.`5280`.FreshestCRL(found)
 
+        case IETF.RFC.`5280`.Extension.ID.certificatePolicies:
+            _ = try IETF.RFC.`5280`.CertificatePolicies(found)
+
+        case IETF.RFC.`5280`.Extension.ID.policyMappings:
+            _ = try IETF.RFC.`5280`.PolicyMappings(found)
+
+        case IETF.RFC.`5280`.Extension.ID.policyConstraints:
+            _ = try IETF.RFC.`5280`.PolicyConstraints(found)
+
+        case IETF.RFC.`5280`.Extension.ID.inhibitAnyPolicy:
+            _ = try IETF.RFC.`5280`.InhibitAnyPolicy(found)
+
         default:
             return
         }
@@ -221,7 +241,7 @@ extension IETF.RFC.`5280`.Path {
         return names
     }
 
-    private static func extensionValue<Value>(
+    static func extensionValue<Value>(
         of tbs: IETF.RFC.`5280`.TBSCertificate,
         at position: Cardinal,
         identified extnID: ISO.`8824`.`1`.ObjectIdentifier,

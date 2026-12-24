@@ -486,8 +486,8 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
 
         #expect(keys.last?.algorithm.parameters == parameters)
         #expect(keys.last?.subjectPublicKey == inheriting.tbsCertificate.subjectPublicKeyInfo.subjectPublicKey)
-        #expect(working.algorithm == authority.tbsCertificate.subjectPublicKeyInfo.algorithm)
-        #expect(working.subjectPublicKey == entity.tbsCertificate.subjectPublicKeyInfo.subjectPublicKey)
+        #expect(working.subjectPublicKeyInfo.algorithm == authority.tbsCertificate.subjectPublicKeyInfo.algorithm)
+        #expect(working.subjectPublicKeyInfo.subjectPublicKey == entity.tbsCertificate.subjectPublicKeyInfo.subjectPublicKey)
     }
 }
 
@@ -496,7 +496,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
     func `The result is the key of the last certificate`() throws {
         let last = try leaf()
         let working = try IETF.RFC.`5280`.Path([last]).validate(from: try testAnchor(), at: try time(2027, 1, 1), verifying: accept)
-        #expect(working == last.tbsCertificate.subjectPublicKeyInfo)
+        #expect(working.subjectPublicKeyInfo == last.tbsCertificate.subjectPublicKeyInfo)
     }
 
     @Test(arguments: [IETF.RFC.`5280`.Certificate.Version.v1, .v2])
@@ -521,7 +521,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         let broken = IETF.RFC.`5280`.Extension(
             extnID: extnID,
             critical: true,
-            extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x02, 0x01, 0x00])
+            extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00])
         )
         let found = failure(
             of: IETF.RFC.`5280`.Path([try leaf(extensions: [broken])]),

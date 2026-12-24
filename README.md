@@ -105,7 +105,9 @@ What `Path.validate` and the purpose checks leave out, and why:
 - A name constraint for one single mailbox is no longer defined (RFC 9549). It still holds for an rfc822Name as RFC 5280 states it, and refuses every SmtpUTF8Mailbox at its host, permitted or excluded.
 - The initial name constraints (`within`) cannot state an empty permitted set for a name form, because `NameConstraints` cannot.
 - The extendedKeyUsage of a CA certificate does not restrict the certificates below it: RFC 5280 states no such rule.
-- Certificate policies and revocation are not checked, so the PKITS cases that fail only on a CRL are not among the tests.
+- Revocation is not checked, so the PKITS cases that fail only on a CRL are not among the tests.
+- Policy qualifiers are not returned, which RFC 9618 section 4.2 allows: `Path.Output` names the policies only. A critical certificatePolicies with a qualifier other than a CPS pointer or a user notice is refused.
+- The valid_policy_tree is not returned. Policies are processed with the policy graph of RFC 9618, and section 5.6 deprecates the tree.
 - The two signature algorithm fields of a certificate are not compared; `Certificate.hasConsistentSignatureAlgorithm` does that.
 
 ## Comparing names
