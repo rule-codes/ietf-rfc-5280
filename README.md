@@ -138,10 +138,19 @@ What `Path.validate` and the purpose checks leave out:
 - A name constraint for one single mailbox is no longer defined (RFC 9549). It still holds for an rfc822Name as RFC 5280 states it, and refuses every SmtpUTF8Mailbox at its host, permitted or excluded.
 - The initial name constraints (`within`) cannot state an empty permitted set for a name form, because `NameConstraints` cannot.
 - The extendedKeyUsage of a CA certificate does not restrict the certificates below it: RFC 5280 states no such rule.
-- Revocation is not checked, so the PKITS cases that fail only on a CRL are not among the tests.
+- `Path.validate` checks revocation only where the caller gives the check, such as `Revocation.status` here or an answer of OCSP.
 - Policy qualifiers are not returned, which RFC 9618 section 4.2 allows: `Path.Output` names the policies only. A critical certificatePolicies with a qualifier other than a CPS pointer or a user notice is refused.
 - The valid_policy_tree is not returned. Policies are processed with the policy graph of RFC 9618, and section 5.6 deprecates the tree.
 - The two signature algorithm fields of a certificate are not compared; `Certificate.hasConsistentSignatureAlgorithm` does that.
+
+What CRL validation (`Revocation.status`, section 6.3 with step (f) as RFC 10007 replaces it) leaves out:
+
+- Nothing is fetched (6.3.3 (a)). A CRL past its nextUpdate, or without one, is not used, also where a delta CRL could bring it up to date.
+- A delta CRL the caller holds is applied whether or not the certificate or the CRL names one in freshestCRL, and a missing one does not make the status undetermined. A delta CRL is only combined with a CRL as issued, not with a locally constructed one.
+- Every reason code is asked for; the check cannot be limited to some reasons (6.3.2).
+- The path of a CRL issuer is built from the certificates the caller gives, by name, and at most 64 candidate paths are tried for one CRL and one trust anchor. Finding certificates is `ietf-rfc-4158`'s.
+- Certificates whose statuses depend on each other in a circle are undetermined, with one exception: a CRL issuer whose own certificate names it as its cRLIssuer may sign the CRL that decides its status.
+- An entry of an indirect CRL is matched by the directory names of its certificateIssuer, not by other forms of alternative name. A CRL that is not indirect and carries certificateIssuer is not used.
 
 What comparing names leaves out (`matches(_:)` and `Name.isWithin(_:)` compare as section 7 says, with 7.2, 7.3 and 7.5 as RFC 9549 replaces them; `==` compares the encoded values):
 
@@ -150,4 +159,4 @@ What comparing names leaves out (`matches(_:)` and `Name.isWithin(_:)` compare a
 
 ## Notice
 
-The certificates in `Tests/IETF RFC 5280 Tests/PKITS.swift` come from the Public Key Interoperability Test Suite (PKITS) of the National Institute of Standards and Technology, a work of the United States government that is not subject to copyright in the United States (17 U.S.C. 105).
+The certificates and CRLs in the `PKITS` files of `Tests/IETF RFC 5280 Tests` come from the Public Key Interoperability Test Suite (PKITS) of the National Institute of Standards and Technology, a work of the United States government that is not subject to copyright in the United States (17 U.S.C. 105).

@@ -37,6 +37,7 @@ extension IETF.RFC.`5280`.Path {
         at time: IETF.RFC.`5280`.Time,
         within constraints: IETF.RFC.`5280`.NameConstraints? = nil,
         policy: IETF.RFC.`5280`.Path.Policy = IETF.RFC.`5280`.Path.Policy(),
+        revocation: (IETF.RFC.`5280`.Certificate, IETF.RFC.`5280`.SubjectPublicKeyInfo) -> IETF.RFC.`5280`.Revocation.Status = { _, _ in .unrevoked },
         verifying signature: (IETF.RFC.`5280`.Certificate, IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
     ) throws(Error) -> Output {
         guard let last = self.certificates.indices.last else {
@@ -65,6 +66,11 @@ extension IETF.RFC.`5280`.Path {
             }
             guard tbs.issuer.matches(workingIssuerName) else {
                 throw .issuer(certificate: position)
+            }
+            switch revocation(certificate, workingPublicKey) {
+            case .unrevoked: break
+            case .undetermined: throw .revocationUndetermined(certificate: position)
+            case .revoked(let reason): throw .revoked(certificate: position, reason: reason)
             }
             try Self.checkExtensions(of: tbs, at: position)
             if index == last || !certificate.isSelfIssued {

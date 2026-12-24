@@ -48,6 +48,7 @@ let package = Package(
         // `Time` converts from and to a `Time.Instant` through the Gregorian calendar.
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-8017", branch: "main"),
     ],
     targets: [
         .target(
@@ -78,6 +79,7 @@ let package = Package(
                 .product(name: "IETF RFC 791 Standard Library Integration", package: "ietf-rfc-791"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Time", package: "time"),
+                .product(name: "IETF RFC 8017", package: "ietf-rfc-8017"),
             ]
         ),
     ],

@@ -2453,7 +2453,7 @@ extension PKITS {
     ]
 
     static func bytes(of name: String) -> [UInt8] {
-        let digits = Array((certificates[name] ?? Policy.certificates[name] ?? "").utf8)
+        let digits = Array((certificates[name] ?? Policy.certificates[name] ?? Revocation.certificates[name] ?? Revocation.lists[name] ?? "").utf8)
         return stride(from: 0, to: digits.count, by: 2).compactMap { UInt8(String(decoding: digits[$0..<($0 + 2)], as: UTF8.self), radix: 16) }
     }
 }
