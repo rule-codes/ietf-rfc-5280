@@ -47,7 +47,7 @@ extension IETF.RFC.`5280`.Extension {
         _ extnID: ISO.`8824`.`1`.ObjectIdentifier,
         criticality: Criticality,
         encoding value: Value
-    ) throws(Value.Failure) {
+    ) throws(Value.ASN1Failure) {
         var serializer = ISO.`8825`.`1`.DER.Serializer()
         try serializer.serialize(value)
         self.init(
