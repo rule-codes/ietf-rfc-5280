@@ -13,9 +13,10 @@ extension IETF.RFC.`5280` {
 
 extension IETF.RFC.`5280`.CertificateIssuer {
     public var isRFC5280Conformant: Bool {
-        guard self.names.count == 1, let name = self.names.first else { return false }
-        if case .directoryName = name { return true }
-        return false
+        self.names.contains { name in
+            if case .directoryName(let issuer) = name { return !issuer.isEmpty }
+            return false
+        }
     }
 }
 

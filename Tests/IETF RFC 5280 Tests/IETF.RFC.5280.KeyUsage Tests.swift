@@ -106,3 +106,15 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.`Edge Case` {
         #expect(try IETF.RFC.`5280`.KeyUsage(certificateExtension) == usage)
     }
 }
+
+extension `IETF.RFC.5280.KeyUsage Tests`.Test.`Edge Case` {
+    @Test
+    func `Named bit lists have no trailing zero bits`() {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
+            _ = try IETF.RFC.`5280`.KeyUsage(derEncoded: [0x03, 0x02, 0x06, 0x80])
+        }
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
+            _ = try IETF.RFC.`5280`.ReasonFlags(derEncoded: [0x03, 0x03, 0x00, 0x40, 0x00])
+        }
+    }
+}

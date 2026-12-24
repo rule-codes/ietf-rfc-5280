@@ -27,6 +27,11 @@ extension IETF.RFC.`5280`.ReasonFlags {
         }
     }
 
+    var coversAllReasons: Bool {
+        self.keyCompromise && self.cACompromise && self.affiliationChanged && self.superseded
+            && self.cessationOfOperation && self.certificateHold && self.privilegeWithdrawn && self.aACompromise
+    }
+
     public var unused: Bool {
         get { self[bit: 0] }
         set { self[bit: 0] = newValue }
@@ -82,6 +87,9 @@ extension IETF.RFC.`5280`.ReasonFlags: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
         let bits = try ISO.`8824`.`1`.BitString(derEncoded: node, withIdentifier: identifier)
         guard bits.bytes.count <= 2 else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "ReasonFlags defines named bits 0–8; got \(bits.bytes.count) content octets")
+        }
+        if let last = bits.bytes.last, last >> UInt8(clamping: bits.paddingBits.rawValue) & 1 == 0 {
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "ReasonFlags is a named bit list, whose DER encoding omits trailing zero bits")
         }
         var rawValue: UInt16 = 0
         for (offset, byte) in bits.bytes.enumerated() {

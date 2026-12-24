@@ -47,11 +47,6 @@ extension IETF.RFC.`5280`.TBSCertList {
         }
         return nil
     }
-
-    public var isRFC5280Conformant: Bool {
-        guard self.version != .v3 else { return false }
-        return self.version == self.minimumRequiredVersion
-    }
 }
 
 extension IETF.RFC.`5280`.TBSCertList: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
@@ -70,40 +65,44 @@ extension IETF.RFC.`5280`.TBSCertList: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
             var revokedCertificates: [IETF.RFC.`5280`.TBSCertList.RevokedCertificate] = []
             var crlExtensions: [IETF.RFC.`5280`.Extension] = []
 
-            while let child = nodes.next() {
-                switch child.identifier {
-                case ISO.`8824`.`1`.UTCTime.defaultIdentifier, ISO.`8824`.`1`.GeneralizedTime.defaultIdentifier:
-                    nextUpdate = try IETF.RFC.`5280`.Time(derEncoded: child)
-
-                case ISO.`8824`.`1`.Identifier.sequence:
-                    revokedCertificates = try ISO.`8825`.`1`.DER.sequence(
-                        of: IETF.RFC.`5280`.TBSCertList.RevokedCertificate.self,
-                        identifier: .sequence,
-                        rootNode: child
-                    )
-
-                case ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific):
-                    guard case .constructed(let children) = child.content else {
-                        throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "crlExtensions explicit tag must be constructed")
-                    }
-                    var wrapped = children.makeIterator()
-                    guard let extensionsNode = wrapped.next(), wrapped.next() == nil else {
-                        throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "crlExtensions explicit tag must wrap exactly one Extensions")
-                    }
-                    crlExtensions = try ISO.`8825`.`1`.DER.sequence(
-                        of: IETF.RFC.`5280`.Extension.self,
-                        identifier: .sequence,
-                        rootNode: extensionsNode
-                    )
-                    guard !crlExtensions.isEmpty else {
-                        throw ISO.`8824`.`1`.Error.invalidASN1Object(
-                            reason: "Extensions is SEQUENCE SIZE (1..MAX); an empty list must be encoded as an absent field"
-                        )
-                    }
-
-                default:
-                    throw ISO.`8824`.`1`.Error.unexpectedFieldType(child.identifier)
+            var child = nodes.next()
+            if let time = child,
+                time.identifier == ISO.`8824`.`1`.UTCTime.defaultIdentifier
+                    || time.identifier == ISO.`8824`.`1`.GeneralizedTime.defaultIdentifier
+            {
+                nextUpdate = try IETF.RFC.`5280`.Time(derEncoded: time)
+                child = nodes.next()
+            }
+            if let list = child, list.identifier == ISO.`8824`.`1`.Identifier.sequence {
+                revokedCertificates = try ISO.`8825`.`1`.DER.sequence(
+                    of: IETF.RFC.`5280`.TBSCertList.RevokedCertificate.self,
+                    identifier: .sequence,
+                    rootNode: list
+                )
+                child = nodes.next()
+            }
+            if let tagged = child, tagged.identifier == ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific) {
+                guard case .constructed(let children) = tagged.content else {
+                    throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "crlExtensions explicit tag must be constructed")
                 }
+                var wrapped = children.makeIterator()
+                guard let extensionsNode = wrapped.next(), wrapped.next() == nil else {
+                    throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "crlExtensions explicit tag must wrap exactly one Extensions")
+                }
+                crlExtensions = try ISO.`8825`.`1`.DER.sequence(
+                    of: IETF.RFC.`5280`.Extension.self,
+                    identifier: .sequence,
+                    rootNode: extensionsNode
+                )
+                guard !crlExtensions.isEmpty else {
+                    throw ISO.`8824`.`1`.Error.invalidASN1Object(
+                        reason: "Extensions is SEQUENCE SIZE (1..MAX); an empty list must be encoded as an absent field"
+                    )
+                }
+                child = nodes.next()
+            }
+            if let unexpected = child {
+                throw ISO.`8824`.`1`.Error.unexpectedFieldType(unexpected.identifier)
             }
 
             return Self(

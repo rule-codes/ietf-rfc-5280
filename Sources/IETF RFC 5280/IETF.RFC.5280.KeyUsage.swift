@@ -83,6 +83,9 @@ extension IETF.RFC.`5280`.KeyUsage: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
         guard bits.bytes.count <= 2 else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "KeyUsage defines named bits 0–8; got \(bits.bytes.count) content octets")
         }
+        if let last = bits.bytes.last, last >> UInt8(clamping: bits.paddingBits.rawValue) & 1 == 0 {
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "KeyUsage is a named bit list, whose DER encoding omits trailing zero bits")
+        }
         var rawValue: UInt16 = 0
         for (offset, byte) in bits.bytes.enumerated() {
             rawValue |= UInt16(byte) << (8 * (1 - offset))

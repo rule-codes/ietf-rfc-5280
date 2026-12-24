@@ -42,6 +42,10 @@ extension IETF.RFC.`5280`.DirectoryString {
         }
     }
 
+    func scalars() -> [Unicode.Scalar] {
+        Array((self.text ?? "").unicodeScalars)
+    }
+
     private static func units<Unit: FixedWidthInteger>(of bytes: ArraySlice<UInt8>, as _: Unit.Type) -> [Unit] {
         let width = Unit.bitWidth / 8
         return stride(from: bytes.startIndex, to: bytes.endIndex, by: width).map { start in

@@ -231,7 +231,7 @@ extension IETF.RFC.`5280`.Path {
             return subject + alternative.names
         }
         var names = subject
-        for attribute in tbs.subject.rdnSequence.flatMap(\.attributes) where attribute.type == IETF.RFC.`5280`.AttributeTypeAndValue.emailAddress {
+        for attribute in tbs.subject.rdnSequence.flatMap(\.attributes) where attribute.type == ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.emailAddress {
             do throws(ISO.`8824`.`1`.Error) {
                 names.append(.rfc822Name(try attribute.mailbox))
             } catch {

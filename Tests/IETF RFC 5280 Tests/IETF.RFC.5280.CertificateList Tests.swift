@@ -40,7 +40,7 @@ private func nextUpdate() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Time {
 extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
 
     @Test
-    func `A v1 CRL with no revocations round-trips`() throws {
+    func `A v1 CRL with no revocations round-trips and is not conformant`() throws {
         let list = IETF.RFC.`5280`.TBSCertList(
             signature: ecdsaWithSHA256,
             issuer: try issuerName(),
@@ -49,7 +49,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
         )
         #expect(list.version == nil)
         #expect(list.minimumRequiredVersion == nil)
-        #expect(list.isRFC5280Conformant)
+        #expect(!list.isRFC5280Conformant)
         #expect(try roundTrips(list))
     }
 
@@ -87,7 +87,6 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
             revokedCertificates: [entry]
         )
         #expect(list.minimumRequiredVersion == .v2)
-        #expect(list.isRFC5280Conformant)
         #expect(try roundTrips(list))
     }
 
@@ -101,7 +100,6 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
             crlExtensions: [try IETF.RFC.`5280`.CRLNumber(UInt64(3)).makeExtension()]
         )
         #expect(list.minimumRequiredVersion == .v2)
-        #expect(list.isRFC5280Conformant)
         #expect(try roundTrips(list))
     }
 
@@ -238,6 +236,9 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
             nextUpdate: try nextUpdate(),
             revokedCertificates: [entry],
             crlExtensions: [
+                try IETF.RFC.`5280`.AuthorityKeyIdentifier(
+                    keyIdentifier: ISO.`8824`.`1`.OctetString(contentBytes: [0x01, 0x02])
+                ).makeExtension(),
                 try IETF.RFC.`5280`.CRLNumber(UInt64(42)).makeExtension(),
                 try IETF.RFC.`5280`.IssuingDistributionPoint(
                     distributionPoint: .fullName([
@@ -248,7 +249,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
             ]
         )
 
-        let list = IETF.RFC.`5280`.CertificateList(
+        let list = try IETF.RFC.`5280`.CertificateList(
             tbsCertList: tbsCertList,
             signatureAlgorithm: ecdsaWithSHA256,
             signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x01, 0x02, 0x03, 0x04], paddingBits: 0)
@@ -275,7 +276,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
 
     @Test
     func `A signature algorithm mismatch is preserved and reported`() throws {
-        let list = IETF.RFC.`5280`.CertificateList(
+        let list = try IETF.RFC.`5280`.CertificateList(
             tbsCertList: IETF.RFC.`5280`.TBSCertList(
                 signature: ecdsaWithSHA256,
                 issuer: try issuerName(),
@@ -286,5 +287,25 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
         )
         #expect(!list.hasConsistentSignatureAlgorithm)
         #expect(try roundTrips(list))
+    }
+}
+
+extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
+    @Test
+    func `TBSCertList reads its fields in order and once`() throws {
+        let list = IETF.RFC.`5280`.TBSCertList(
+            signature: Sample.algorithm,
+            issuer: try Sample.name("Issuer"),
+            thisUpdate: try Sample.time(2026),
+            nextUpdate: try Sample.time(2027)
+        )
+        let bytes = try derBytes(of: list)
+        let next = try derBytes(of: try Sample.time(2027))
+        var twice = bytes + next
+        twice[1] += UInt8(next.count)
+        #expect(throws: ISO.`8824`.`1`.Error.self) { _ = try IETF.RFC.`5280`.TBSCertList(derEncoded: twice) }
+        var late = Array(bytes.dropLast(next.count)) + [0x30, 0x00] + next
+        late[1] += 2
+        #expect(throws: ISO.`8824`.`1`.Error.self) { _ = try IETF.RFC.`5280`.TBSCertList(derEncoded: late) }
     }
 }

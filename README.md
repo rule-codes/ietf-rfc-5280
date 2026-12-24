@@ -95,11 +95,44 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.5280.UserNotice` (struct)
 - `IETF.RFC.5280.Validity` (struct)
 
-## Notice
+## Left out
 
-The certificates in `Tests/IETF RFC 5280 Tests/PKITS.swift` come from the Public Key Interoperability Test Suite (PKITS) of the National Institute of Standards and Technology, a work of the United States government that is not subject to copyright in the United States (17 U.S.C. 105).
+Another package holds it:
 
-What `Path.validate` and the purpose checks leave out, and why:
+- Converting internationalized domain names (RFC 5280, 7.2 and 7.3): `ietf-rfc-5890`.
+- Converting IRIs to URIs (7.4): `ietf-rfc-3987`.
+- The identifiers of the naming attributes (Appendix A.1), the string types and the sizes of object identifiers (Appendix B): `iso-8824-1` (`ObjectIdentifier.NameAttributes`).
+- Algorithm identifiers and key formats (4.1.1.2): the packages of the documents that define them, such as `ietf-rfc-5480` and `ietf-rfc-5758`.
+- The OCSP protocol behind `id-ad-ocsp`: `ietf-rfc-6960`.
+- Finding the certificates of a path: `ietf-rfc-4158`; section 6.1 places it outside the algorithm.
+
+Its document has no package yet:
+
+- The string preparation of RFC 4518 (7.1). A directory string is compared without case, without leading, trailing and repeated spaces and without regard to its string type, but a soft hyphen and a no-break space still tell two values apart, where RFC 4518 maps them to nothing and to a space.
+- The SmtpUTF8Mailbox type of RFC 9598.
+- The noRevAvail extension of RFC 9608.
+- Unsigned certificates (RFC 9925). A validator must not accept that algorithm as a signature; that rests on the function the caller gives.
+- The types of the X.400 address (Appendix A.1, ORAddress), which are ITU-T X.411's; the value is kept as it is.
+
+Advice, or a duty that this code cannot carry out:
+
+- The duties of an authority: unique serial numbers and names, key backup, when to issue CRLs, and the security considerations of section 8.
+- Fetching over HTTP, FTP or LDAP, media types and file names, and how names and notices are displayed (4.2.1.13, 4.2.2 and 5.2.7).
+
+What `isRFC5280Conformant` of a certificate or a CRL does not judge, because one value does not show it or the RFC only advises it:
+
+- The encoding of a DirectoryString: a TeletexString, BMPString or UniversalString is allowed where an earlier certificate used it (4.1.2.4), which one certificate does not show.
+- The form of a mailbox and the preferred name syntax of a dNSName in an alternative name.
+- Whether a self-issued certificate without an authority key identifier is self-signed: no signature is verified.
+- Which keys sign certificates or CRLs, so keyUsage is not demanded of a certificate authority.
+- That an explicitText is in Unicode normalization form C.
+- What the SHOULD clauses of sections 4 and 5 advise, except that no control character is allowed in explicitText.
+
+What `KeyUsage` and `ReasonFlags` do not do:
+
+- Appendix B asks to ignore unknown bits in a non-critical extension. Both refuse them: the types hold only the named bits and do not know the criticality of the extension around them, and refusing is the safe side. `Extension` keeps the value as it is.
+
+What `Path.validate` and the purpose checks leave out:
 
 - A version 1 or version 2 intermediate certificate is refused, and no caller can vouch for one. RFC 5280 (6.1.4 (k)) allows refusing all of them.
 - A name constraint for one single mailbox is no longer defined (RFC 9549). It still holds for an rfc822Name as RFC 5280 states it, and refuses every SmtpUTF8Mailbox at its host, permitted or excluded.
@@ -110,12 +143,11 @@ What `Path.validate` and the purpose checks leave out, and why:
 - The valid_policy_tree is not returned. Policies are processed with the policy graph of RFC 9618, and section 5.6 deprecates the tree.
 - The two signature algorithm fields of a certificate are not compared; `Certificate.hasConsistentSignatureAlgorithm` does that.
 
-## Comparing names
+What comparing names leaves out (`matches(_:)` and `Name.isWithin(_:)` compare as section 7 says, with 7.2, 7.3 and 7.5 as RFC 9549 replaces them; `==` compares the encoded values):
 
-`Name`, `RelativeDistinguishedName`, `AttributeTypeAndValue` and `GeneralName` have `matches(_:)`, and `Name.isWithin(_:)` asks whether a name is within a subtree. They compare as RFC 5280 section 7 says, with 7.2, 7.3 and 7.5 as RFC 9549 replaces them. `==` stays a comparison of the encoded values. Path validation, `Certificate.isSelfIssued` and the name constraints use these comparisons.
-
-What they leave out, and why:
-
-- The string preparation of RFC 4518. Its home is `ietf-rfc-4518`, which does not exist yet. A directory string is compared without case, without leading, trailing and repeated spaces and without regard to its string type, but a soft hyphen and a no-break space still tell two values apart, where RFC 4518 maps them to nothing and to a space.
 - A TeletexString is compared by its bytes: its character set is not decoded.
 - An internationalized host name that a URI writes percent-encoded is not converted to its A-labels, and of the LDAP scheme only the default port is normalized.
+
+## Notice
+
+The certificates in `Tests/IETF RFC 5280 Tests/PKITS.swift` come from the Public Key Interoperability Test Suite (PKITS) of the National Institute of Standards and Technology, a work of the United States government that is not subject to copyright in the United States (17 U.S.C. 105).

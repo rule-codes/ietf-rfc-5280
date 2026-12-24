@@ -49,6 +49,12 @@ extension IETF.RFC.`5280`.Certificate.SerialNumber: ISO.`8825`.`1`.DER.Implicitl
         guard case .primitive(let content) = node.content else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "CertificateSerialNumber INTEGER must be primitively encoded")
         }
+        guard let first = content.first else {
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "An INTEGER has at least one content octet")
+        }
+        if let second = content.dropFirst().first, (first == 0x00 && second & 0x80 == 0) || (first == 0xFF && second & 0x80 != 0) {
+            throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "INTEGER has a needless leading octet")
+        }
         self.bytes = content
     }
 

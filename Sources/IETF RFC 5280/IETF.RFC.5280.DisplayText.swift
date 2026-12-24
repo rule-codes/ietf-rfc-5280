@@ -21,12 +21,22 @@ extension IETF.RFC.`5280`.DisplayText {
     }
 
     public var isRFC5280Conformant: Bool {
-        let count = self.contentBytes.count
-        guard count >= 1 else { return false }
+        let text: IETF.RFC.`5280`.DirectoryString
         switch self {
-        case .bmpString: return count <= 400
-        case .ia5String, .visibleString, .utf8String: return count <= 200
+        case .ia5String:
+            return false
+
+        case .visibleString(let string):
+            text = .utf8String(ISO.`8824`.`1`.UTF8String(String(string)))
+
+        case .utf8String(let string):
+            text = .utf8String(string)
+
+        case .bmpString(let string):
+            text = .bmpString(string)
         }
+        let characters = text.scalars()
+        return (1...200).contains(characters.count) && !characters.contains { $0.properties.generalCategory == .control }
     }
 
     public var isRFC5280Preferred: Bool {

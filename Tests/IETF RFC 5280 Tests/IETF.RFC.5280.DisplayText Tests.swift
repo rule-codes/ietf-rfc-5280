@@ -105,3 +105,14 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.`Edge Case` {
         #expect(IETF.RFC.`5280`.UserNotice(explicitText: .utf8String(ISO.`8824`.`1`.UTF8String("Fine"))).isRFC5280Conformant)
     }
 }
+
+extension `IETF.RFC.5280.DisplayText Tests`.Test.`Edge Case` {
+    @Test
+    func `DisplayText counts characters and refuses IA5String and controls`() throws {
+        let utf8 = { (text: String) in IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.`1`.UTF8String(text)) }
+        #expect(utf8(String(repeating: "é", count: 150)).isRFC5280Conformant)
+        #expect(!utf8("line\u{0085}break").isRFC5280Conformant)
+        #expect(!utf8("tab\t").isRFC5280Conformant)
+        #expect(!IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.`1`.IA5String("Notice")).isRFC5280Conformant)
+    }
+}

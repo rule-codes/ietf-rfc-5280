@@ -36,6 +36,10 @@ extension IETF.RFC.`5280`.Extension.ID {
     public static let freshestCRL: ISO.`8824`.`1`.ObjectIdentifier = [2, 5, 29, 46]
 
     public static let authorityInformationAccess: ISO.`8824`.`1`.ObjectIdentifier = [1, 3, 6, 1, 5, 5, 7, 1, 1]
+
+    public static let subjectInformationAccess: ISO.`8824`.`1`.ObjectIdentifier = [1, 3, 6, 1, 5, 5, 7, 1, 11]
+
+    public static let privateKeyUsagePeriod: ISO.`8824`.`1`.ObjectIdentifier = [2, 5, 29, 16]
 }
 
 extension IETF.RFC.`5280`.Extension.ID {
@@ -50,4 +54,6 @@ extension IETF.RFC.`5280`.Extension.ID {
     public static let invalidityDate: ISO.`8824`.`1`.ObjectIdentifier = [2, 5, 29, 24]
 
     public static let certificateIssuer: ISO.`8824`.`1`.ObjectIdentifier = [2, 5, 29, 29]
+
+    public static let holdInstructionCode: ISO.`8824`.`1`.ObjectIdentifier = [2, 5, 29, 23]
 }

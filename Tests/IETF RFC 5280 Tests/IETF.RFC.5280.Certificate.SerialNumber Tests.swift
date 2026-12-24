@@ -70,3 +70,14 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
         #expect(twenty.isRFC5280Conformant)
     }
 }
+
+extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
+    @Test
+    func `A serial number is a minimal INTEGER`() {
+        for bytes: [UInt8] in [[0x02, 0x00], [0x02, 0x02, 0x00, 0x01], [0x02, 0x02, 0xff, 0x80]] {
+            #expect(throws: ISO.`8824`.`1`.Error.self, "\(bytes)") {
+                _ = try IETF.RFC.`5280`.Certificate.SerialNumber(derEncoded: bytes)
+            }
+        }
+    }
+}

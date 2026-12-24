@@ -35,12 +35,10 @@ extension IETF.RFC.`5280` {
 
 extension IETF.RFC.`5280`.IssuingDistributionPoint {
     public var isRFC5280Conformant: Bool {
-        let exclusive = [
-            self.onlyContainsUserCerts,
-            self.onlyContainsCACerts,
-            self.onlyContainsAttributeCerts,
-        ]
-        return exclusive.count { $0 } <= 1
+        if self.onlyContainsAttributeCerts { return false }
+        if self.onlyContainsUserCerts, self.onlyContainsCACerts { return false }
+        return self.onlyContainsUserCerts || self.onlyContainsCACerts || self.indirectCRL
+            || self.distributionPoint != nil || self.onlySomeReasons != nil
     }
 }
 

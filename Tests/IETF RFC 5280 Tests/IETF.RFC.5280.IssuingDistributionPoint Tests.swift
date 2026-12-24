@@ -17,3 +17,12 @@ struct `IETF.RFC.5280.IssuingDistributionPoint Tests` {
         #expect(try IETF.RFC.`5280`.IssuingDistributionPoint(certificateExtension) == point)
     }
 }
+
+extension `IETF.RFC.5280.IssuingDistributionPoint Tests` {
+    @Test
+    func `An issuing distribution point is not empty and not for attribute certificates`() {
+        #expect(!IETF.RFC.`5280`.IssuingDistributionPoint().isRFC5280Conformant)
+        #expect(!IETF.RFC.`5280`.IssuingDistributionPoint(onlyContainsAttributeCerts: true).isRFC5280Conformant)
+        #expect(IETF.RFC.`5280`.IssuingDistributionPoint(indirectCRL: true).isRFC5280Conformant)
+    }
+}
