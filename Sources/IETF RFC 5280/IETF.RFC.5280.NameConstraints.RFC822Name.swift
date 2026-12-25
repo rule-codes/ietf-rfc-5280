@@ -20,7 +20,7 @@ extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
         guard let constraint = Self.mailbox(constraint) else { return .unclear }
         guard mailbox.domain == constraint.domain else { return .outside }
         if mailbox.localPart.description == constraint.localPart.description { return .inside }
-        let isQuoted = [mailbox, constraint].contains { $0.localPart.description.first == "\"" }
+        let isQuoted = mailbox.localPart.description.first == "\"" || constraint.localPart.description.first == "\""
         return isQuoted ? .unclear : .outside
     }
 
@@ -43,7 +43,7 @@ extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
     }
 
     private static func mailbox(_ name: ISO.`8824`.`1`.IA5String) -> IETF.RFC.`5321`.EmailAddress? {
-        guard !name.bytes.contains(UInt8(ascii: "<")) else { return nil }
+        guard name.bytes.contains(UInt8(ascii: "@")), !name.bytes.contains(UInt8(ascii: "<")) else { return nil }
         do throws(IETF.RFC.`5321`.EmailAddress.Error) {
             return try IETF.RFC.`5321`.EmailAddress(ascii: name.bytes.lazy.map { Byte($0) })
         } catch {
