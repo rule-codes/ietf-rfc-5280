@@ -11,7 +11,7 @@ extension IETF.RFC.`5280`.Path {
         public var inhibitsAnyPolicy: Bool
 
         public init(
-            acceptable: Swift.Set<ISO.`8824`.`1`.ObjectIdentifier> = [IETF.RFC.`5280`.PolicyInformation.ID.anyPolicy],
+            acceptable: Swift.Set<ISO.`8824`.`1`.ObjectIdentifier> = Self.unrestricted,
             requiresExplicitPolicy: Bool = false,
             inhibitsPolicyMapping: Bool = false,
             inhibitsAnyPolicy: Bool = false
@@ -22,4 +22,10 @@ extension IETF.RFC.`5280`.Path {
             self.inhibitsAnyPolicy = inhibitsAnyPolicy
         }
     }
+}
+
+extension IETF.RFC.`5280`.Path.Policy {
+    @usableFromInline static let unrestricted: Swift.Set<ISO.`8824`.`1`.ObjectIdentifier> = [
+        IETF.RFC.`5280`.PolicyInformation.ID.anyPolicy
+    ]
 }

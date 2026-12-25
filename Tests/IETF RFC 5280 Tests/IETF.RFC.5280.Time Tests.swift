@@ -77,6 +77,35 @@ extension `IETF.RFC.5280.Time Tests`.Test.Unit {
         #expect(before < after)
         #expect(!(after < before))
     }
+
+    @Test
+    func `Each component orders times, the larger ones first`() throws {
+        func time(_ year: Int, _ month: Int, _ day: Int, _ hours: Int, _ minutes: Int, _ seconds: Int, _ fraction: Double = 0) throws -> IETF.RFC.`5280`.Time {
+            .generalTime(
+                try ISO.`8824`.`1`.GeneralizedTime(
+                    year: year,
+                    month: month,
+                    day: day,
+                    hours: hours,
+                    minutes: minutes,
+                    seconds: seconds,
+                    fractionalSeconds: fraction
+                )
+            )
+        }
+        let ascending = [
+            try time(2027, 1, 1, 0, 0, 0), try time(2027, 1, 1, 0, 0, 0, 0.5), try time(2027, 1, 1, 0, 0, 9),
+            try time(2027, 1, 1, 0, 8, 0), try time(2027, 1, 1, 7, 0, 0), try time(2027, 1, 6, 0, 0, 0),
+            try time(2027, 5, 1, 0, 0, 0), try time(2028, 1, 1, 0, 0, 0),
+        ]
+        for (index, earlier) in ascending.enumerated() {
+            #expect(!(earlier < earlier))
+            for later in ascending.dropFirst(index + 1) {
+                #expect(earlier < later)
+                #expect(!(later < earlier))
+            }
+        }
+    }
 }
 
 extension `IETF.RFC.5280.Time Tests`.Test.`Edge Case` {

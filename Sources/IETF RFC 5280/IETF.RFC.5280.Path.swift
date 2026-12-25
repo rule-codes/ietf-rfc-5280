@@ -125,13 +125,10 @@ extension IETF.RFC.`5280`.Path {
 
 extension IETF.RFC.`5280`.Path {
     static func checkExtensions(of tbs: IETF.RFC.`5280`.TBSCertificate, at position: Cardinal) throws(Error) {
-        var seen: [ISO.`8824`.`1`.ObjectIdentifier] = []
-        seen.reserveCapacity(tbs.extensions.count)
-        for `extension` in tbs.extensions {
-            guard !seen.contains(`extension`.extnID) else {
+        for (index, `extension`) in tbs.extensions.enumerated() {
+            guard !tbs.extensions.prefix(index).contains(where: { $0.extnID == `extension`.extnID }) else {
                 throw .duplicateExtension(certificate: position, extnID: `extension`.extnID)
             }
-            seen.append(`extension`.extnID)
             guard `extension`.critical else { continue }
             guard Self.recognizedExtensions.contains(`extension`.extnID) else {
                 throw .criticalExtension(certificate: position, extnID: `extension`.extnID)

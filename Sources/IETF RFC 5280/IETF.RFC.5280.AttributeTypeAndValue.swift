@@ -29,7 +29,7 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
         guard self.type == base.type else { return .outside }
         guard self.value != base.value else { return .inside }
         guard let own = self.text, let base = base.text else { return .unclear }
-        return self.prepared(own) == self.prepared(base) ? .inside : .outside
+        return self.isEqual(own, base) ? .inside : .outside
     }
 
     var mailbox: ISO.`8824`.`1`.IA5String {
@@ -41,24 +41,51 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
 
     var text: String? {
         do throws(ISO.`8824`.`1`.Error) {
-            return String(try ISO.`8824`.`1`.IA5String(asn1Any: self.value))
+            return try self.directoryStringValue().text
         } catch {
             do throws(ISO.`8824`.`1`.Error) {
-                return try self.directoryStringValue().text
+                return String(try ISO.`8824`.`1`.IA5String(asn1Any: self.value))
             } catch {
                 return nil
             }
         }
     }
 
-    private func prepared(_ text: String) -> String {
-        switch self.type {
-        case ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.domainComponent, ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.emailAddress:
-            text.lowercased()
+    private var keepsSpaces: Bool {
+        self.type == ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.domainComponent
+            || self.type == ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.emailAddress
+    }
 
-        default:
-            text.uppercased().lowercased().split(separator: " ").joined(separator: " ")
+    private func isEqual(_ own: String, _ base: String) -> Bool {
+        guard own.utf8.allSatisfy({ $0 < 0x80 }), base.utf8.allSatisfy({ $0 < 0x80 }) else {
+            return self.prepared(own) == self.prepared(base)
         }
+        guard !self.keepsSpaces else {
+            return own.utf8.elementsEqual(base.utf8) { Self.lowercased($0) == Self.lowercased($1) }
+        }
+        var own = own.utf8.drop { $0 == Self.space }
+        var base = base.utf8.drop { $0 == Self.space }
+        while let next = Self.next(of: &own) {
+            guard next == Self.next(of: &base) else { return false }
+        }
+        return Self.next(of: &base) == nil
+    }
+
+    private static var space: UInt8 { 0x20 }
+
+    private static func lowercased(_ letter: UInt8) -> UInt8 {
+        (0x41...0x5A).contains(letter) ? letter | 0x20 : letter
+    }
+
+    private static func next(of text: inout Substring.UTF8View) -> UInt8? {
+        guard let first = text.popFirst() else { return nil }
+        guard first == Self.space else { return Self.lowercased(first) }
+        text = text.drop { $0 == Self.space }
+        return text.isEmpty ? nil : Self.space
+    }
+
+    private func prepared(_ text: String) -> String {
+        self.keepsSpaces ? text.lowercased() : text.uppercased().lowercased().split(separator: " ").joined(separator: " ")
     }
 }
 

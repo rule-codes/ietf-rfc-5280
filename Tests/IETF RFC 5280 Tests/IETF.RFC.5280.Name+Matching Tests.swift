@@ -56,6 +56,20 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         #expect(try printable(" Mid CA ").matches(try utf8("mid ca")))
     }
 
+    @Test(
+        arguments: [
+            ("", " ", true), (" ", "   ", true), ("", "a", false), ("a", "", false), ("a", "a ", true), (" a", "a", true),
+            ("a b", "A  B  ", true), ("a b", "a", false), ("a", "a b", false), ("ab", "a b", false), ("[", "{", false), ("@", "`", false),
+            ("a\tb", "a b", false), ("a\u{E9} b", "A\u{C9}  B", true), ("a\u{E9}", "ae", false), ("Z z", "z Z", true),
+        ]
+    )
+    func `Case and spaces around and between words do not count, in ASCII and beyond`(own: String, other: String, matches: Bool) throws {
+        #expect(try utf8(own).matches(try utf8(other)) == matches)
+        #expect(try utf8(other).matches(try utf8(own)) == matches)
+        #expect(RDN([try utf8(own)]).matches(RDN([try utf8(other)])) == matches)
+        #expect(!RDN([try utf8(own)]).matches(RDN([try utf8(other, type: [2, 5, 4, 10])])))
+    }
+
     @Test
     func `A soft hyphen and a no-break space still tell names apart`() throws {
         #expect(!(try utf8("Mid\u{00AD}CA").matches(try utf8("MidCA"))))

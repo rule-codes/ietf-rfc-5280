@@ -93,12 +93,10 @@ extension IETF.RFC.`5280`.Time {
 
 extension IETF.RFC.`5280`.Time: Comparable {
     public static func < (lhs: Self, rhs: Self) -> Bool {
-        let lhsComponents = [lhs.year, lhs.month, lhs.day, lhs.hours, lhs.minutes, lhs.seconds]
-        let rhsComponents = [rhs.year, rhs.month, rhs.day, rhs.hours, rhs.minutes, rhs.seconds]
-        if lhsComponents == rhsComponents {
-            return lhs.fractionalSeconds < rhs.fractionalSeconds
-        }
-        return lhsComponents.lexicographicallyPrecedes(rhsComponents)
+        let lhsComponents = (lhs.year, lhs.month, lhs.day, lhs.hours, lhs.minutes, lhs.seconds)
+        let rhsComponents = (rhs.year, rhs.month, rhs.day, rhs.hours, rhs.minutes, rhs.seconds)
+        guard lhsComponents == rhsComponents else { return lhsComponents < rhsComponents }
+        return lhs.fractionalSeconds < rhs.fractionalSeconds
     }
 }
 

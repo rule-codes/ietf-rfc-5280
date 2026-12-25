@@ -46,6 +46,9 @@ extension IETF.RFC.`5280`.RelativeDistinguishedName {
 
     func relation(to base: Self) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
         guard self.attributes.count == base.attributes.count else { return .outside }
+        if self.attributes.count == 1, let own = self.attributes.first, let base = base.attributes.first {
+            return own.relation(to: base)
+        }
         var unmatched = Dictionary(grouping: base.attributes, by: \.type)
         var result = IETF.RFC.`5280`.GeneralSubtree.Relation.inside
         for attribute in self.attributes {
