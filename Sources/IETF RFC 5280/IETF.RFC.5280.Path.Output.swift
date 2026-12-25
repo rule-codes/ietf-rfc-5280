@@ -1,7 +1,7 @@
 public import ISO_8824_1
 
 extension IETF.RFC.`5280`.Path {
-    @frozen public struct Output: Hashable, Sendable {
+    @frozen public struct Output: Hashable {
         public let subjectPublicKeyInfo: IETF.RFC.`5280`.SubjectPublicKeyInfo
 
         public let authorityConstrainedPolicies: Swift.Set<ISO.`8824`.`1`.ObjectIdentifier>

@@ -271,6 +271,20 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
     }
 
     @Test
+    func `The point of the certificate issuer also names its alternative names`() throws {
+        let location = try Sample.uri("http://example.com/ca")
+        let alternative = try IETF.RFC.`5280`.IssuerAlternativeName([location]).makeExtension()
+        let certificate = try IETF.RFC.`5280`.Certificate(
+            tbsCertificate: try Sample.certificate([alternative]),
+            signatureAlgorithm: Sample.algorithm,
+            signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x00])
+        )
+        let point = try IETF.RFC.`5280`.DistributionPoint(certificateIssuerOf: certificate)
+        let names: [IETF.RFC.`5280`.GeneralName] = [.directoryName(try Sample.name("Issuer")), location]
+        #expect(point == IETF.RFC.`5280`.DistributionPoint(distributionPoint: .fullName(names)))
+    }
+
+    @Test
     func `A path is refused at a certificate that the check finds revoked or cannot decide`() throws {
         let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate("TrustAnchorRootCertificate")))
         let path = IETF.RFC.`5280`.Path([try certificate("GoodCACert")])

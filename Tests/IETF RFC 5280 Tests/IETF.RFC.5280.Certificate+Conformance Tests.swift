@@ -91,6 +91,18 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
     }
 
     @Test
+    func `A distribution point names as CRL issuer only another issuer than the certificate's`() throws {
+        let location = IETF.RFC.`5280`.DistributionPoint.Name.fullName([try Sample.uri("http://example.com/crl")])
+        func points(crlIssuer: IETF.RFC.`5280`.Name) throws -> IETF.RFC.`5280`.Extension {
+            try IETF.RFC.`5280`.CRLDistributionPoints([
+                IETF.RFC.`5280`.DistributionPoint(distributionPoint: location, cRLIssuer: [.directoryName(crlIssuer)])
+            ]).makeExtension()
+        }
+        #expect(try Sample.certificate([Sample.authorityKey(), points(crlIssuer: Sample.name("CRL Issuer"))]).isRFC5280Conformant)
+        #expect(try !Sample.certificate([Sample.authorityKey(), points(crlIssuer: Sample.name("Issuer"))]).isRFC5280Conformant)
+    }
+
+    @Test
     func `Criticality that each extension must have`() throws {
         let names = IETF.RFC.`5280`.NameConstraints(
             permittedSubtrees: [IETF.RFC.`5280`.GeneralSubtree(base: try Sample.dns("example.com"))]

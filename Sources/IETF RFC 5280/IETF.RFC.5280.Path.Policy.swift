@@ -1,7 +1,7 @@
 public import ISO_8824_1
 
 extension IETF.RFC.`5280`.Path {
-    @frozen public struct Policy: Hashable, Sendable {
+    @frozen public struct Policy: Hashable {
         public var acceptable: Swift.Set<ISO.`8824`.`1`.ObjectIdentifier>
 
         public var requiresExplicitPolicy: Bool

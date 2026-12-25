@@ -11,15 +11,6 @@ extension IETF.RFC.`5280` {
 }
 
 extension IETF.RFC.`5280`.DisplayText {
-    public var contentBytes: ArraySlice<UInt8> {
-        switch self {
-        case .ia5String(let text): text.bytes
-        case .visibleString(let text): text.bytes
-        case .bmpString(let text): text.bytes
-        case .utf8String(let text): text.bytes
-        }
-    }
-
     public var isRFC5280Conformant: Bool {
         let text: IETF.RFC.`5280`.DirectoryString
         switch self {
