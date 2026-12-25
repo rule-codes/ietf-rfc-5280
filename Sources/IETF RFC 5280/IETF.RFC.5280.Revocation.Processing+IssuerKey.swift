@@ -4,7 +4,7 @@ extension IETF.RFC.`5280`.Revocation.Processing {
         pending: Swift.Set<IETF.RFC.`5280`.TBSCertificate>
     ) -> IETF.RFC.`5280`.SubjectPublicKeyInfo? {
         let issuer = list.tbsCertList.issuer
-        if self.anchor.name.matches(issuer), self.listSignature(list, self.anchor.subjectPublicKeyInfo) {
+        if self.anchor.permitsRevocationListSigning, self.anchor.name.matches(issuer), self.listSignature(list, self.anchor.subjectPublicKeyInfo) {
             return self.anchor.subjectPublicKeyInfo
         }
         var paths = self.certificates

@@ -661,6 +661,18 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
     }
 
     @Test
+    func `A trust anchor takes from its key usage whether it signs revocation lists`() throws {
+        let silent = try changed(Fixture.root) { tbs throws(ISO.`8824`.`1`.Error) in
+            tbs.extensions.removeAll { $0.extnID == IETF.RFC.`5280`.Extension.ID.keyUsage }
+            var usage = IETF.RFC.`5280`.KeyUsage()
+            usage.keyCertSign = true
+            tbs.extensions.append(try usage.makeExtension())
+        }
+        #expect(try #require(IETF.RFC.`5280`.TrustAnchor(silent)).permitsRevocationListSigning == false)
+        #expect(try testAnchor().permitsRevocationListSigning)
+    }
+
+    @Test
     func `A trust anchor outside its validity is refused`() throws {
         var anchor = try testAnchor()
         anchor.validity = IETF.RFC.`5280`.Validity(notBefore: try time(2026, 1, 1), notAfter: try time(2026, 2, 1))

@@ -14,6 +14,8 @@ extension IETF.RFC.`5280` {
 
         public var pathLenConstraint: Cardinal?
 
+        public var permitsRevocationListSigning: Bool = true
+
     }
 }
 
@@ -47,6 +49,7 @@ extension IETF.RFC.`5280`.TrustAnchor {
                 as: IETF.RFC.`5280`.KeyUsage.init
             )
             guard usage?.keyCertSign ?? true else { return nil }
+            self.permitsRevocationListSigning = usage?.cRLSign ?? true
             self.pathLenConstraint = basic.pathLenConstraint
             self.nameConstraints = try IETF.RFC.`5280`.Path.extensionValue(
                 of: tbs,
