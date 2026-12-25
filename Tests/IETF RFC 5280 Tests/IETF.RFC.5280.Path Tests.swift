@@ -34,8 +34,8 @@ private func time(_ year: Int, _ month: Int, _ day: Int) throws(ISO.`8824`.`1`.E
     )
 }
 
-private func testAnchor() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.TrustAnchor {
-    IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.root))
+private func testAnchor() throws -> IETF.RFC.`5280`.TrustAnchor {
+    try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.root)))
 }
 
 private func accept(_: IETF.RFC.`5280`.Certificate, _: IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool {
@@ -98,7 +98,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 
     @Test
     func `A certificate outside its validity is refused`() throws {
-        let anchor = try testAnchor()
+        let anchor = IETF.RFC.`5280`.TrustAnchor(subject: try certificate(Fixture.root))
         #expect(failure(of: try path([Fixture.expired]), from: anchor, at: try time(2027, 1, 1)) == .expired(certificate: 0))
         #expect(failure(of: try path([Fixture.expired]), from: anchor, at: try time(2026, 3, 1)) == nil)
         #expect(failure(of: try path([Fixture.ca1, Fixture.ca0, Fixture.leaf]), from: anchor, at: try time(2025, 1, 1)) == .notYetValid(certificate: 0))
@@ -141,7 +141,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 extension `IETF.RFC.5280.Path Tests`.Test.Integration {
     @Test
     func `Let's Encrypt R10 validates from ISRG Root X1 within its validity`() throws {
-        let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.isrgRootX1))
+        let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.isrgRootX1)))
         let chain = try path([Fixture.r10])
         #expect(failure(of: chain, from: anchor, at: try time(2025, 6, 1)) == nil)
         #expect(failure(of: chain, from: anchor, at: try time(2027, 6, 1)) == .expired(certificate: 0))
@@ -150,7 +150,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
 
     @Test
     func `Let's Encrypt R10 with pathLenConstraint zero admits no CA below it`() throws {
-        let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.isrgRootX1))
+        let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.isrgRootX1)))
         var r10 = try certificate(Fixture.r10).tbsCertificate
         r10.subject = try certificate(Fixture.root).tbsCertificate.subject
         let renamed = try IETF.RFC.`5280`.Certificate(
@@ -165,7 +165,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
     @Test
     func `A trust anchor taken from another root refuses R10`() throws {
         let chain = try path([Fixture.r10])
-        #expect(failure(of: chain, from: try testAnchor(), at: try time(2025, 6, 1)) == .issuer(certificate: 0))
+        #expect(failure(of: chain, from: IETF.RFC.`5280`.TrustAnchor(subject: try certificate(Fixture.root)), at: try time(2025, 6, 1)) == .issuer(certificate: 0))
     }
 }
 
@@ -209,7 +209,7 @@ private func failure(
     criticality: IETF.RFC.`5280`.Extension.Criticality = .critical,
     subject: IETF.RFC.`5280`.Name,
     alternatives: [IETF.RFC.`5280`.GeneralName] = []
-) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Path.Error? {
+) throws -> IETF.RFC.`5280`.Path.Error? {
     let authority = try name("authority")
     let anchor = try testAnchor()
     let chain = IETF.RFC.`5280`.Path([
@@ -357,7 +357,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 extension `IETF.RFC.5280.Path Tests`.Test.Integration {
     @Test(arguments: PKITS.cases)
     func `The name constraint cases of PKITS hold`(test: PKITS.Case) throws {
-        let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate")))
+        let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate"))))
         let found = failure(of: try path(test.path.map(PKITS.bytes)), from: anchor, at: try time(2026, 1, 1))
         switch found {
         case nil:
@@ -389,7 +389,7 @@ private func changed(
 
 private func leaf(
     extensions: [IETF.RFC.`5280`.Extension] = []
-) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Certificate {
+) throws -> IETF.RFC.`5280`.Certificate {
     let anchor = try testAnchor()
     return try changed(Fixture.leaf) { tbs throws(ISO.`8824`.`1`.Error) in
         tbs.issuer = anchor.name
@@ -406,8 +406,8 @@ private func mailbox(_ address: String) throws(ISO.`8824`.`1`.Error) -> IETF.RFC
     )
 }
 
-private func pkitsFailure(_ test: PKITS.Case) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Path.Error? {
-    let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate")))
+private func pkitsFailure(_ test: PKITS.Case) throws -> IETF.RFC.`5280`.Path.Error? {
+    let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate"))))
     return failure(of: try path(test.path.map(PKITS.bytes)), from: anchor, at: try time(2026, 1, 1))
 }
 
@@ -470,7 +470,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
 
     @Test
     func `Inherited DSA parameters reach the signature check and the result`() throws {
-        let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate")))
+        let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate"))))
         let authority = try certificate(PKITS.bytes(of: "DSACACert"))
         let inheriting = try certificate(PKITS.bytes(of: "DSAParametersInheritedCACert"))
         let entity = try certificate(PKITS.bytes(of: "ValidDSAParameterInheritanceTest5EE"))
@@ -618,5 +618,84 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(try refusal(within: permitted(.dNSName("example.com"))) == .nameNotPermitted(certificate: 0, name: outside))
         #expect(try refusal(within: excluded(.dNSName("example.org"))) == .nameExcluded(certificate: 0, name: outside))
         #expect(try refusal(within: excluded(.dNSName("example.net"))) == nil)
+    }
+}
+
+extension `IETF.RFC.5280.Path Tests`.Test.Unit {
+    @Test
+    func `A trust anchor of a certificate carries the limits it states`() throws {
+        let constraints = permitted(.dNSName("example.com"))
+        let certificate = try changed(Fixture.root) { tbs throws(ISO.`8824`.`1`.Error) in
+            tbs.extensions.append(try constraints.makeExtension())
+        }
+        let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(certificate))
+        #expect(anchor.validity == certificate.tbsCertificate.validity)
+        #expect(anchor.nameConstraints == constraints)
+        let bare = IETF.RFC.`5280`.TrustAnchor(subject: certificate)
+        #expect(bare.validity == nil)
+        #expect(bare.nameConstraints == nil)
+        #expect(bare.pathLenConstraint == nil)
+    }
+
+    @Test
+    func `A certificate that is not fit to issue gives no anchor`() throws {
+        let unnamed = try changed(Fixture.root) { tbs throws(ISO.`8824`.`1`.Error) in tbs.subject = IETF.RFC.`5280`.Name([]) }
+        let unconstrained = try changed(Fixture.root) { tbs throws(ISO.`8824`.`1`.Error) in
+            tbs.extensions.removeAll { $0.extnID == IETF.RFC.`5280`.Extension.ID.basicConstraints }
+        }
+        let unsigning = try changed(Fixture.root) { tbs throws(ISO.`8824`.`1`.Error) in
+            tbs.extensions.removeAll { $0.extnID == IETF.RFC.`5280`.Extension.ID.keyUsage }
+            var usage = IETF.RFC.`5280`.KeyUsage()
+            usage.cRLSign = true
+            tbs.extensions.append(try usage.makeExtension())
+        }
+        let unknown = try changed(Fixture.root) { tbs throws(ISO.`8824`.`1`.Error) in
+            tbs.extensions.append(
+                try IETF.RFC.`5280`.Extension([1, 3, 6, 1, 4, 1, 99999, 1], criticality: .critical, encoding: IETF.RFC.`5280`.BasicConstraints(isCA: true))
+            )
+        }
+        #expect(IETF.RFC.`5280`.TrustAnchor(unnamed) == nil)
+        #expect(IETF.RFC.`5280`.TrustAnchor(unconstrained) == nil)
+        #expect(IETF.RFC.`5280`.TrustAnchor(unsigning) == nil)
+        #expect(IETF.RFC.`5280`.TrustAnchor(unknown) == nil)
+    }
+
+    @Test
+    func `A trust anchor outside its validity is refused`() throws {
+        var anchor = try testAnchor()
+        anchor.validity = IETF.RFC.`5280`.Validity(notBefore: try time(2026, 1, 1), notAfter: try time(2026, 2, 1))
+        let chain = try path([Fixture.ca1, Fixture.ca0, Fixture.leaf])
+        #expect(failure(of: chain, from: anchor, at: try time(2027, 1, 1)) == .anchorExpired)
+        #expect(failure(of: chain, from: anchor, at: try time(2025, 1, 1)) == .anchorNotYetValid)
+    }
+
+    @Test
+    func `The name constraints of a trust anchor hold for its chain`() throws {
+        let authority = try name("authority")
+        var anchor = try testAnchor()
+        anchor.nameConstraints = permitted(.dNSName("example.com"))
+        let outside: IETF.RFC.`5280`.GeneralName = .dNSName("host.example.org")
+        let chain = IETF.RFC.`5280`.Path([
+            try issued(authority, by: anchor.name, from: Fixture.ca1),
+            try issued(try name("a"), by: authority, from: Fixture.leaf, alternatives: [outside]),
+        ])
+        #expect(failure(of: chain, from: anchor, at: try time(2027, 1, 1)) == .nameNotPermitted(certificate: 1, name: outside))
+    }
+
+    @Test
+    func `The path length of a trust anchor limits its chain`() throws {
+        var anchor = try testAnchor()
+        anchor.pathLenConstraint = 0
+        let chain = try path([Fixture.ca1, Fixture.ca0, Fixture.leaf])
+        #expect(failure(of: chain, from: anchor, at: try time(2027, 1, 1)) == .pathLength(certificate: 0))
+    }
+
+    @Test
+    func `A certificate with too many names for the constraints above it is refused`() throws {
+        let hosts = try (0..<1_025).map { IETF.RFC.`5280`.GeneralName.dNSName(try ISO.`8824`.`1`.IA5String("h\($0).example.com")) }
+        let constraints = IETF.RFC.`5280`.NameConstraints(
+            excludedSubtrees: hosts.map { _ in IETF.RFC.`5280`.GeneralSubtree(base: .dNSName("example.org")) }
+        )
+        #expect(try failure(under: constraints, subject: try name("a"), alternatives: hosts) == .nameComparisons(certificate: 1))
     }
 }

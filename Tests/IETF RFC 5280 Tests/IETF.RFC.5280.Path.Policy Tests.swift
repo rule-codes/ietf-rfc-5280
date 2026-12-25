@@ -94,7 +94,7 @@ private func validate(
     _ path: IETF.RFC.`5280`.Path,
     policy: IETF.RFC.`5280`.Path.Policy = IETF.RFC.`5280`.Path.Policy()
 ) throws -> IETF.RFC.`5280`.Path.Output {
-    let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.root))
+    let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.root)))
     return try path.validate(from: anchor, at: try time(), policy: policy) { _, _ in true }
 }
 
@@ -218,7 +218,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
 extension `IETF.RFC.5280.Path.Policy Tests`.Test.Integration {
     @Test(arguments: PKITS.Policy.cases)
     func `The policy cases of PKITS hold`(test: PKITS.Policy.Case) throws {
-        let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate")))
+        let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate"))))
         var certificates: [IETF.RFC.`5280`.Certificate] = []
         certificates.reserveCapacity(test.path.count)
         for name in test.path {

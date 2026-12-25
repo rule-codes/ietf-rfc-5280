@@ -4,6 +4,8 @@ public import ISO_8824_1
 extension IETF.RFC.`5280`.Path {
     @frozen public enum Error: Swift.Error, Hashable {
         case empty
+        case anchorNotYetValid
+        case anchorExpired
         case repeatedCertificate(certificate: Cardinal)
         case signature(certificate: Cardinal)
         case notYetValid(certificate: Cardinal)
@@ -23,5 +25,6 @@ extension IETF.RFC.`5280`.Path {
         case nameExcluded(certificate: Cardinal, name: IETF.RFC.`5280`.GeneralName)
         case malformedName(certificate: Cardinal, ISO.`8824`.`1`.Error)
         case malformedExtension(certificate: Cardinal, ISO.`8824`.`1`.Error)
+        case nameComparisons(certificate: Cardinal)
     }
 }

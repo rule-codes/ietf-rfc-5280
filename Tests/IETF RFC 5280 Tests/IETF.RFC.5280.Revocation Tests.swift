@@ -68,8 +68,8 @@ private func revocation() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Revoca
     return IETF.RFC.`5280`.Revocation(lists: lists, certificates: certificates)
 }
 
-private func failure(_ test: PKITS.Case) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Path.Error? {
-    let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate("TrustAnchorRootCertificate"))
+private func failure(_ test: PKITS.Case) throws -> IETF.RFC.`5280`.Path.Error? {
+    let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate("TrustAnchorRootCertificate")))
     let time = try moment(2026, 1, 1)
     let revocation = try revocation()
     var certificates: [IETF.RFC.`5280`.Certificate] = []
@@ -97,8 +97,8 @@ private func failure(_ test: PKITS.Case) throws(ISO.`8824`.`1`.Error) -> IETF.RF
     }
 }
 
-private func exampleStatus(at time: IETF.RFC.`5280`.Time) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Revocation.Status {
-    let anchor = IETF.RFC.`5280`.TrustAnchor(try IETF.RFC.`5280`.Certificate(derEncoded: AppendixC.selfSignedCertificate))
+private func exampleStatus(at time: IETF.RFC.`5280`.Time) throws -> IETF.RFC.`5280`.Revocation.Status {
+    let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try IETF.RFC.`5280`.Certificate(derEncoded: AppendixC.selfSignedCertificate)))
     let revocation = IETF.RFC.`5280`.Revocation(lists: [try IETF.RFC.`5280`.CertificateList(derEncoded: AppendixC.revocationList)])
     return revocation.status(
         of: try IETF.RFC.`5280`.Certificate(derEncoded: AppendixC.rsaCertificate),
@@ -272,7 +272,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
 
     @Test
     func `A path is refused at a certificate that the check finds revoked or cannot decide`() throws {
-        let anchor = IETF.RFC.`5280`.TrustAnchor(try certificate("TrustAnchorRootCertificate"))
+        let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate("TrustAnchorRootCertificate")))
         let path = IETF.RFC.`5280`.Path([try certificate("GoodCACert")])
         let time = try moment(2026, 1, 1)
         #expect(throws: IETF.RFC.`5280`.Path.Error.revoked(certificate: 0, reason: .superseded)) {

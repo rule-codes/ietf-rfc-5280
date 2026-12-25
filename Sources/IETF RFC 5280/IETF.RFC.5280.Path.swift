@@ -31,6 +31,8 @@ extension IETF.RFC.`5280`.Path {
         IETF.RFC.`5280`.Extension.ID.inhibitAnyPolicy,
     ]
 
+    static let comparisons = 1 << 20
+
     @discardableResult
     public func validate(
         from anchor: IETF.RFC.`5280`.TrustAnchor,
@@ -43,12 +45,23 @@ extension IETF.RFC.`5280`.Path {
         guard let last = self.certificates.indices.last else {
             throw .empty
         }
+        if let validity = anchor.validity {
+            guard validity.notBefore <= time else {
+                throw .anchorNotYetValid
+            }
+            guard time <= validity.notAfter else {
+                throw .anchorExpired
+            }
+        }
         var workingPublicKey = anchor.subjectPublicKeyInfo
         var workingIssuerName = anchor.name
-        var nameConstraints: [IETF.RFC.`5280`.NameConstraints] = constraints.map { [$0] } ?? []
+        var nameConstraints = [anchor.nameConstraints, constraints].compactMap { $0 }
         var seen = Swift.Set<IETF.RFC.`5280`.TBSCertificate>(minimumCapacity: self.certificates.count)
         var maxPathLength = Cardinal(UInt(self.certificates.count))
         var policies = IETF.RFC.`5280`.Path.Policy.State(policy, length: maxPathLength)
+        if let constraint = anchor.pathLenConstraint, constraint < maxPathLength {
+            maxPathLength = constraint
+        }
         for (index, certificate) in self.certificates.enumerated() {
             let position = Cardinal(UInt(index))
             let tbs = certificate.tbsCertificate
@@ -111,7 +124,7 @@ extension IETF.RFC.`5280`.Path {
 }
 
 extension IETF.RFC.`5280`.Path {
-    private static func checkExtensions(of tbs: IETF.RFC.`5280`.TBSCertificate, at position: Cardinal) throws(Error) {
+    static func checkExtensions(of tbs: IETF.RFC.`5280`.TBSCertificate, at position: Cardinal) throws(Error) {
         var seen: [ISO.`8824`.`1`.ObjectIdentifier] = []
         seen.reserveCapacity(tbs.extensions.count)
         for `extension` in tbs.extensions {
@@ -210,7 +223,12 @@ extension IETF.RFC.`5280`.Path {
         against constraints: [IETF.RFC.`5280`.NameConstraints]
     ) throws(Error) {
         guard !constraints.isEmpty else { return }
-        for name in try Self.names(of: tbs, at: position) {
+        let names = try Self.names(of: tbs, at: position)
+        let subtrees = constraints.reduce(0) { $0 + ($1.permittedSubtrees?.count ?? 0) + ($1.excludedSubtrees?.count ?? 0) }
+        guard names.count * subtrees <= Self.comparisons else {
+            throw .nameComparisons(certificate: position)
+        }
+        for name in names {
             for constraint in constraints {
                 guard constraint.permits(name) else {
                     throw .nameNotPermitted(certificate: position, name: name)
