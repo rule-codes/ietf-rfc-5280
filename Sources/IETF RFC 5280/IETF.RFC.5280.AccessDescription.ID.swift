@@ -1,7 +1,7 @@
 public import ISO_8824_1
 
 extension IETF.RFC.`5280`.AccessDescription {
-    @frozen public enum ID {}
+    public enum ID {}
 }
 
 extension IETF.RFC.`5280`.AccessDescription.ID {

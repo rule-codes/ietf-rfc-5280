@@ -4,7 +4,7 @@ private import IETF_RFC_3986
 import ISO_8824_1
 
 extension IETF.RFC.`5280`.NameConstraints {
-    @frozen public enum URI {}
+    public enum URI {}
 }
 
 extension IETF.RFC.`5280`.NameConstraints.URI {

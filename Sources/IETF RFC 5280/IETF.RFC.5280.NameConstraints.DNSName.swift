@@ -2,7 +2,7 @@ public import IETF_RFC_1123
 import ISO_8824_1
 
 extension IETF.RFC.`5280`.NameConstraints {
-    @frozen public enum DNSName {}
+    public enum DNSName {}
 }
 
 extension IETF.RFC.`5280`.NameConstraints.DNSName {

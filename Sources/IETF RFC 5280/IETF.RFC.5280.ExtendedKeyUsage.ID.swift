@@ -1,7 +1,7 @@
 public import ISO_8824_1
 
 extension IETF.RFC.`5280`.ExtendedKeyUsage {
-    @frozen public enum ID {}
+    public enum ID {}
 }
 
 extension IETF.RFC.`5280`.ExtendedKeyUsage.ID {
