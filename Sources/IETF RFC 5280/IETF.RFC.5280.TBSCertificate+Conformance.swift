@@ -43,7 +43,7 @@ extension IETF.RFC.`5280`.TBSCertificate {
             switch found.extnID {
             case ID.authorityKeyIdentifier:
                 let identifier = try IETF.RFC.`5280`.AuthorityKeyIdentifier(found)
-                if found.critical || identifier.keyIdentifier == nil { return false }
+                if found.critical || !identifier.isRFC5280Conformant { return false }
 
             case ID.subjectKeyIdentifier:
                 _ = try IETF.RFC.`5280`.SubjectKeyIdentifier(found)
@@ -53,7 +53,11 @@ extension IETF.RFC.`5280`.TBSCertificate {
                 if mustBeCriticalConstraints, !found.critical { return false }
 
             case ID.certificatePolicies:
-                if !(try IETF.RFC.`5280`.CertificatePolicies(found)).isRFC5280Conformant { return false }
+                let policies = try IETF.RFC.`5280`.CertificatePolicies(found)
+                if !policies.isRFC5280Conformant { return false }
+                for qualifier in policies.policies.flatMap({ $0.policyQualifiers ?? [] }) {
+                    guard try qualifier.holdsConformantValue() else { return false }
+                }
 
             case ID.policyMappings:
                 if !(try IETF.RFC.`5280`.PolicyMappings(found)).isRFC5280Conformant { return false }
@@ -91,12 +95,12 @@ extension IETF.RFC.`5280`.TBSCertificate {
                 if found.critical || !freshest.isRFC5280Conformant { return false }
 
             case ID.authorityInformationAccess:
-                _ = try IETF.RFC.`5280`.AuthorityInformationAccess(found)
-                if found.critical { return false }
+                let access = try IETF.RFC.`5280`.AuthorityInformationAccess(found)
+                if found.critical || !access.descriptions.allSatisfy(\.isRFC5280Conformant) { return false }
 
             case ID.subjectInformationAccess:
-                _ = try IETF.RFC.`5280`.SubjectInformationAccess(found)
-                if found.critical { return false }
+                let access = try IETF.RFC.`5280`.SubjectInformationAccess(found)
+                if found.critical || !access.descriptions.allSatisfy(\.isRFC5280Conformant) { return false }
 
             default:
                 continue

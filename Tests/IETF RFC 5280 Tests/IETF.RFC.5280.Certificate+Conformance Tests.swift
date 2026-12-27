@@ -283,3 +283,42 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try !Sample.certificate([critical]).isRFC5280Conformant)
     }
 }
+
+extension `IETF.RFC.5280.Certificate+Conformance Tests` {
+    @Test
+    func `The issuer and the serial number of an authority key stand together or not at all`() throws {
+        let issuer = [IETF.RFC.`5280`.GeneralName.directoryName(try Sample.name("Issuer"))]
+        let serial = IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(1))
+        for (identifier, conforms) in [
+            (IETF.RFC.`5280`.AuthorityKeyIdentifier(keyIdentifier: Sample.keyIdentifier, authorityCertIssuer: issuer, authorityCertSerialNumber: serial), true),
+            (IETF.RFC.`5280`.AuthorityKeyIdentifier(keyIdentifier: Sample.keyIdentifier), true),
+            (IETF.RFC.`5280`.AuthorityKeyIdentifier(keyIdentifier: Sample.keyIdentifier, authorityCertIssuer: issuer), false),
+            (IETF.RFC.`5280`.AuthorityKeyIdentifier(keyIdentifier: Sample.keyIdentifier, authorityCertSerialNumber: serial), false),
+        ] {
+            #expect(identifier.isRFC5280Conformant == conforms)
+            #expect(try Sample.certificate([identifier.makeExtension()]).isRFC5280Conformant == conforms)
+        }
+    }
+
+    @Test
+    func `A policy qualifier holds a URI or a notice that conforms`() throws {
+        typealias Info = IETF.RFC.`5280`.PolicyQualifierInfo
+        func notice(_ text: IETF.RFC.`5280`.DisplayText) throws -> Info {
+            Info(policyQualifierID: Info.ID.unotice, qualifier: try ISO.`8825`.`1`.`Any`(erasing: IETF.RFC.`5280`.UserNotice(explicitText: text)))
+        }
+        func pointer(_ uri: String) throws -> Info {
+            Info(policyQualifierID: Info.ID.cps, qualifier: try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.IA5String(uri)))
+        }
+        for (qualifier, conforms) in [
+            (try notice(.utf8String(ISO.`8824`.`1`.UTF8String("Notice"))), true),
+            (try notice(.utf8String(ISO.`8824`.`1`.UTF8String(String(repeating: "a", count: 201)))), false),
+            (try notice(.ia5String("Notice")), false),
+            (try pointer("http://example.com/cps"), true),
+            (try pointer("cps"), false),
+        ] {
+            let policy = IETF.RFC.`5280`.PolicyInformation(policyIdentifier: [1, 2, 3], policyQualifiers: [qualifier])
+            let policies = try IETF.RFC.`5280`.CertificatePolicies([policy]).makeExtension()
+            #expect(try Sample.certificate([Sample.authorityKey(), policies]).isRFC5280Conformant == conforms, "\(qualifier)")
+        }
+    }
+}

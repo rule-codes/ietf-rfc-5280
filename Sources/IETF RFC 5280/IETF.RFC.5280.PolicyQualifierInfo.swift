@@ -29,6 +29,21 @@ extension IETF.RFC.`5280`.PolicyQualifierInfo {
     }
 }
 
+extension IETF.RFC.`5280`.PolicyQualifierInfo {
+    func holdsConformantValue() throws(ISO.`8824`.`1`.Error) -> Bool {
+        switch self.policyQualifierID {
+        case IETF.RFC.`5280`.PolicyQualifierInfo.ID.cps:
+            return IETF.RFC.`5280`.GeneralName.uri(try self.cpsURI()) != nil
+
+        case IETF.RFC.`5280`.PolicyQualifierInfo.ID.unotice:
+            return try self.userNotice().explicitText?.isRFC5280Conformant ?? true
+
+        default:
+            return true
+        }
+    }
+}
+
 extension IETF.RFC.`5280`.PolicyQualifierInfo: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .sequence

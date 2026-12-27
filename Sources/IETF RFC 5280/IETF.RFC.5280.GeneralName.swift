@@ -1,4 +1,3 @@
-private import Byte
 private import IETF_RFC_3986
 public import ISO_8824_1
 public import ISO_8825_1
@@ -54,12 +53,7 @@ extension IETF.RFC.`5280`.GeneralName {
     }
 
     private static func normalized(_ name: ISO.`8824`.`1`.IA5String) -> IETF.RFC.`3986`.URI? {
-        do throws(IETF.RFC.`3986`.Error) {
-            let uri = try IETF.RFC.`3986`.URI(ascii: name.bytes.lazy.map { Byte($0) })
-            return uri.isRelative ? nil : uri.normalized()
-        } catch {
-            return nil
-        }
+        Self.uri(name)?.normalized()
     }
 
     func isSameForm(as other: Self) -> Bool {

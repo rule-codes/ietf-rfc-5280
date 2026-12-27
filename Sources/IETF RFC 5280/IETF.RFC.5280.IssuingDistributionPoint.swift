@@ -22,6 +22,7 @@ extension IETF.RFC.`5280` {
 extension IETF.RFC.`5280`.IssuingDistributionPoint {
     public var isRFC5280Conformant: Bool {
         if self.onlyContainsAttributeCerts { return false }
+        guard self.distributionPoint?.isListLocation ?? true else { return false }
         if self.onlyContainsUserCerts, self.onlyContainsCACerts { return false }
         return self.onlyContainsUserCerts || self.onlyContainsCACerts || self.indirectCRL
             || self.distributionPoint != nil || self.onlySomeReasons != nil

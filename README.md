@@ -97,6 +97,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Left out
 
+`Tests/Fixtures/Standard.json` names, for each section of RFC 5280, the code and the tests that show it, or why it is left out; `rule codes standard` checks it. Four sections are not done yet, each with an open issue: [7.1](https://github.com/rule-codes/Issues/issues/362), [7.4](https://github.com/rule-codes/Issues/issues/363), [A.1](https://github.com/rule-codes/Issues/issues/364) and [B](https://github.com/rule-codes/Issues/issues/365).
+
 Another package holds it:
 
 - Converting internationalized domain names (RFC 5280, 7.2 and 7.3): `ietf-rfc-5890`.
@@ -122,10 +124,10 @@ Advice, or a duty that this code cannot carry out:
 What `isRFC5280Conformant` of a certificate or a CRL does not judge, because one value does not show it or the RFC only advises it:
 
 - The encoding of a DirectoryString: a TeletexString, BMPString or UniversalString is allowed where an earlier certificate used it (4.1.2.4), which one certificate does not show.
-- The form of a mailbox and the preferred name syntax of a dNSName in an alternative name.
+- Whether a host name in a URI is fully qualified: a name of one label is accepted.
 - Whether a self-issued certificate without an authority key identifier is self-signed: no signature is verified.
 - Which keys sign certificates or CRLs, so keyUsage is not demanded of a certificate authority.
-- That an explicitText is in Unicode normalization form C.
+- That an explicitText is in Unicode normalization form C, and that a user notice has no noticeRef, which the RFC only advises.
 - What the SHOULD clauses of sections 4 and 5 advise, except that no control character is allowed in explicitText.
 
 What `KeyUsage` and `ReasonFlags` do not do:

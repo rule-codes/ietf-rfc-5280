@@ -26,10 +26,11 @@ extension IETF.RFC.`5280`.DistributionPoint {
         if case .nameRelativeToCRLIssuer = self.distributionPoint {
             return false
         }
+        guard self.distributionPoint?.isListLocation ?? true else { return false }
         guard let cRLIssuer = self.cRLIssuer else { return true }
         return !cRLIssuer.isEmpty
             && cRLIssuer.allSatisfy { name in
-                if case .directoryName = name { return true }
+                if case .directoryName(let issuer) = name { return !issuer.isEmpty }
                 return false
             }
     }

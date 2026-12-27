@@ -507,3 +507,44 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
         #expect(try status(leaf(), [complete, delta], .ignored) == .unrevoked)
     }
 }
+
+extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
+    @Test
+    func `The certificates of Appendix C form a path`() throws {
+        let root = try IETF.RFC.`5280`.Certificate(derEncoded: AppendixC.selfSignedCertificate)
+        let end = try IETF.RFC.`5280`.Certificate(derEncoded: AppendixC.rsaCertificate)
+        let key = root.tbsCertificate.subjectPublicKeyInfo
+        let output = try IETF.RFC.`5280`.Path([end]).validate(
+            from: try #require(IETF.RFC.`5280`.TrustAnchor(root)),
+            at: try moment(2005, 2, 5),
+            verifying: { $0 == end && $1 == key }
+        )
+        #expect(output.subjectPublicKeyInfo == end.tbsCertificate.subjectPublicKeyInfo)
+    }
+
+    @Test
+    func `A CRL with an unknown critical extension decides no status`() throws {
+        let anchor = IETF.RFC.`5280`.TrustAnchor(
+            name: try Sample.name("Issuer"),
+            subjectPublicKeyInfo: try leaf().tbsCertificate.subjectPublicKeyInfo
+        )
+        func status(_ list: IETF.RFC.`5280`.CertificateList) throws -> IETF.RFC.`5280`.Revocation.Status {
+            IETF.RFC.`5280`.Revocation(lists: [list]).status(
+                of: try leaf(),
+                from: anchor,
+                at: try Sample.time(2027),
+                verifying: { _, _ in true },
+                verifyingList: { _, _ in true }
+            )
+        }
+        let revoked = try entry(5, reason: .keyCompromise)
+        #expect(try status(sample(entries: [revoked])) == .revoked(.keyCompromise))
+        for (critical, expected) in [(true, .undetermined), (false, .revoked(.keyCompromise))] as [(Bool, IETF.RFC.`5280`.Revocation.Status)] {
+            let unknown = IETF.RFC.`5280`.Extension(extnID: [1, 2, 3], critical: critical, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00]))
+            var marked = revoked
+            marked.crlEntryExtensions.append(unknown)
+            #expect(try status(sample([unknown], entries: [revoked])) == expected)
+            #expect(try status(sample(entries: [marked])) == expected)
+        }
+    }
+}

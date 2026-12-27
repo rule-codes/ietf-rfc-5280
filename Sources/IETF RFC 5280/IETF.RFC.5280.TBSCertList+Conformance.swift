@@ -31,7 +31,7 @@ extension IETF.RFC.`5280`.TBSCertList {
             switch found.extnID {
             case ID.authorityKeyIdentifier:
                 let identifier = try IETF.RFC.`5280`.AuthorityKeyIdentifier(found)
-                if found.critical || identifier.keyIdentifier == nil { return false }
+                if found.critical || !identifier.isRFC5280Conformant { return false }
 
             case ID.cRLNumber:
                 let number = try IETF.RFC.`5280`.CRLNumber(found)
@@ -49,15 +49,16 @@ extension IETF.RFC.`5280`.TBSCertList {
                 if !(try IETF.RFC.`5280`.IssuerAlternativeName(found)).isRFC5280Conformant { return false }
 
             case ID.freshestCRL:
-                let points = try IETF.RFC.`5280`.FreshestCRL(found).distributionPoints
-                if found.critical || isDelta || points.contains(where: { $0.reasons != nil || $0.cRLIssuer != nil }) {
+                let freshest = try IETF.RFC.`5280`.FreshestCRL(found)
+                let points = freshest.distributionPoints
+                if found.critical || isDelta || !freshest.isRFC5280Conformant || points.contains(where: { $0.reasons != nil || $0.cRLIssuer != nil }) {
                     return false
                 }
 
             case ID.authorityInformationAccess:
                 let access = try IETF.RFC.`5280`.AuthorityInformationAccess(found)
                 let caIssuers = IETF.RFC.`5280`.AccessDescription.ID.caIssuers
-                if found.critical || !access.descriptions.allSatisfy({ $0.accessMethod == caIssuers }) { return false }
+                if found.critical || !access.descriptions.allSatisfy({ $0.accessMethod == caIssuers && $0.isRFC5280Conformant }) { return false }
 
             default:
                 continue

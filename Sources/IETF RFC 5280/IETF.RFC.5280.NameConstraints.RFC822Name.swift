@@ -42,6 +42,15 @@ extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
         return IETF.RFC.`5280`.NameConstraints.URI.domain(mailbox[mailbox.index(after: at)...])
     }
 
+    static func isMailbox(_ name: ISO.`8824`.`1`.IA5String) -> Bool {
+        do throws(IETF.RFC.`5321`.Mailbox.Error) {
+            _ = try IETF.RFC.`5321`.Mailbox(ascii: name.bytes.lazy.map { Byte($0) })
+            return true
+        } catch {
+            return false
+        }
+    }
+
     private static func mailbox(_ name: ISO.`8824`.`1`.IA5String) -> IETF.RFC.`5321`.EmailAddress? {
         guard name.bytes.contains(UInt8(ascii: "@")), !name.bytes.contains(UInt8(ascii: "<")) else { return nil }
         do throws(IETF.RFC.`5321`.EmailAddress.Error) {

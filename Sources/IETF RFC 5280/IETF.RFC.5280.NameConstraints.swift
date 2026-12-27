@@ -17,7 +17,7 @@ extension IETF.RFC.`5280` {
 extension IETF.RFC.`5280`.NameConstraints {
     public var isRFC5280Conformant: Bool {
         let subtrees = (self.permittedSubtrees ?? []) + (self.excludedSubtrees ?? [])
-        return subtrees.allSatisfy(\.isRFC5280Conformant)
+        return subtrees.allSatisfy { $0.isRFC5280Conformant && $0.base.isAllowedAsConstraint }
     }
 }
 
