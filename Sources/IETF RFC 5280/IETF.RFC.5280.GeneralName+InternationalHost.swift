@@ -5,12 +5,15 @@ extension IETF.RFC.`5280`.GeneralName {
     static func withASCIIHost(_ uri: IETF.RFC.`3986`.URI) -> IETF.RFC.`3986`.URI {
         guard case .registeredName(let host) = uri.host, let ascii = uri.host.flatMap(Self.asciiName) else { return uri }
         let value = uri.value
-        guard let slashes = value.firstRange(of: "//") else { return uri }
-        let rest = value[slashes.upperBound...]
-        let authority = rest.prefix { $0 != "/" && $0 != "?" && $0 != "#" }
-        let start = authority.utf8.lastIndex(of: UInt8(ascii: "@")).map { authority.utf8.index(after: $0) } ?? authority.startIndex
-        let end = value.utf8.index(start, offsetBy: host.utf8.count)
-        return IETF.RFC.`3986`.URI(unchecked: String(value[..<start]) + ascii + String(value[end...]))
+        let units = value.utf8
+        guard let colon = units.firstIndex(of: UInt8(ascii: ":")) else { return uri }
+        let authorityStart = units.index(colon, offsetBy: 3)
+        let authority = units[authorityStart...].prefix { $0 != UInt8(ascii: "/") && $0 != UInt8(ascii: "?") && $0 != UInt8(ascii: "#") }
+        let start = authority.lastIndex(of: UInt8(ascii: "@")).map { authority.index(after: $0) } ?? authorityStart
+        let end = units.index(start, offsetBy: host.utf8.count)
+        return IETF.RFC.`3986`.URI(
+            unchecked: String(decoding: units[..<start], as: UTF8.self) + ascii + String(decoding: units[end...], as: UTF8.self)
+        )
     }
 
     private static func asciiName(of host: IETF.RFC.`3986`.URI.Host) -> String? {
