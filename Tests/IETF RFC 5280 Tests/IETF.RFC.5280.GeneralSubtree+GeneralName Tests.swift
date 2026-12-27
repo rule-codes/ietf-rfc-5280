@@ -163,7 +163,7 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
     func `Forms that are not matched are unclear`() throws {
         let other: Name = .otherName(IETF.RFC.`5280`.OtherName(typeID: [1, 2, 3], value: try self.utf8("a")))
         let party: Name = .ediPartyName(IETF.RFC.`5280`.EDIPartyName(partyName: .utf8String("a")))
-        let address: Name = .x400Address(try self.utf8("a"))
+        let address: Name = .x400Address(IETF.RFC.`5280`.ORAddress(standardAttributes: .init()))
         for name in [other, party, address, .registeredID([1, 2, 3])] {
             #expect(self.isUnclear(name, name))
         }

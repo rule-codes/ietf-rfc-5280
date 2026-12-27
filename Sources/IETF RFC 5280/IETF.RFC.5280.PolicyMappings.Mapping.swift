@@ -30,7 +30,11 @@ extension IETF.RFC.`5280`.PolicyMappings.Mapping: ISO.`8825`.`1`.DER.ImplicitlyT
     }
 
     public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
-        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
+        try self.init(derEncoded: node, withIdentifier: identifier, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
+        self = try unknown.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
             let issuerDomainPolicy = try ISO.`8824`.`1`.ObjectIdentifier(derEncoded: &nodes)
             let subjectDomainPolicy = try ISO.`8824`.`1`.ObjectIdentifier(derEncoded: &nodes)
             return Self(issuerDomainPolicy: issuerDomainPolicy, subjectDomainPolicy: subjectDomainPolicy)

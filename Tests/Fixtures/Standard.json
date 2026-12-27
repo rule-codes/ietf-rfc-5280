@@ -352,6 +352,26 @@
       "tests": ["A mail address has an exact local part and a host without case", "A mail address is a mailbox without a phrase, a comment or angle brackets"]
     },
     {
+      "clauses": ["section 7.1"],
+      "code": ["IETF.RFC.5280.AttributeTypeAndValue.matches", "IETF.RFC.5280.Name.matches"],
+      "tests": ["Case, spaces and string type do not tell names apart", "A soft hyphen counts as nothing and a no-break space as a space", "An accent written as one character or as a letter and a mark is the same", "A forbidden character matches only the same bytes"]
+    },
+    {
+      "clauses": ["section 7.4"],
+      "code": ["IETF.RFC.5280.GeneralName.matches"],
+      "tests": ["A URI compares after its normalization"]
+    },
+    {
+      "clauses": ["section A.1"],
+      "code": ["IETF.RFC.5280.ORAddress", "IETF.RFC.5280.GeneralName.init"],
+      "tests": ["An address with standard, domain-defined and extension attributes is read and written", "A presentation address is read and written", "A value over its upper bound is read and does not conform"]
+    },
+    {
+      "clauses": ["section B"],
+      "code": ["IETF.RFC.5280.KeyUsage.init", "IETF.RFC.5280.BasicConstraints.init", "IETF.RFC.5280.CRLDistributionPoints.init"],
+      "tests": ["An unknown bit is ignored in a non-critical extension and refused in a critical one", "A field at the end is ignored in a non-critical extension and refused in a critical one", "A field at the end of a nested value is ignored or refused in the same way"]
+    },
+    {
       "clauses": ["section A.2"],
       "code": ["IETF.RFC.5280.Extension.ID", "IETF.RFC.5280.PrivateKeyUsagePeriod.init", "IETF.RFC.5280.HoldInstructionCode.init", "IETF.RFC.5280.AuthorityKeyIdentifier.isRFC5280Conformant", "IETF.RFC.5280.ExtendedKeyUsage.ID", "IETF.RFC.5280.AccessDescription.ID", "IETF.RFC.5280.CRLReason.init", "IETF.RFC.5280.IssuingDistributionPoint.init", "IETF.RFC.5280.GeneralName.init"],
       "tests": ["Extension identifiers carry the RFC 5280 assigned values", "Each value is read back from its own extension and from no other", "The identifiers of cRLNumber and reasonCode", "PrivateKeyUsagePeriod needs one of its times", "HoldInstructionCode holds one of its three instructions", "The issuer and the serial number of an authority key stand together or not at all", "Key purposes carry the RFC 5280 assigned values", "Access methods carry the RFC 5280 assigned values", "A field that must be there or hold one item is refused without it", "A list of at least one item is not written when it is empty", "All constructed arms round-trip", "CRLReason encodes as an ENUMERATED"]
@@ -419,16 +439,6 @@
       "why": "It says why international names need care; the rules are in its subsections."
     },
     {
-      "clauses": ["section 7.1"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#362"
-    },
-    {
-      "clauses": ["section 7.4"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#363"
-    },
-    {
       "clauses": ["section 8"],
       "reason": "advice",
       "why": "It names risks and duties of authorities, administrators and users; its rule for a program, one trust anchor for a certificate and its CRL, is shown with section 6.3.3."
@@ -442,16 +452,6 @@
       "clauses": ["section A"],
       "reason": "advice",
       "why": "It explains the notation of the two modules, which are sections A.1 and A.2."
-    },
-    {
-      "clauses": ["section A.1"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#364"
-    },
-    {
-      "clauses": ["section B"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#365"
     }
   ]
 }

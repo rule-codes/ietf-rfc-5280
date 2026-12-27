@@ -42,28 +42,30 @@ extension IETF.RFC.`5280`.DistributionPoint: ISO.`8825`.`1`.DER.ImplicitlyTaggab
     }
 
     public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
-        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
-            let distributionPoint = try ISO.`8825`.`1`.DER.optionalExplicitlyTagged(
+        try self.init(derEncoded: node, withIdentifier: identifier, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
+        self = try unknown.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
+            let name = try ISO.`8825`.`1`.DER.optionalExplicitlyTagged(
                 &nodes,
                 tagNumber: 0,
                 tagClass: .contextSpecific
             ) { node throws(ISO.`8824`.`1`.Error) in
-                try IETF.RFC.`5280`.DistributionPoint.Name(derEncoded: node)
+                try IETF.RFC.`5280`.DistributionPoint.Name.read(node, unknown: unknown)
             }
-            let reasons: IETF.RFC.`5280`.ReasonFlags? = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
-                &nodes,
-                tag: ISO.`8824`.`1`.Identifier(tagWithNumber: 1, tagClass: .contextSpecific)
-            )
+            let distributionPoint = name.flatMap { $0 }
+            let reasons = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(&nodes, tagNumber: 1, tagClass: .contextSpecific) { node throws(ISO.`8824`.`1`.Error) in
+                try IETF.RFC.`5280`.ReasonFlags(derEncoded: node, withIdentifier: node.identifier, unknown: unknown)
+            }
             let cRLIssuer = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
                 &nodes,
                 tagNumber: 2,
                 tagClass: .contextSpecific
             ) { (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) -> [IETF.RFC.`5280`.GeneralName] in
-                try ISO.`8825`.`1`.DER.sequence(
-                    of: IETF.RFC.`5280`.GeneralName.self,
-                    identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 2, tagClass: .contextSpecific),
-                    rootNode: node
-                )
+                try unknown.elements(of: node, identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 2, tagClass: .contextSpecific)) { node throws(ISO.`8824`.`1`.Error) in
+                    try IETF.RFC.`5280`.GeneralName(derEncoded: node, unknown: unknown)
+                }
             }
             guard distributionPoint != nil || cRLIssuer != nil else {
                 throw ISO.`8824`.`1`.Error.invalidASN1Object(

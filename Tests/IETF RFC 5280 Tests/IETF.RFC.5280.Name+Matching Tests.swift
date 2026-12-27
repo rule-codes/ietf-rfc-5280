@@ -60,7 +60,7 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         arguments: [
             ("", " ", true), (" ", "   ", true), ("", "a", false), ("a", "", false), ("a", "a ", true), (" a", "a", true),
             ("a b", "A  B  ", true), ("a b", "a", false), ("a", "a b", false), ("ab", "a b", false), ("[", "{", false), ("@", "`", false),
-            ("a\tb", "a b", false), ("a\u{E9} b", "A\u{C9}  B", true), ("a\u{E9}", "ae", false), ("Z z", "z Z", true),
+            ("a\tb", "a b", true), ("a\u{E9} b", "A\u{C9}  B", true), ("a\u{E9}", "ae", false), ("Z z", "z Z", true),
         ]
     )
     func `Case and spaces around and between words do not count, in ASCII and beyond`(own: String, other: String, matches: Bool) throws {
@@ -71,9 +71,22 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
     }
 
     @Test
-    func `A soft hyphen and a no-break space still tell names apart`() throws {
-        #expect(!(try utf8("Mid\u{00AD}CA").matches(try utf8("MidCA"))))
-        #expect(!(try utf8("Mid\u{00A0}CA").matches(try utf8("Mid CA"))))
+    func `A soft hyphen counts as nothing and a no-break space as a space`() throws {
+        #expect(try utf8("Mid\u{00AD}CA").matches(try utf8("MidCA")))
+        #expect(try utf8("Mid\u{00A0}CA").matches(try utf8("Mid CA")))
+    }
+
+    @Test
+    func `An accent written as one character or as a letter and a mark is the same`() throws {
+        #expect(try utf8("Caf\u{00E9}").matches(try utf8("cafe\u{0301}")))
+    }
+
+    @Test
+    func `A forbidden character matches only the same bytes`() throws {
+        let forbidden = try utf8("a\u{E000}")
+        #expect(forbidden.matches(try utf8("a\u{E000}")))
+        #expect(!forbidden.matches(try utf8("A\u{E000}")))
+        #expect(forbidden.relation(to: try utf8("A\u{E000}")) == .unclear)
     }
 
     @Test
@@ -128,6 +141,11 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
             ("https://example.com", "https://example.com/", true),
             ("https://example.com/A", "https://example.com/a", false),
             ("urn:a:b", "URN:a:b", true),
+            ("http://b%C3%BCcher.example/", "http://xn--bcher-kva.example/", true),
+            ("http://me@B%C3%9Ccher.example:80/a?q=1", "http://me@xn--bcher-kva.example/a?q=1", true),
+            ("http://b%C3%BCcher.example/", "http://bucher.example/", false),
+            ("http://%E2%98%BA-.example/", "http://%E2%98%BA-.example/", true),
+            ("http://%E2%98%BA-.example/", "http://xn--.example/", false),
             ("a/../b", "b", false),
         ]
     )

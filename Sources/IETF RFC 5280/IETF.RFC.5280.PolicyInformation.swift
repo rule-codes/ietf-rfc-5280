@@ -33,15 +33,17 @@ extension IETF.RFC.`5280`.PolicyInformation: ISO.`8825`.`1`.DER.ImplicitlyTaggab
     }
 
     public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
-        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
+        try self.init(derEncoded: node, withIdentifier: identifier, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
+        self = try unknown.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
             let policyIdentifier = try ISO.`8824`.`1`.ObjectIdentifier(derEncoded: &nodes)
             var policyQualifiers: [IETF.RFC.`5280`.PolicyQualifierInfo]?
-            if let qualifiersNode = nodes.next() {
-                let qualifiers = try ISO.`8825`.`1`.DER.sequence(
-                    of: IETF.RFC.`5280`.PolicyQualifierInfo.self,
-                    identifier: .sequence,
-                    rootNode: qualifiersNode
-                )
+            if let qualifiersNode = nodes.next(), unknown == .refused || qualifiersNode.identifier == .sequence {
+                let qualifiers = try unknown.elements(of: qualifiersNode, identifier: .sequence) { node throws(ISO.`8824`.`1`.Error) in
+                    try IETF.RFC.`5280`.PolicyQualifierInfo(derEncoded: node, withIdentifier: .sequence, unknown: unknown)
+                }
                 guard !qualifiers.isEmpty else {
                     throw ISO.`8824`.`1`.Error.invalidASN1Object(
                         reason: "policyQualifiers is SEQUENCE SIZE (1..MAX) OF PolicyQualifierInfo; got an empty sequence"

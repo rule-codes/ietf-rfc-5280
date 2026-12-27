@@ -1,3 +1,4 @@
+internal import IETF_RFC_4518
 public import ISO_8824_1
 public import ISO_8825_1
 
@@ -29,7 +30,8 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
         guard self.type == base.type else { return .outside }
         guard self.value != base.value else { return .inside }
         guard let own = self.text, let base = base.text else { return .unclear }
-        return self.isEqual(own, base) ? .inside : .outside
+        guard let isEqual = self.isEqual(own, base) else { return .unclear }
+        return isEqual ? .inside : .outside
     }
 
     var mailbox: ISO.`8824`.`1`.IA5String {
@@ -56,9 +58,10 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
             || self.type == ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.emailAddress
     }
 
-    private func isEqual(_ own: String, _ base: String) -> Bool {
-        guard own.utf8.allSatisfy({ $0 < 0x80 }), base.utf8.allSatisfy({ $0 < 0x80 }) else {
-            return self.prepared(own) == self.prepared(base)
+    private func isEqual(_ own: String, _ base: String) -> Bool? {
+        guard own.utf8.allSatisfy(Self.isPrintableASCII), base.utf8.allSatisfy(Self.isPrintableASCII) else {
+            guard !self.keepsSpaces else { return own.lowercased() == base.lowercased() }
+            return Self.isPreparedEqual(own, base)
         }
         guard !self.keepsSpaces else {
             return own.utf8.elementsEqual(base.utf8) { Self.lowercased($0) == Self.lowercased($1) }
@@ -69,6 +72,20 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
             guard next == Self.next(of: &base) else { return false }
         }
         return Self.next(of: &base) == nil
+    }
+
+    private static func isPreparedEqual(_ own: String, _ base: String) -> Bool? {
+        let preparation = IETF.RFC.`4518`.Preparation(.caseIgnore)
+        do throws(IETF.RFC.`3454`.Error) {
+            let own = try preparation.prepare(own)
+            return own.utf8.elementsEqual(try preparation.prepare(base).utf8)
+        } catch {
+            return nil
+        }
+    }
+
+    private static func isPrintableASCII(_ unit: UInt8) -> Bool {
+        (0x20...0x7E).contains(unit)
     }
 
     private static var space: UInt8 { 0x20 }
@@ -82,10 +99,6 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
         guard first == Self.space else { return Self.lowercased(first) }
         text = text.drop { $0 == Self.space }
         return text.isEmpty ? nil : Self.space
-    }
-
-    private func prepared(_ text: String) -> String {
-        self.keepsSpaces ? text.lowercased() : text.uppercased().lowercased().split(separator: " ").joined(separator: " ")
     }
 }
 

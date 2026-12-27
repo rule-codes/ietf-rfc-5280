@@ -31,6 +31,9 @@ let package = Package(
         // preferred name syntax of RFC 1034 as modified by RFC 1123.
         .package(url: "https://github.com/rule-codes/ietf-rfc-1123", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        // String preparation of names (§7.1) and A-labels of international hosts (§7.4).
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4518", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5890", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5321", branch: "main"),
         //    The IP address owners are the RFC packages themselves; the
         //    `-standard` umbrellas over them are re-export shims, so depending
@@ -60,6 +63,8 @@ let package = Package(
                 .product(name: "ISO 8825-1", package: "iso-8825-1"),
                 .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 4518", package: "ietf-rfc-4518"),
+                .product(name: "IETF RFC 5890", package: "ietf-rfc-5890"),
                 .product(name: "IETF RFC 5321", package: "ietf-rfc-5321"),
                 .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
                 .product(name: "IETF RFC 4291", package: "ietf-rfc-4291"),

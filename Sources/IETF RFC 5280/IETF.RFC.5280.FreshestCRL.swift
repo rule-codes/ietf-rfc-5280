@@ -23,11 +23,13 @@ extension IETF.RFC.`5280`.FreshestCRL: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     }
 
     public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
-        let distributionPoints = try ISO.`8825`.`1`.DER.sequence(
-            of: IETF.RFC.`5280`.DistributionPoint.self,
-            identifier: identifier,
-            rootNode: node
-        )
+        try self.init(derEncoded: node, withIdentifier: identifier, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
+        let distributionPoints = try unknown.elements(of: node, identifier: identifier) { node throws(ISO.`8824`.`1`.Error) in
+            try IETF.RFC.`5280`.DistributionPoint(derEncoded: node, withIdentifier: .sequence, unknown: unknown)
+        }
         guard !distributionPoints.isEmpty else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(
                 reason: "FreshestCRL is SEQUENCE SIZE (1..MAX) OF DistributionPoint; got an empty sequence"
@@ -59,7 +61,11 @@ extension IETF.RFC.`5280`.FreshestCRL {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "Expected id-ce-freshestCRL, got \(certificateExtension.extnID)")
         }
-        self = try Self(derEncoded: certificateExtension.extnValue.bytes)
+        self = try Self(
+            derEncoded: try ISO.`8825`.`1`.DER.parse(certificateExtension.extnValue.bytes),
+            withIdentifier: Self.defaultIdentifier,
+            unknown: IETF.RFC.`5280`.UnknownElements(certificateExtension)
+        )
     }
 
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Extension {

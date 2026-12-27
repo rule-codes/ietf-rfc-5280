@@ -125,7 +125,7 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.`Edge Case` {
 
     @Test
     func `x400Address content is preserved byte-for-byte`() throws {
-        let fixture: [UInt8] = [0xa3, 0x04, 0x30, 0x02, 0x05, 0x00]
+        let fixture: [UInt8] = [0xa3, 0x02, 0x30, 0x00]
         let name = try IETF.RFC.`5280`.GeneralName(derEncoded: fixture)
         guard case .x400Address = name else {
             Issue.record("Expected the x400Address arm")

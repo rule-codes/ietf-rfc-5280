@@ -7,7 +7,7 @@ extension IETF.RFC.`5280` {
         case otherName(IETF.RFC.`5280`.OtherName)
         case rfc822Name(ISO.`8824`.`1`.IA5String)
         case dNSName(ISO.`8824`.`1`.IA5String)
-        case x400Address(ISO.`8825`.`1`.`Any`)
+        case x400Address(IETF.RFC.`5280`.ORAddress)
         case directoryName(IETF.RFC.`5280`.Name)
         case ediPartyName(IETF.RFC.`5280`.EDIPartyName)
         case uniformResourceIdentifier(ISO.`8824`.`1`.IA5String)
@@ -53,7 +53,7 @@ extension IETF.RFC.`5280`.GeneralName {
     }
 
     private static func normalized(_ name: ISO.`8824`.`1`.IA5String) -> IETF.RFC.`3986`.URI? {
-        Self.uri(name)?.normalized()
+        Self.uri(name).map { Self.withASCIIHost($0.normalized()) }
     }
 
     func isSameForm(as other: Self) -> Bool {
@@ -77,13 +77,17 @@ extension IETF.RFC.`5280`.GeneralName {
 
 extension IETF.RFC.`5280`.GeneralName: ISO.`8825`.`1`.DER.Parseable, ISO.`8825`.`1`.DER.Serializable {
     public init(derEncoded node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) {
+        try self.init(derEncoded: node, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
         guard node.identifier.tagClass == .contextSpecific else {
             throw ISO.`8824`.`1`.Error.unexpectedFieldType(node.identifier)
         }
 
         switch node.identifier.tagNumber {
         case 0:
-            self = .otherName(try IETF.RFC.`5280`.OtherName(derEncoded: node, withIdentifier: node.identifier))
+            self = .otherName(try IETF.RFC.`5280`.OtherName(derEncoded: node, withIdentifier: node.identifier, unknown: unknown))
 
         case 1:
             self = .rfc822Name(try ISO.`8824`.`1`.IA5String(derEncoded: node, withIdentifier: node.identifier))
@@ -92,7 +96,7 @@ extension IETF.RFC.`5280`.GeneralName: ISO.`8825`.`1`.DER.Parseable, ISO.`8825`.
             self = .dNSName(try ISO.`8824`.`1`.IA5String(derEncoded: node, withIdentifier: node.identifier))
 
         case 3:
-            self = .x400Address(ISO.`8825`.`1`.`Any`(derEncoded: node))
+            self = .x400Address(try IETF.RFC.`5280`.ORAddress(derEncoded: node, withIdentifier: node.identifier))
 
         case 4:
             guard case .constructed(let children) = node.content else {
@@ -105,7 +109,7 @@ extension IETF.RFC.`5280`.GeneralName: ISO.`8825`.`1`.DER.Parseable, ISO.`8825`.
             self = .directoryName(try IETF.RFC.`5280`.Name(derEncoded: child))
 
         case 5:
-            self = .ediPartyName(try IETF.RFC.`5280`.EDIPartyName(derEncoded: node, withIdentifier: node.identifier))
+            self = .ediPartyName(try IETF.RFC.`5280`.EDIPartyName(derEncoded: node, withIdentifier: node.identifier, unknown: unknown))
 
         case 6:
             self = .uniformResourceIdentifier(try ISO.`8824`.`1`.IA5String(derEncoded: node, withIdentifier: node.identifier))
@@ -133,7 +137,7 @@ extension IETF.RFC.`5280`.GeneralName: ISO.`8825`.`1`.DER.Parseable, ISO.`8825`.
             try name.serialize(into: &coder, withIdentifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 2, tagClass: .contextSpecific))
 
         case .x400Address(let address):
-            try coder.serialize(address)
+            try address.serialize(into: &coder, withIdentifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 3, tagClass: .contextSpecific))
 
         case .directoryName(let name):
             try coder.serialize(name, explicitlyTaggedWithTagNumber: 4, tagClass: .contextSpecific)

@@ -84,21 +84,25 @@ extension IETF.RFC.`5280`.ReasonFlags: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     }
 
     public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        try self.init(derEncoded: node, withIdentifier: identifier, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
         let bits = try ISO.`8824`.`1`.BitString(derEncoded: node, withIdentifier: identifier)
-        guard bits.bytes.count <= 2 else {
+        guard bits.bytes.count <= 2 || unknown == .ignored else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "ReasonFlags defines named bits 0–8; got \(bits.bytes.count) content octets")
         }
         if let last = bits.bytes.last, last >> UInt8(clamping: bits.paddingBits.rawValue) & 1 == 0 {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "ReasonFlags is a named bit list, whose DER encoding omits trailing zero bits")
         }
         var rawValue: UInt16 = 0
-        for (offset, byte) in bits.bytes.enumerated() {
+        for (offset, byte) in bits.bytes.prefix(2).enumerated() {
             rawValue |= UInt16(byte) << (8 * (1 - offset))
         }
-        guard rawValue & 0x007F == 0 else {
+        guard rawValue & 0x007F == 0 || unknown == .ignored else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "ReasonFlags carries set bits beyond aACompromise(8)")
         }
-        self.rawValue = rawValue
+        self.rawValue = rawValue & 0xFF80
     }
 
     public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {

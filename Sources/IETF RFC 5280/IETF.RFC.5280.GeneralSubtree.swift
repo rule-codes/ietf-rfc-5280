@@ -30,8 +30,15 @@ extension IETF.RFC.`5280`.GeneralSubtree: ISO.`8825`.`1`.DER.ImplicitlyTaggable 
     }
 
     public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
-        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
-            let base = try IETF.RFC.`5280`.GeneralName(derEncoded: &nodes)
+        try self.init(derEncoded: node, withIdentifier: identifier, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
+        self = try unknown.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
+            guard let location = nodes.next() else {
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "GeneralSubtree is missing its GeneralName")
+            }
+            let base = try IETF.RFC.`5280`.GeneralName(derEncoded: location, unknown: unknown)
             let minimum = try IETF.RFC.`5280`.cardinal(
                 try ISO.`8825`.`1`.DER.decodeDefault(
                     &nodes,

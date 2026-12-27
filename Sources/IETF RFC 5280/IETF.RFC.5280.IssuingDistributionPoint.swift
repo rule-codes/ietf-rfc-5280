@@ -45,20 +45,24 @@ extension IETF.RFC.`5280`.IssuingDistributionPoint: ISO.`8825`.`1`.DER.Implicitl
     }
 
     public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
-        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
-            let distributionPoint = try ISO.`8825`.`1`.DER.optionalExplicitlyTagged(
+        try self.init(derEncoded: node, withIdentifier: identifier, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
+        self = try unknown.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
+            let name = try ISO.`8825`.`1`.DER.optionalExplicitlyTagged(
                 &nodes,
                 tagNumber: 0,
                 tagClass: .contextSpecific
             ) { node throws(ISO.`8824`.`1`.Error) in
-                try IETF.RFC.`5280`.DistributionPoint.Name(derEncoded: node)
+                try IETF.RFC.`5280`.DistributionPoint.Name.read(node, unknown: unknown)
             }
+            let distributionPoint = name.flatMap { $0 }
             let onlyContainsUserCerts = try Self.decodeTaggedDefault(&nodes, tagNumber: 1)
             let onlyContainsCACerts = try Self.decodeTaggedDefault(&nodes, tagNumber: 2)
-            let onlySomeReasons: IETF.RFC.`5280`.ReasonFlags? = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
-                &nodes,
-                tag: ISO.`8824`.`1`.Identifier(tagWithNumber: 3, tagClass: .contextSpecific)
-            )
+            let onlySomeReasons = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(&nodes, tagNumber: 3, tagClass: .contextSpecific) { node throws(ISO.`8824`.`1`.Error) in
+                try IETF.RFC.`5280`.ReasonFlags(derEncoded: node, withIdentifier: node.identifier, unknown: unknown)
+            }
             let indirectCRL = try Self.decodeTaggedDefault(&nodes, tagNumber: 4)
             let onlyContainsAttributeCerts = try Self.decodeTaggedDefault(&nodes, tagNumber: 5)
             return Self(
@@ -106,7 +110,11 @@ extension IETF.RFC.`5280`.IssuingDistributionPoint {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "Expected id-ce-issuingDistributionPoint, got \(certificateExtension.extnID)")
         }
-        self = try Self(derEncoded: certificateExtension.extnValue.bytes)
+        self = try Self(
+            derEncoded: try ISO.`8825`.`1`.DER.parse(certificateExtension.extnValue.bytes),
+            withIdentifier: Self.defaultIdentifier,
+            unknown: IETF.RFC.`5280`.UnknownElements(certificateExtension)
+        )
     }
 
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .critical) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Extension {

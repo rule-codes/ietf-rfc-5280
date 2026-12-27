@@ -20,7 +20,11 @@ extension IETF.RFC.`5280`.PrivateKeyUsagePeriod: ISO.`8825`.`1`.DER.ImplicitlyTa
     }
 
     public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
-        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
+        try self.init(derEncoded: node, withIdentifier: identifier, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
+        self = try unknown.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
             let notBefore: ISO.`8824`.`1`.GeneralizedTime? = try ISO.`8825`.`1`.DER.optionalImplicitlyTagged(
                 &nodes,
                 tag: ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)
@@ -62,7 +66,11 @@ extension IETF.RFC.`5280`.PrivateKeyUsagePeriod {
         guard certificateExtension.extnID == Self.extensionID else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "Expected id-ce-privateKeyUsagePeriod, got \(certificateExtension.extnID)")
         }
-        self = try Self(derEncoded: certificateExtension.extnValue.bytes)
+        self = try Self(
+            derEncoded: try ISO.`8825`.`1`.DER.parse(certificateExtension.extnValue.bytes),
+            withIdentifier: Self.defaultIdentifier,
+            unknown: IETF.RFC.`5280`.UnknownElements(certificateExtension)
+        )
     }
 
     public func makeExtension(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Extension {

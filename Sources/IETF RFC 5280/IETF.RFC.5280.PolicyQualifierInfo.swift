@@ -50,7 +50,11 @@ extension IETF.RFC.`5280`.PolicyQualifierInfo: ISO.`8825`.`1`.DER.ImplicitlyTagg
     }
 
     public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
-        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
+        try self.init(derEncoded: node, withIdentifier: identifier, unknown: .refused)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
+        self = try unknown.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
             let policyQualifierID = try ISO.`8824`.`1`.ObjectIdentifier(derEncoded: &nodes)
             guard let qualifierNode = nodes.next() else {
                 throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "PolicyQualifierInfo is missing its qualifier")

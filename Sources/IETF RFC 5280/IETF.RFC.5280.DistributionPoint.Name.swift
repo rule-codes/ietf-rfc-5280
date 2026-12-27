@@ -22,17 +22,25 @@ extension IETF.RFC.`5280`.DistributionPoint.Name {
 
 extension IETF.RFC.`5280`.DistributionPoint.Name: ISO.`8825`.`1`.DER.Parseable, ISO.`8825`.`1`.DER.Serializable {
     public init(derEncoded node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) {
+        try self.init(derEncoded: node, unknown: .refused)
+    }
+
+    static func read(_ node: ISO.`8825`.`1`.Node, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) -> Self? {
+        let isKnown = node.identifier.tagClass == .contextSpecific && node.identifier.tagNumber <= 1
+        guard isKnown || unknown == .refused else { return nil }
+        return try Self(derEncoded: node, unknown: unknown)
+    }
+
+    init(derEncoded node: ISO.`8825`.`1`.Node, unknown: IETF.RFC.`5280`.UnknownElements) throws(ISO.`8824`.`1`.Error) {
         guard node.identifier.tagClass == .contextSpecific else {
             throw ISO.`8824`.`1`.Error.unexpectedFieldType(node.identifier)
         }
 
         switch node.identifier.tagNumber {
         case 0:
-            let names = try ISO.`8825`.`1`.DER.sequence(
-                of: IETF.RFC.`5280`.GeneralName.self,
-                identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific),
-                rootNode: node
-            )
+            let names = try unknown.elements(of: node, identifier: ISO.`8824`.`1`.Identifier(tagWithNumber: 0, tagClass: .contextSpecific)) { node throws(ISO.`8824`.`1`.Error) in
+                try IETF.RFC.`5280`.GeneralName(derEncoded: node, unknown: unknown)
+            }
             guard !names.isEmpty else {
                 throw ISO.`8824`.`1`.Error.invalidASN1Object(
                     reason: "GeneralNames is SEQUENCE SIZE (1..MAX) OF GeneralName; got an empty sequence"
