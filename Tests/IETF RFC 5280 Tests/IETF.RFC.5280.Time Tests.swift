@@ -204,3 +204,26 @@ extension `IETF.RFC.5280.Time Tests`.Test.Unit {
         #expect(notAfter < after)
     }
 }
+
+extension `IETF.RFC.5280.Time Tests`.Test.`Edge Case` {
+    @Test
+    func `An instant past the years 0 to 9999 is refused, and a leap second has no instant`() throws {
+        for seconds in [Int64.min, -62_167_219_201, 253_402_300_800, Int64.max] {
+            #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: "")) {
+                _ = try IETF.RFC.`5280`.Time(Time.Instant(secondsSinceUnixEpoch: seconds))
+            }
+        }
+        #expect(try IETF.RFC.`5280`.Time(Time.Instant(secondsSinceUnixEpoch: 253_402_300_799)).year == 9999)
+        let leap = IETF.RFC.`5280`.Time.generalTime(
+            try ISO.`8824`.`1`.GeneralizedTime(year: 2016, month: 12, day: 31, hours: 23, minutes: 59, seconds: 60, fractionalSeconds: 0)
+        )
+        #expect(throws: Time.Instant.Error.overflow) { _ = try leap.instant }
+    }
+
+    @Test
+    func `A fraction of a second is refused and does not conform`() throws {
+        let half = try ISO.`8824`.`1`.GeneralizedTime(year: 2051, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0.5)
+        #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: "")) { _ = try IETF.RFC.`5280`.Time(half) }
+        #expect(!IETF.RFC.`5280`.Time.generalTime(half).isRFC5280Conformant)
+    }
+}

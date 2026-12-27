@@ -172,3 +172,10 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.`Edge Case` {
         #expect(try roundTrips(policies))
     }
 }
+
+extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
+    @Test
+    func `A user notice without a text conforms`() {
+        #expect(IETF.RFC.`5280`.UserNotice().isRFC5280Conformant)
+    }
+}

@@ -83,6 +83,7 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         #expect(own.matches(RDN([try utf8("two"), try utf8("one"), country])))
         #expect(!own.matches(RDN([try utf8("one"), try utf8("one"), country])))
         #expect(!own.matches(RDN([country])))
+        #expect(!RDN([try utf8("one"), try utf8("one"), country]).matches(own))
     }
 
     @Test
@@ -199,5 +200,14 @@ extension `IETF.RFC.5280.Name+Matching Tests` {
         }
         #expect(try mail("É@example.com").matches(mail("é@EXAMPLE.com")))
         #expect(try !mail("é  b@example.com").matches(mail("é b@example.com")))
+    }
+}
+
+extension `IETF.RFC.5280.Name+Matching Tests` {
+    @Test
+    func `A letter outside ASCII matches the ASCII letter it folds to, on either side`() throws {
+        let (long, plain) = try (Sample.name("ſ"), Sample.name("s"))
+        #expect(long.matches(plain))
+        #expect(plain.matches(long))
     }
 }

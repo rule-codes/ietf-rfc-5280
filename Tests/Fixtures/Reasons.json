@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/IETF RFC 5280/IETF.RFC.5280.RelativeDistinguishedName.swift relation index",
+    "digest": "edab518915d446fa-6773f302358ce488",
+    "claim": "safe",
+    "reason": "index is what candidates.firstIndex(where:) gives on the line above, and candidates is a local array that nothing changes between the two, so index is below its count.",
+    "writer": 9670
+  }
+]

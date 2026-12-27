@@ -25,24 +25,29 @@ extension IETF.RFC.`5280`.Time {
 
     public var instant: Time.Instant {
         get throws(Time.Instant.Error) {
-            let moment: Calendar.Gregorian.Moment
-            do throws(Calendar.Gregorian.Moment.Error) {
-                moment = try Calendar.Gregorian.Moment(
-                    year: year,
-                    month: month,
-                    day: day,
-                    hour: hours,
-                    minute: minutes,
-                    second: seconds
+            let moment = try Self.converted { () throws(Calendar.Gregorian.Moment.Error) in
+                try Calendar.Gregorian.Moment(
+                    year: self.year,
+                    month: self.month,
+                    day: self.day,
+                    hour: self.hours,
+                    minute: self.minutes,
+                    second: self.seconds
                 )
-            } catch {
-                throw .overflow
             }
-            do throws(Calendar.Gregorian.Conversion.Error) {
-                return try Time.Instant(moment)
-            } catch {
-                throw .overflow
+            return try Self.converted { () throws(Calendar.Gregorian.Conversion.Error) in
+                try Time.Instant(moment)
             }
+        }
+    }
+
+    private static func converted<Value, Failure>(
+        _ convert: () throws(Failure) -> Value
+    ) throws(Time.Instant.Error) -> Value {
+        do throws(Failure) {
+            return try convert()
+        } catch {
+            throw .overflow
         }
     }
 }

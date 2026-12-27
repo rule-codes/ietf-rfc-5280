@@ -42,7 +42,8 @@ extension IETF.RFC.`5280`.Path {
         revocation: (IETF.RFC.`5280`.Certificate, IETF.RFC.`5280`.SubjectPublicKeyInfo) -> IETF.RFC.`5280`.Revocation.Status = { _, _ in .unrevoked },
         verifying signature: (IETF.RFC.`5280`.Certificate, IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
     ) throws(Error) -> Output {
-        guard let last = self.certificates.indices.last else {
+        var following = self.certificates[...]
+        guard var certificate = following.popFirst() else {
             throw .empty
         }
         if let validity = anchor.validity {
@@ -62,8 +63,8 @@ extension IETF.RFC.`5280`.Path {
         if let constraint = anchor.pathLenConstraint, constraint < maxPathLength {
             maxPathLength = constraint
         }
-        for (index, certificate) in self.certificates.enumerated() {
-            let position = Cardinal(UInt(index))
+        var position = Cardinal.zero
+        while true {
             let tbs = certificate.tbsCertificate
             guard seen.insert(tbs).inserted else {
                 throw .repeatedCertificate(certificate: position)
@@ -86,12 +87,12 @@ extension IETF.RFC.`5280`.Path {
             case .revoked(let reason): throw .revoked(certificate: position, reason: reason)
             }
             try Self.checkExtensions(of: tbs, at: position)
-            if index == last || !certificate.isSelfIssued {
+            if following.isEmpty || !certificate.isSelfIssued {
                 try Self.checkNames(of: tbs, at: position, against: nameConstraints)
             }
-            try policies.process(certificate, at: position, isLast: index == last)
+            try policies.process(certificate, at: position, isLast: following.isEmpty)
             let nextPublicKey = Self.publicKey(tbs.subjectPublicKeyInfo, inheriting: workingPublicKey)
-            guard index != last else {
+            guard let next = following.popFirst() else {
                 return try policies.output(after: certificate, at: position, subjectPublicKeyInfo: nextPublicKey)
             }
             try policies.prepare(after: certificate, at: position)
@@ -118,8 +119,9 @@ extension IETF.RFC.`5280`.Path {
             }
             workingPublicKey = nextPublicKey
             workingIssuerName = tbs.subject
+            certificate = next
+            position = position.add.saturating(.one)
         }
-        throw .empty
     }
 }
 

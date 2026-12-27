@@ -189,3 +189,15 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Integration {
         #expect(san.names == [.dNSName(ISO.`8824`.`1`.IA5String("ca.example.com"))])
     }
 }
+
+extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
+    @Test
+    func `An empty list of extensions is refused`() throws {
+        var content = try derBytes(of: Sample.certificate([])).dropFirst(2)
+        #expect(try IETF.RFC.`5280`.TBSCertificate(derEncoded: [0x30, UInt8(content.count)] + content) == Sample.certificate([]))
+        content += [0xA3, 0x02, 0x30, 0x00]
+        #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: "")) {
+            _ = try IETF.RFC.`5280`.TBSCertificate(derEncoded: [0x30, UInt8(content.count)] + content)
+        }
+    }
+}

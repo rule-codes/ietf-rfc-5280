@@ -250,3 +250,21 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
         #expect(try validate(try path([[try asserting(gold)], [try asserting(gold), constraint]])).userConstrainedPolicies == [gold])
     }
 }
+
+extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
+    @Test
+    func `A required policy is refused at the first certificate that does not hold it`() throws {
+        let chain = try path([[try asserting(gold)], [try asserting(silver)], [try asserting(silver)]])
+        #expect(throws: IETF.RFC.`5280`.Path.Error.policy(certificate: 1)) {
+            try validate(chain, policy: IETF.RFC.`5280`.Path.Policy(requiresExplicitPolicy: true))
+        }
+    }
+
+    @Test
+    func `A mapping holds for a policy that only anyPolicy admits, and not without it`() throws {
+        let last = [try asserting(silver)]
+        let mapping = try mapping((gold, silver))
+        #expect(try validate(try path([[try asserting(anyPolicy), mapping], last])).userConstrainedPolicies == [gold])
+        #expect(try validate(try path([[try asserting(white), mapping], last])).userConstrainedPolicies == [])
+    }
+}

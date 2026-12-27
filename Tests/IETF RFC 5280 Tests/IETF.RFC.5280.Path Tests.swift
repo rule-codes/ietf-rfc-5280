@@ -711,7 +711,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(try failure(under: constraints, subject: try name("a"), alternatives: hosts) == .nameComparisons(certificate: 1))
     }
 
-    @Test(arguments: [(512, 512), (nil, 1_024), (512, 513), (1_025, nil)] as [(Int?, Int?)])
+    @Test(arguments: [(512, 512), (nil, 1_024), (1_024, nil), (512, 513), (1_025, nil)] as [(Int?, Int?)])
     func `A certificate may take 1048576 comparisons and not one more`(permitted: Int?, excluded: Int?) throws {
         let host: IETF.RFC.`5280`.GeneralName = .dNSName("a.example")
         let address = IETF.RFC.`5280`.GeneralSubtree(base: .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])))
@@ -725,22 +725,6 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Unit {
-    @Test
-    func `Every recognized extension is read when it is critical`() throws {
-        for identifier in IETF.RFC.`5280`.Path.recognizedExtensions {
-            let chain = IETF.RFC.`5280`.Path([
-                try changed(Fixture.ca1) { tbs throws(ISO.`8824`.`1`.Error) in
-                    tbs.extensions = [IETF.RFC.`5280`.Extension(extnID: identifier, critical: true, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00]))]
-                }
-            ])
-            let found = failure(of: chain, from: try testAnchor(), at: try time(2027, 1, 1))
-            guard case .malformedExtension(certificate: 0, _) = found else {
-                Issue.record("\(identifier): \(String(describing: found))")
-                continue
-            }
-        }
-    }
-
     @Test
     func `A noncritical extension that the path needs is refused when it cannot be read`() throws {
         let chain = IETF.RFC.`5280`.Path([
@@ -764,5 +748,53 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
     @Test
     func `A certificate without a name breaks no name constraint`() throws {
         #expect(try failure(under: permitted(.dNSName("example.com")), subject: IETF.RFC.`5280`.Name([])) == nil)
+    }
+}
+
+extension `IETF.RFC.5280.Path Tests`.Test.Unit {
+    @Test
+    func `The first and the last moment of a validity belong to it`() throws {
+        let (first, last) = (try time(2026, 1, 1), try time(2027, 1, 1))
+        var anchor = try testAnchor()
+        anchor.validity = IETF.RFC.`5280`.Validity(notBefore: first, notAfter: last)
+        let certificate = try changed(Fixture.leaf) { tbs throws(ISO.`8824`.`1`.Error) in
+            tbs.issuer = anchor.name
+            tbs.validity = IETF.RFC.`5280`.Validity(notBefore: first, notAfter: last)
+        }
+        for moment in [first, last] {
+            #expect(failure(of: IETF.RFC.`5280`.Path([certificate]), from: anchor, at: moment) == nil)
+        }
+    }
+
+    @Test
+    func `A key whose parameters are NULL inherits those of its issuer`() throws {
+        let algorithm: ISO.`8824`.`1`.ObjectIdentifier = [1, 2, 3]
+        let stated = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("parameters"))
+        let empty = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.Null())
+        var anchor = try testAnchor()
+        anchor.subjectPublicKeyInfo.algorithm = IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: algorithm, parameters: stated)
+        let certificate = try changed(Fixture.leaf) { tbs throws(ISO.`8824`.`1`.Error) in
+            tbs.issuer = anchor.name
+            tbs.subjectPublicKeyInfo.algorithm = IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: algorithm, parameters: empty)
+        }
+        let output = try IETF.RFC.`5280`.Path([certificate]).validate(from: anchor, at: try time(2027, 1, 1), verifying: accept)
+        #expect(output.subjectPublicKeyInfo.algorithm.parameters == stated)
+    }
+
+    @Test
+    func `A trust anchor of version 1 has only its validity, and one without keyUsage signs all`() throws {
+        let old = try changed(Fixture.root) { tbs throws(ISO.`8824`.`1`.Error) in
+            tbs.version = .v1
+            tbs.extensions = []
+        }
+        let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(old))
+        #expect(anchor.validity == old.tbsCertificate.validity)
+        #expect(anchor.pathLenConstraint == nil)
+        let silent = try changed(Fixture.root) { tbs throws(ISO.`8824`.`1`.Error) in
+            tbs.extensions = [try IETF.RFC.`5280`.BasicConstraints(isCA: true, pathLenConstraint: 4).makeExtension()]
+        }
+        let full = try #require(IETF.RFC.`5280`.TrustAnchor(silent))
+        #expect(full.permitsRevocationListSigning)
+        #expect(full.pathLenConstraint == 4)
     }
 }

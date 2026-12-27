@@ -24,8 +24,9 @@ struct `IETF.RFC.5280.GeneralName+AlternativeName Tests` {
 
 extension `IETF.RFC.5280.GeneralName+AlternativeName Tests` {
     @Test
-    func `A URI that cannot be read is no alternative name and a form without a rule is one`() {
+    func `A URI that cannot be read is no alternative name and a form without a rule is one`() throws {
         #expect(!IETF.RFC.`5280`.SubjectAlternativeName([.uniformResourceIdentifier("http://[")]).isRFC5280Conformant)
         #expect(IETF.RFC.`5280`.SubjectAlternativeName([.registeredID([1, 2, 3])]).isRFC5280Conformant)
+        #expect(IETF.RFC.`5280`.SubjectAlternativeName([.directoryName(try Sample.name("a"))]).isRFC5280Conformant)
     }
 }

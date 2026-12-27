@@ -104,3 +104,17 @@ extension `IETF.RFC.5280.Certificate+Purpose Tests` {
         #expect(try certificate(\.cRLSign).permits([1, 2, 3]))
     }
 }
+
+extension `IETF.RFC.5280.Certificate+Purpose Tests` {
+    @Test
+    func `Code signing takes only a key for digital signatures`() throws {
+        for (bits, expected) in [(0x8000 as UInt16, true), (0x4000, false)] {
+            let certificate = try IETF.RFC.`5280`.Certificate(
+                tbsCertificate: try Sample.certificate([try IETF.RFC.`5280`.KeyUsage(rawValue: bits).makeExtension()]),
+                signatureAlgorithm: Sample.algorithm,
+                signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x00])
+            )
+            #expect(try certificate.permits(IETF.RFC.`5280`.ExtendedKeyUsage.ID.codeSigning) == expected)
+        }
+    }
+}

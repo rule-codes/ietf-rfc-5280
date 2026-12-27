@@ -108,10 +108,7 @@ extension IETF.RFC.`5280`.TBSCertificate {
     private func hasConformantDistribution(_ points: IETF.RFC.`5280`.CRLDistributionPoints) -> Bool {
         guard points.isRFC5280Conformant else { return false }
         let namesItself = points.distributionPoints.contains { point in
-            point.cRLIssuer?.contains { name in
-                if case .directoryName(let issuer) = name { return issuer.matches(self.issuer) }
-                return false
-            } ?? false
+            point.cRLIssuer?.contains { $0.matches(.directoryName(self.issuer)) } == true
         }
         if namesItself { return false }
         return points.distributionPoints.contains { $0.reasons?.coversAllReasons ?? true }
