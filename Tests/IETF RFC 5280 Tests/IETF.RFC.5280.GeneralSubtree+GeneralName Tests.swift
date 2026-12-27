@@ -176,3 +176,43 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         #expect(subtree.overlaps(.dNSName("example.org")))
     }
 }
+
+extension `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
+    @Test
+    func `A mailbox outside ASCII is compared by its host only`() throws {
+        func mailbox(_ text: String) throws -> Name {
+            .otherName(IETF.RFC.`5280`.OtherName(typeID: IETF.RFC.`5280`.OtherName.smtpUTF8Mailbox, value: try self.utf8(text)))
+        }
+        #expect(self.isInside(.rfc822Name("example.com"), try mailbox("é@example.com")))
+        #expect(self.isOutside(.rfc822Name("example.com"), try mailbox("é@example.org")))
+        #expect(self.isUnclear(.rfc822Name("a@example.com"), try mailbox("é@example.com")))
+        #expect(self.isOutside(.rfc822Name("a@example.com"), try mailbox("é@example.org")))
+        #expect(self.isUnclear(.rfc822Name("a@"), try mailbox("é@example.com")))
+        #expect(self.isUnclear(.rfc822Name("example.com"), try mailbox("@example.com")))
+        #expect(self.isUnclear(.rfc822Name("example.com"), try mailbox("example.com")))
+    }
+
+    @Test
+    func `A domain or a URI that cannot be read is unclear`() {
+        let site: Name = .uniformResourceIdentifier("https://host.example.com/")
+        #expect(self.isUnclear(.uniformResourceIdentifier(".example..com"), site))
+        #expect(self.isUnclear(.uniformResourceIdentifier(".example.com"), .uniformResourceIdentifier("https://[")))
+    }
+
+    @Test
+    func `One unreadable attribute of several leaves the whole relative name unclear`() throws {
+        let teletex = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.TeletexString(contentBytes: [0x61]))
+        func name(_ first: ISO.`8825`.`1`.`Any`, _ second: String) throws -> Name {
+            .directoryName(
+                IETF.RFC.`5280`.Name([
+                    IETF.RFC.`5280`.RelativeDistinguishedName([
+                        IETF.RFC.`5280`.AttributeTypeAndValue(type: [2, 5, 4, 10], value: first),
+                        IETF.RFC.`5280`.AttributeTypeAndValue(type: [2, 5, 4, 11], value: try self.utf8(second)),
+                    ])
+                ])
+            )
+        }
+        #expect(self.isUnclear(try name(try self.utf8("a"), "b"), try name(teletex, "b")))
+        #expect(self.isOutside(try name(try self.utf8("a"), "b"), try name(teletex, "c")))
+    }
+}

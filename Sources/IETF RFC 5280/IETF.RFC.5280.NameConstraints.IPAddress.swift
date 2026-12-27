@@ -32,14 +32,7 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
             self = .v4(base: Self.ipv4(octets.prefix(4)), mask: Self.ipv4(octets.suffix(4)))
 
         case 32:
-            do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
-                self = .v6(
-                    base: try IETF.RFC.`4291`.IPv6.Address(binary: Self.byteDomain(octets.prefix(16))),
-                    mask: try IETF.RFC.`4291`.IPv6.Address(binary: Self.byteDomain(octets.suffix(16)))
-                )
-            } catch {
-                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "Malformed IPv6 iPAddress name constraint")
-            }
+            self = .v6(base: Self.ipv6(octets.prefix(16)), mask: Self.ipv6(octets.suffix(16)))
 
         default:
             throw ISO.`8824`.`1`.Error.invalidASN1Object(
@@ -73,26 +66,26 @@ extension IETF.RFC.`5280`.NameConstraints.IPAddress {
 
         case .v6:
             guard address.count == 16 else { return false }
-            do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
-                return self.contains(try IETF.RFC.`4291`.IPv6.Address(binary: Self.byteDomain(address)))
-            } catch {
-                return false
-            }
+            return self.contains(Self.ipv6(address))
         }
     }
 
     private static func ipv4(_ octets: ArraySlice<UInt8>) -> IETF.RFC.`791`.IPv4.Address {
-        let first = octets.startIndex
-        return IETF.RFC.`791`.IPv4.Address(
-            Byte(octets[first]),
-            Byte(octets[first + 1]),
-            Byte(octets[first + 2]),
-            Byte(octets[first + 3])
-        )
+        IETF.RFC.`791`.IPv4.Address(rawValue: octets.reduce(0) { $0 << 8 | UInt32($1) })
     }
 
-    private static func byteDomain(_ octets: ArraySlice<UInt8>) -> some Swift.Collection<Byte> {
-        octets.lazy.map { Byte($0) }
+    private static func ipv6(_ octets: ArraySlice<UInt8>) -> IETF.RFC.`4291`.IPv6.Address {
+        let bits = octets.reduce(UInt128(0)) { $0 << 8 | UInt128($1) }
+        return IETF.RFC.`4291`.IPv6.Address(
+            UInt16(truncatingIfNeeded: bits >> 112),
+            UInt16(truncatingIfNeeded: bits >> 96),
+            UInt16(truncatingIfNeeded: bits >> 80),
+            UInt16(truncatingIfNeeded: bits >> 64),
+            UInt16(truncatingIfNeeded: bits >> 48),
+            UInt16(truncatingIfNeeded: bits >> 32),
+            UInt16(truncatingIfNeeded: bits >> 16),
+            UInt16(truncatingIfNeeded: bits)
+        )
     }
 
     public var isCIDRConformant: Bool {

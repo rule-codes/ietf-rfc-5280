@@ -81,3 +81,15 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
         }
     }
 }
+
+extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
+    @Test
+    func `A serial number has 1 to 20 octets and is positive`() {
+        typealias SerialNumber = IETF.RFC.`5280`.Certificate.SerialNumber
+        #expect(!SerialNumber(bytes: []).isRFC5280Conformant)
+        #expect(!SerialNumber(bytes: [0x80]).isRFC5280Conformant)
+        #expect(!SerialNumber(bytes: [0x00]).isRFC5280Conformant)
+        #expect(SerialNumber(bytes: ArraySlice(repeating: 0x7F, count: 20)).isRFC5280Conformant)
+        #expect(!SerialNumber(bytes: ArraySlice(repeating: 0x7F, count: 21)).isRFC5280Conformant)
+    }
+}

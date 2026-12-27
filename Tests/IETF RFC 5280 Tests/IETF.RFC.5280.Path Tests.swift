@@ -710,4 +710,59 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         )
         #expect(try failure(under: constraints, subject: try name("a"), alternatives: hosts) == .nameComparisons(certificate: 1))
     }
+
+    @Test(arguments: [(512, 512), (nil, 1_024), (512, 513), (1_025, nil)] as [(Int?, Int?)])
+    func `A certificate may take 1048576 comparisons and not one more`(permitted: Int?, excluded: Int?) throws {
+        let host: IETF.RFC.`5280`.GeneralName = .dNSName("a.example")
+        let address = IETF.RFC.`5280`.GeneralSubtree(base: .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [10, 0, 0, 0, 255, 0, 0, 0])))
+        let constraints = IETF.RFC.`5280`.NameConstraints(
+            permittedSubtrees: permitted.map { Array(repeating: address, count: $0) },
+            excludedSubtrees: excluded.map { Array(repeating: address, count: $0) }
+        )
+        let found = try failure(under: constraints, subject: try name("a"), alternatives: Array(repeating: host, count: 1_023))
+        #expect(found == ((permitted ?? 0) + (excluded ?? 0) > 1_024 ? .nameComparisons(certificate: 1) : nil))
+    }
+}
+
+extension `IETF.RFC.5280.Path Tests`.Test.Unit {
+    @Test
+    func `Every recognized extension is read when it is critical`() throws {
+        for identifier in IETF.RFC.`5280`.Path.recognizedExtensions {
+            let chain = IETF.RFC.`5280`.Path([
+                try changed(Fixture.ca1) { tbs throws(ISO.`8824`.`1`.Error) in
+                    tbs.extensions = [IETF.RFC.`5280`.Extension(extnID: identifier, critical: true, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00]))]
+                }
+            ])
+            let found = failure(of: chain, from: try testAnchor(), at: try time(2027, 1, 1))
+            guard case .malformedExtension(certificate: 0, _) = found else {
+                Issue.record("\(identifier): \(String(describing: found))")
+                continue
+            }
+        }
+    }
+
+    @Test
+    func `A noncritical extension that the path needs is refused when it cannot be read`() throws {
+        let chain = IETF.RFC.`5280`.Path([
+            try changed(Fixture.ca1) { tbs throws(ISO.`8824`.`1`.Error) in
+                tbs.extensions = [
+                    IETF.RFC.`5280`.Extension(
+                        extnID: IETF.RFC.`5280`.Extension.ID.certificatePolicies,
+                        critical: false,
+                        extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00])
+                    )
+                ]
+            }
+        ])
+        let found = failure(of: chain, from: try testAnchor(), at: try time(2027, 1, 1))
+        guard case .malformedExtension(certificate: 0, _) = found else {
+            Issue.record("\(String(describing: found))")
+            return
+        }
+    }
+
+    @Test
+    func `A certificate without a name breaks no name constraint`() throws {
+        #expect(try failure(under: permitted(.dNSName("example.com")), subject: IETF.RFC.`5280`.Name([])) == nil)
+    }
 }

@@ -16,20 +16,7 @@ extension IETF.RFC.`5280` {
 
 extension IETF.RFC.`5280`.Attribute: Hashable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        guard lhs.type == rhs.type, lhs.values.count == rhs.values.count else { return false }
-        var remaining: [ISO.`8825`.`1`.`Any`: Int] = [:]
-        for value in lhs.values {
-            remaining[value, default: 0] += 1
-        }
-        for value in rhs.values {
-            guard let count = remaining[value] else { return false }
-            if count == 1 {
-                remaining.removeValue(forKey: value)
-            } else {
-                remaining[value] = count - 1
-            }
-        }
-        return remaining.isEmpty
+        lhs.type == rhs.type && lhs.values.isPermutation(of: rhs.values)
     }
 
     public func hash(into hasher: inout Hasher) {

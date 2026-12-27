@@ -10,7 +10,7 @@ extension IETF.RFC.`5280`.Path.Policy {
         private var policyMapping: Cardinal
 
         init(_ policy: IETF.RFC.`5280`.Path.Policy, length: Cardinal) {
-            let unconstrained = length + .one
+            let unconstrained = length.add.saturating(.one)
             self.acceptable = policy.acceptable
             self.graph = IETF.RFC.`5280`.Path.Policy.Graph()
             self.explicitPolicy = policy.requiresExplicitPolicy ? .zero : unconstrained
@@ -33,7 +33,7 @@ extension IETF.RFC.`5280`.Path.Policy.State {
         } else {
             self.graph = nil
         }
-        if self.graph?.isEmpty ?? false {
+        if self.graph?.isEmpty == true {
             self.graph = nil
         }
         guard self.explicitPolicy > .zero || self.graph != nil else {
@@ -61,7 +61,7 @@ extension IETF.RFC.`5280`.Path.Policy.State {
                 equivalents[mapping.issuerDomainPolicy, default: []].insert(mapping.subjectDomainPolicy)
             }
             self.graph?.map(equivalents, permitted: self.policyMapping > .zero)
-            if self.graph?.isEmpty ?? false {
+            if self.graph?.isEmpty == true {
                 self.graph = nil
             }
         }

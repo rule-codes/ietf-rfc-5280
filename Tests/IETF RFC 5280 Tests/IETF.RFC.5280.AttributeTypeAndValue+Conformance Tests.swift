@@ -23,3 +23,18 @@ struct `IETF.RFC.5280.AttributeTypeAndValue+Conformance Tests` {
         #expect(IETF.RFC.`5280`.AttributeTypeAndValue.characterLimit(for: ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.name) == 1...32768)
     }
 }
+
+extension `IETF.RFC.5280.AttributeTypeAndValue+Conformance Tests` {
+    @Test
+    func `A Teletex string counts by its octets and an attribute without a limit always conforms`() throws {
+        func locality(_ count: Int) throws -> IETF.RFC.`5280`.AttributeTypeAndValue {
+            let text = ISO.`8824`.`1`.TeletexString(contentBytes: ArraySlice(repeating: 0x41, count: count))
+            return try Sample.attribute(ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.localityName, text)
+        }
+        #expect(try locality(128).isRFC5280Conformant)
+        #expect(try !locality(129).isRFC5280Conformant)
+        #expect(try !locality(0).isRFC5280Conformant)
+        #expect(try Sample.attribute([1, 2, 3], ISO.`8824`.`1`.Null()).isRFC5280Conformant)
+        #expect(try !Sample.attribute(ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.localityName, ISO.`8824`.`1`.Null()).isRFC5280Conformant)
+    }
+}

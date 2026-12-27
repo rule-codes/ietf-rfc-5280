@@ -153,3 +153,13 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
         #expect(v6.ipv4Address == nil)
     }
 }
+
+extension `IETF.RFC.5280.GeneralName Tests`.Test.`Edge Case` {
+    @Test
+    func `Only the name of its own form has a wildcard parent or an address`() {
+        let address: IETF.RFC.`5280`.GeneralName = .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 1]))
+        #expect(address.wildcardParent == nil)
+        #expect(IETF.RFC.`5280`.GeneralName.dNSName("*.example.com").ipv6Address == nil)
+        #expect(IETF.RFC.`5280`.GeneralName.dNSName("*.example.com").ipv4Address == nil)
+    }
+}

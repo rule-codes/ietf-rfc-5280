@@ -116,3 +116,19 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.`Edge Case` {
         #expect(!IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.`1`.IA5String("Notice")).isRFC5280Conformant)
     }
 }
+
+extension `IETF.RFC.5280.DisplayText Tests`.Test.Unit {
+    @Test
+    func `A visible and a two-octet string conform by their characters`() throws {
+        let visible = IETF.RFC.`5280`.DisplayText.visibleString(ISO.`8824`.`1`.VisibleString("notice"))
+        #expect(visible.isRFC5280Conformant)
+        #expect(!IETF.RFC.`5280`.DisplayText.visibleString("").isRFC5280Conformant)
+        #expect(!IETF.RFC.`5280`.DisplayText.visibleString(try ISO.`8824`.`1`.VisibleString(String(repeating: "a", count: 201))).isRFC5280Conformant)
+        let bmp = IETF.RFC.`5280`.DisplayText.bmpString(ISO.`8824`.`1`.BMPString(contentBytes: [0x00, 0x41]))
+        #expect(bmp.isRFC5280Conformant)
+        #expect(try derBytes(of: bmp) == [0x1E, 0x02, 0x00, 0x41])
+        #expect(try IETF.RFC.`5280`.DisplayText(derEncoded: [0x1E, 0x02, 0x00, 0x41]) == bmp)
+        #expect(!IETF.RFC.`5280`.DisplayText.bmpString(ISO.`8824`.`1`.BMPString(contentBytes: [0x00, 0x41, 0x00])).isRFC5280Conformant)
+        #expect(!IETF.RFC.`5280`.DisplayText.bmpString(ISO.`8824`.`1`.BMPString(contentBytes: [0x00, 0x07])).isRFC5280Conformant)
+    }
+}

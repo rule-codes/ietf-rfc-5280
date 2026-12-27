@@ -174,3 +174,30 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         #expect(try omitted.fullName(certificateIssuer: issuer) == nil)
     }
 }
+
+extension `IETF.RFC.5280.Name+Matching Tests` {
+    @Test
+    func `Names without a mailbox or a readable URI match by their bytes`() throws {
+        func other(_ type: ISO.`8824`.`1`.ObjectIdentifier, _ value: some ISO.`8825`.`1`.DER.Serializable) throws -> IETF.RFC.`5280`.GeneralName {
+            .otherName(IETF.RFC.`5280`.OtherName(typeID: type, value: try ISO.`8825`.`1`.`Any`(erasing: value)))
+        }
+        #expect(try other([1, 2, 3], ISO.`8824`.`1`.UTF8String("a")).matches(other([1, 2, 3], ISO.`8824`.`1`.UTF8String("a"))))
+        #expect(try !other([1, 2, 3], ISO.`8824`.`1`.UTF8String("a")).matches(other([1, 2, 3], ISO.`8824`.`1`.UTF8String("A"))))
+        #expect(try !other([1, 2, 3], ISO.`8824`.`1`.UTF8String("a")).matches(other([1, 2, 4], ISO.`8824`.`1`.UTF8String("a"))))
+        let mailbox = IETF.RFC.`5280`.OtherName.smtpUTF8Mailbox
+        #expect(try other(mailbox, ISO.`8824`.`1`.UTF8String("é@EXAMPLE.com")).matches(other(mailbox, ISO.`8824`.`1`.UTF8String("é@example.com"))))
+        #expect(try !other(mailbox, ISO.`8824`.`1`.Null()).matches(other(mailbox, ISO.`8824`.`1`.UTF8String("a"))))
+        #expect(IETF.RFC.`5280`.GeneralName.rfc822Name("host").matches(.rfc822Name("host")))
+        #expect(!IETF.RFC.`5280`.GeneralName.rfc822Name("host").matches(.rfc822Name("HOST")))
+        #expect(!IETF.RFC.`5280`.GeneralName.uniformResourceIdentifier("http://[").matches(.uniformResourceIdentifier("http://a/")))
+    }
+
+    @Test
+    func `A mail address outside ASCII compares without case and keeps its spaces`() throws {
+        func mail(_ text: String) throws -> IETF.RFC.`5280`.AttributeTypeAndValue {
+            try Sample.attribute(ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.emailAddress, ISO.`8824`.`1`.UTF8String(text))
+        }
+        #expect(try mail("É@example.com").matches(mail("é@EXAMPLE.com")))
+        #expect(try !mail("é  b@example.com").matches(mail("é b@example.com")))
+    }
+}

@@ -31,11 +31,11 @@ extension IETF.RFC.`5280`.DirectoryString {
 
         case .bmpString(let string):
             guard string.bytes.count.isMultiple(of: 2) else { return nil }
-            return String(decoding: Self.units(of: string.bytes, as: UInt16.self), as: UTF16.self)
+            return String(decoding: Self.units16(of: string.bytes), as: UTF16.self)
 
         case .universalString(let string):
             guard string.bytes.count.isMultiple(of: 4) else { return nil }
-            return String(decoding: Self.units(of: string.bytes, as: UInt32.self), as: UTF32.self)
+            return String(decoding: Self.units32(of: string.bytes), as: UTF32.self)
 
         case .teletexString:
             return nil
@@ -46,11 +46,24 @@ extension IETF.RFC.`5280`.DirectoryString {
         Array((self.text ?? "").unicodeScalars)
     }
 
-    private static func units<Unit: FixedWidthInteger>(of bytes: ArraySlice<UInt8>, as _: Unit.Type) -> [Unit] {
-        let width = Unit.bitWidth / 8
-        return stride(from: bytes.startIndex, to: bytes.endIndex, by: width).map { start in
-            bytes[start..<(start + width)].reduce(0) { $0 << 8 | Unit($1) }
+    private static func units16(of bytes: ArraySlice<UInt8>) -> [UInt16] {
+        var units: [UInt16] = []
+        units.reserveCapacity(bytes.count / 2)
+        var octets = bytes.makeIterator()
+        while let high = octets.next(), let low = octets.next() {
+            units.append(UInt16(high) << 8 | UInt16(low))
         }
+        return units
+    }
+
+    private static func units32(of bytes: ArraySlice<UInt8>) -> [UInt32] {
+        var units: [UInt32] = []
+        units.reserveCapacity(bytes.count / 4)
+        var octets = bytes.makeIterator()
+        while let first = octets.next(), let second = octets.next(), let third = octets.next(), let fourth = octets.next() {
+            units.append(UInt32(first) << 24 | UInt32(second) << 16 | UInt32(third) << 8 | UInt32(fourth))
+        }
+        return units
     }
 }
 

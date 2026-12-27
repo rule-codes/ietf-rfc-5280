@@ -15,11 +15,11 @@ extension IETF.RFC.`5280`.SubjectKeyIdentifier {
         guard hash.count == 20 else {
             throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "A SHA-1 hash has 20 octets; got \(hash.count)")
         }
-        var identifier = hash
-        if method == .truncatedSHA1 {
-            identifier = Array(hash.suffix(8))
-            identifier[0] = 0x40 | (identifier[0] & 0x0F)
-        }
+        let identifier =
+            switch method {
+            case .sha1: hash
+            case .truncatedSHA1: hash.suffix(8).enumerated().map { $0.offset == 0 ? 0x40 | ($0.element & 0x0F) : $0.element }
+            }
         self.init(keyIdentifier: ISO.`8824`.`1`.OctetString(contentBytes: ArraySlice(identifier)))
     }
 }

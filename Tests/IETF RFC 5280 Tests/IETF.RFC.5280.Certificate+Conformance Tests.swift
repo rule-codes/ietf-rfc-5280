@@ -161,3 +161,125 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(policies.map(\.policyIdentifier) == [[2, 16, 840, 1, 101, 3, 2, 1, 48, 9]])
     }
 }
+
+extension `IETF.RFC.5280.Certificate+Conformance Tests` {
+    private func signed(
+        _ tbs: IETF.RFC.`5280`.TBSCertificate,
+        by algorithm: IETF.RFC.`5280`.AlgorithmIdentifier = Sample.algorithm,
+        bytes: [UInt8] = []
+    ) throws -> IETF.RFC.`5280`.Certificate {
+        IETF.RFC.`5280`.Certificate(
+            tbsCertificate: tbs,
+            signatureAlgorithm: algorithm,
+            signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x00]),
+            tbsCertificateBytes: bytes
+        )
+    }
+
+    @Test
+    func `A certificate states one signature algorithm and holds the bytes of its values`() throws {
+        let tbs = try Sample.certificate([Sample.authorityKey()])
+        let bytes = try derBytes(of: tbs)
+        #expect(try signed(tbs, bytes: bytes).isRFC5280Conformant)
+        #expect(try !signed(tbs, by: IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 2, 3]), bytes: bytes).isRFC5280Conformant)
+        #expect(try !signed(tbs, bytes: bytes.dropLast()).isRFC5280Conformant)
+        let unwritable = try Sample.certificate([Sample.authorityKey()], subject: IETF.RFC.`5280`.Name([IETF.RFC.`5280`.RelativeDistinguishedName([])]))
+        #expect(try !signed(unwritable, bytes: bytes).isRFC5280Conformant)
+    }
+
+    @Test
+    func `Both times are in the form of their year`() throws {
+        let general = IETF.RFC.`5280`.Time.generalTime(
+            try ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0)
+        )
+        var first = try Sample.certificate([Sample.authorityKey()])
+        first.validity.notBefore = general
+        #expect(!first.isRFC5280Conformant)
+        var last = try Sample.certificate([Sample.authorityKey()])
+        last.validity.notAfter = general
+        #expect(!last.isRFC5280Conformant)
+    }
+
+    @Test
+    func `An extension that cannot be read does not conform`() throws {
+        for identifier in IETF.RFC.`5280`.Path.recognizedExtensions + [
+            IETF.RFC.`5280`.Extension.ID.subjectDirectoryAttributes, IETF.RFC.`5280`.Extension.ID.subjectInformationAccess,
+        ] {
+            let broken = IETF.RFC.`5280`.Extension(extnID: identifier, critical: false, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00]))
+            let others = identifier == IETF.RFC.`5280`.Extension.ID.authorityKeyIdentifier ? [] : [try Sample.authorityKey()]
+            #expect(try !Sample.certificate(others + [broken]).isRFC5280Conformant, "\(identifier)")
+        }
+        let unknown = IETF.RFC.`5280`.Extension(extnID: [1, 2, 3], critical: false, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00]))
+        #expect(try Sample.certificate([Sample.authorityKey(), unknown]).isRFC5280Conformant)
+    }
+
+    @Test
+    func `A path length needs keyCertSign, and a certificate authority without keyUsage critical constraints`() throws {
+        let keys = [try Sample.authorityKey(), try Sample.subjectKey()]
+        let length = try IETF.RFC.`5280`.BasicConstraints(isCA: true, pathLenConstraint: 0).makeExtension()
+        #expect(try !Sample.certificate(keys + [length]).isRFC5280Conformant)
+        #expect(try !Sample.certificate(keys + [length, Sample.usage(\.cRLSign)]).isRFC5280Conformant)
+        let authority = IETF.RFC.`5280`.BasicConstraints(isCA: true)
+        #expect(try Sample.certificate(keys + [authority.makeExtension()]).isRFC5280Conformant)
+        #expect(try !Sample.certificate(keys + [authority.makeExtension(criticality: .noncritical)]).isRFC5280Conformant)
+        #expect(try Sample.certificate(keys + [Sample.usage(\.cRLSign), authority.makeExtension(criticality: .noncritical)]).isRFC5280Conformant)
+    }
+
+    @Test
+    func `An issuer of CRLs has a subject`() throws {
+        let names = try IETF.RFC.`5280`.SubjectAlternativeName([Sample.dns("example.com")]).makeExtension(criticality: .critical)
+        let found = try Sample.certificate([Sample.authorityKey(), names, Sample.usage(\.cRLSign)], subject: IETF.RFC.`5280`.Name([]))
+        #expect(!found.isRFC5280Conformant)
+        let signer = try Sample.certificate([Sample.authorityKey(), names, Sample.usage(\.digitalSignature)], subject: IETF.RFC.`5280`.Name([]))
+        #expect(signer.isRFC5280Conformant)
+    }
+
+    @Test
+    func `Extensions that conform and extensions that do not`() throws {
+        let policy = IETF.RFC.`5280`.PolicyInformation(policyIdentifier: [1, 2, 3])
+        let mapping = IETF.RFC.`5280`.PolicyMappings.Mapping(issuerDomainPolicy: [1, 2, 3], subjectDomainPolicy: [1, 2, 4])
+        let any = IETF.RFC.`5280`.PolicyMappings.Mapping(issuerDomainPolicy: IETF.RFC.`5280`.PolicyInformation.ID.anyPolicy, subjectDomainPolicy: [1, 2, 4])
+        let attributes = IETF.RFC.`5280`.SubjectDirectoryAttributes([
+            IETF.RFC.`5280`.Attribute(type: [2, 5, 4, 6], values: [try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("NL"))])
+        ])
+        let point = IETF.RFC.`5280`.DistributionPoint(distributionPoint: .fullName([try Sample.uri("http://example.com/crl")]))
+        let relative = IETF.RFC.`5280`.DistributionPoint(
+            distributionPoint: .nameRelativeToCRLIssuer(try #require(Sample.name("a").rdnSequence.first))
+        )
+        let access = IETF.RFC.`5280`.AuthorityInformationAccess([
+            IETF.RFC.`5280`.AccessDescription(accessMethod: IETF.RFC.`5280`.AccessDescription.ID.ocsp, accessLocation: try Sample.uri("http://example.com/ocsp"))
+        ])
+        let conforming = [
+            try IETF.RFC.`5280`.CertificatePolicies([policy]).makeExtension(),
+            try IETF.RFC.`5280`.PolicyMappings([mapping]).makeExtension(),
+            try IETF.RFC.`5280`.SubjectAlternativeName([Sample.dns("example.com")]).makeExtension(),
+            try IETF.RFC.`5280`.IssuerAlternativeName([Sample.dns("example.com")]).makeExtension(),
+            try attributes.makeExtension(),
+            try IETF.RFC.`5280`.PolicyConstraints(requireExplicitPolicy: 0).makeExtension(criticality: .critical),
+            try IETF.RFC.`5280`.ExtendedKeyUsage([IETF.RFC.`5280`.ExtendedKeyUsage.ID.serverAuth]).makeExtension(),
+            try IETF.RFC.`5280`.InhibitAnyPolicy(skipCerts: 0).makeExtension(criticality: .critical),
+            try IETF.RFC.`5280`.FreshestCRL([point]).makeExtension(),
+            try access.makeExtension(),
+        ]
+        for found in conforming {
+            #expect(try Sample.certificate([Sample.authorityKey(), found]).isRFC5280Conformant, "\(found.extnID)")
+        }
+        let others = [
+            try IETF.RFC.`5280`.CertificatePolicies([policy, policy]).makeExtension(),
+            try IETF.RFC.`5280`.PolicyMappings([any]).makeExtension(),
+            try IETF.RFC.`5280`.SubjectAlternativeName([Sample.dns("")]).makeExtension(),
+            try IETF.RFC.`5280`.IssuerAlternativeName([Sample.dns("")]).makeExtension(),
+            try attributes.makeExtension(criticality: .critical),
+            try IETF.RFC.`5280`.CRLDistributionPoints([relative]).makeExtension(),
+            try IETF.RFC.`5280`.FreshestCRL([relative]).makeExtension(),
+            try IETF.RFC.`5280`.FreshestCRL([point]).makeExtension(criticality: .critical),
+            try access.makeExtension(criticality: .critical),
+        ]
+        for found in others {
+            #expect(try !Sample.certificate([Sample.authorityKey(), found]).isRFC5280Conformant, "\(found.extnID)")
+        }
+        var critical = try Sample.authorityKey()
+        critical.critical = true
+        #expect(try !Sample.certificate([critical]).isRFC5280Conformant)
+    }
+}

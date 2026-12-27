@@ -28,3 +28,31 @@ struct `IETF.RFC.5280.CertificateList+Conformance Tests` {
         #expect(!empty.isRFC5280Conformant)
     }
 }
+
+extension `IETF.RFC.5280.CertificateList+Conformance Tests` {
+    @Test
+    func `A CRL holds the bytes of its values`() throws {
+        let tbs = IETF.RFC.`5280`.TBSCertList(
+            version: .v2,
+            signature: Sample.algorithm,
+            issuer: try Sample.name("Issuer"),
+            thisUpdate: try Sample.time(2026),
+            nextUpdate: try Sample.time(2027),
+            crlExtensions: [try Sample.authorityKey(), try IETF.RFC.`5280`.CRLNumber(UInt64(1)).makeExtension()]
+        )
+        func signed(_ tbs: IETF.RFC.`5280`.TBSCertList, bytes: [UInt8]) throws -> IETF.RFC.`5280`.CertificateList {
+            IETF.RFC.`5280`.CertificateList(
+                tbsCertList: tbs,
+                signatureAlgorithm: Sample.algorithm,
+                signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x00]),
+                tbsCertListBytes: bytes
+            )
+        }
+        let bytes = try derBytes(of: tbs)
+        #expect(try signed(tbs, bytes: bytes).isRFC5280Conformant)
+        #expect(try !signed(tbs, bytes: bytes.dropLast()).isRFC5280Conformant)
+        var unwritable = tbs
+        unwritable.issuer = IETF.RFC.`5280`.Name([IETF.RFC.`5280`.RelativeDistinguishedName([])])
+        #expect(try !signed(unwritable, bytes: bytes).isRFC5280Conformant)
+    }
+}

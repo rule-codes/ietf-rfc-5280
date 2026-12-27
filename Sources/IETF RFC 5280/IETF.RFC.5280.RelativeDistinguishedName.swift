@@ -13,20 +13,7 @@ extension IETF.RFC.`5280` {
 
 extension IETF.RFC.`5280`.RelativeDistinguishedName: Hashable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        guard lhs.attributes.count == rhs.attributes.count else { return false }
-        var remaining: [IETF.RFC.`5280`.AttributeTypeAndValue: Int] = [:]
-        for attribute in lhs.attributes {
-            remaining[attribute, default: 0] += 1
-        }
-        for attribute in rhs.attributes {
-            guard let count = remaining[attribute] else { return false }
-            if count == 1 {
-                remaining.removeValue(forKey: attribute)
-            } else {
-                remaining[attribute] = count - 1
-            }
-        }
-        return remaining.isEmpty
+        lhs.attributes.isPermutation(of: rhs.attributes)
     }
 
     public func hash(into hasher: inout Hasher) {

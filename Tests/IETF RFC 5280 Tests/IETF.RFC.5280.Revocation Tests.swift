@@ -348,3 +348,162 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Integration {
         #expect((found == nil) == test.isValid, "\(String(describing: found))")
     }
 }
+
+extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
+    private static let unreadable = ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00])
+
+    private static func broken(_ identifier: ISO.`8824`.`1`.ObjectIdentifier) -> IETF.RFC.`5280`.Extension {
+        IETF.RFC.`5280`.Extension(extnID: identifier, critical: false, extnValue: Self.unreadable)
+    }
+
+    private static func certificate(
+        _ extensions: [IETF.RFC.`5280`.Extension],
+        version: IETF.RFC.`5280`.Certificate.Version = .v3
+    ) throws -> IETF.RFC.`5280`.Certificate {
+        var tbs = try Sample.certificate(extensions)
+        tbs.version = version
+        return try IETF.RFC.`5280`.Certificate(
+            tbsCertificate: tbs,
+            signatureAlgorithm: Sample.algorithm,
+            signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x00])
+        )
+    }
+
+    @Test
+    func `A CRL without a next update is never current`() throws {
+        var tbs = try sample().tbsCertList
+        #expect(try sample().isCurrent(at: Sample.time(2027)))
+        tbs.nextUpdate = nil
+        let list = try IETF.RFC.`5280`.CertificateList(
+            tbsCertList: tbs,
+            signatureAlgorithm: Sample.algorithm,
+            signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x00])
+        )
+        #expect(try !list.isCurrent(at: Sample.time(2020)))
+    }
+
+    @Test
+    func `The scope of a CRL is the certificates and the distribution point it states`() throws {
+        let authority = try Self.certificate([IETF.RFC.`5280`.BasicConstraints(isCA: true).makeExtension()])
+        let users = try sample([IETF.RFC.`5280`.IssuingDistributionPoint(onlyContainsUserCerts: true).makeExtension()])
+        #expect(users.reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint()) == .all)
+        #expect(users.reasons(for: authority, in: IETF.RFC.`5280`.DistributionPoint()) == nil)
+        let authorities = try sample([IETF.RFC.`5280`.IssuingDistributionPoint(onlyContainsCACerts: true).makeExtension()])
+        #expect(authorities.reasons(for: authority, in: IETF.RFC.`5280`.DistributionPoint()) == .all)
+        let attributes = try sample([IETF.RFC.`5280`.IssuingDistributionPoint(onlyContainsAttributeCerts: true).makeExtension()])
+        #expect(attributes.reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint()) == nil)
+        let unreadable = try sample([Self.broken(IETF.RFC.`5280`.Extension.ID.issuingDistributionPoint)])
+        #expect(unreadable.reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint()) == nil)
+
+        let location = IETF.RFC.`5280`.DistributionPoint.Name.fullName([.uniformResourceIdentifier("http://example.com/a")])
+        let other = IETF.RFC.`5280`.DistributionPoint.Name.fullName([.uniformResourceIdentifier("http://example.com/b")])
+        let named = try sample([IETF.RFC.`5280`.IssuingDistributionPoint(distributionPoint: location).makeExtension()])
+        #expect(named.reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint(distributionPoint: location)) == .all)
+        #expect(named.reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint(distributionPoint: other)) == nil)
+        #expect(named.reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint()) == nil)
+    }
+
+    @Test
+    func `A point without a location is named by its CRL issuer, and one relative to two issuers has no name`() throws {
+        let issuer = IETF.RFC.`5280`.GeneralName.directoryName(try Sample.name("Issuer"))
+        let indirect = try sample([
+            IETF.RFC.`5280`.IssuingDistributionPoint(distributionPoint: .fullName([issuer]), indirectCRL: true).makeExtension()
+        ])
+        #expect(indirect.reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint(cRLIssuer: [issuer])) == .all)
+        #expect(try sample().reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint(cRLIssuer: [issuer])) == nil)
+        let relative = IETF.RFC.`5280`.DistributionPoint(
+            distributionPoint: .nameRelativeToCRLIssuer(try #require(Sample.name("a").rdnSequence.first)),
+            cRLIssuer: [issuer, .directoryName(try Sample.name("Other"))]
+        )
+        #expect(indirect.reasons(for: try leaf(), in: relative) == nil)
+    }
+
+    @Test
+    func `A CRL is processable when each of its extensions can be read and stands once`() throws {
+        let names = IETF.RFC.`5280`.IssuerAlternativeName([.dNSName("example.com")])
+        let access = IETF.RFC.`5280`.AuthorityInformationAccess([
+            IETF.RFC.`5280`.AccessDescription(accessMethod: IETF.RFC.`5280`.AccessDescription.ID.caIssuers, accessLocation: .dNSName("example.com"))
+        ])
+        let invalidity = IETF.RFC.`5280`.InvalidityDate(
+            date: try ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0)
+        )
+        func revoked(_ extensions: [IETF.RFC.`5280`.Extension]) throws -> IETF.RFC.`5280`.TBSCertList.RevokedCertificate {
+            var entry = try entry(1)
+            entry.crlEntryExtensions = extensions
+            return entry
+        }
+        #expect(try sample([names.makeExtension(), access.makeExtension()], entries: [revoked([invalidity.makeExtension()])]).isProcessable)
+        #expect(try !sample([number(1), number(1)]).isProcessable)
+        typealias ID = IETF.RFC.`5280`.Extension.ID
+        for identifier in [
+            ID.authorityKeyIdentifier, ID.cRLNumber, ID.deltaCRLIndicator, ID.issuingDistributionPoint,
+            ID.issuerAlternativeName, ID.freshestCRL, ID.authorityInformationAccess,
+        ] {
+            #expect(try !sample([Self.broken(identifier)]).isProcessable, "\(identifier)")
+        }
+        for identifier in [ID.reasonCode, ID.invalidityDate, ID.certificateIssuer] {
+            #expect(try !sample(entries: [revoked([Self.broken(identifier)])]).isProcessable, "\(identifier)")
+        }
+        let reason = try IETF.RFC.`5280`.CRLReason.superseded.makeExtension()
+        #expect(try !sample(entries: [revoked([reason, reason])]).isProcessable)
+        let unknown = IETF.RFC.`5280`.Extension(extnID: [1, 2, 3], critical: false, extnValue: Self.unreadable)
+        #expect(try sample([unknown], entries: [revoked([unknown])]).isProcessable)
+        var critical = unknown
+        critical.critical = true
+        #expect(try !sample(entries: [revoked([critical])]).isProcessable)
+    }
+
+    @Test
+    func `Only an indirect CRL names a certificate issuer in an entry`() throws {
+        let entries = [try entry(1, issuer: "Other")]
+        #expect(try !sample(entries: entries).isProcessable)
+        #expect(try sample([IETF.RFC.`5280`.IssuingDistributionPoint(indirectCRL: true).makeExtension()], entries: entries).isProcessable)
+    }
+
+    @Test
+    func `A delta CRL without a number or with an unreadable one does not combine`() throws {
+        let complete = try sample([number(5)])
+        #expect(try complete.isCombinable(withDelta: sample([number(6), base(5)])))
+        #expect(try !complete.isCombinable(withDelta: sample([base(5)])))
+        #expect(try !sample().isCombinable(withDelta: sample([number(6), base(5)])))
+        #expect(try !complete.isCombinable(withDelta: sample([number(6), Self.broken(IETF.RFC.`5280`.Extension.ID.deltaCRLIndicator)])))
+        #expect(try !complete.isCombinable(withDelta: sample([number(6), base(5), Sample.authorityKey()])))
+    }
+
+    @Test
+    func `An unreadable extension of a certificate permits nothing`() throws {
+        #expect(try Self.certificate([], version: .v1).permitsRevocationListSigning)
+        #expect(try !Self.certificate([]).permitsRevocationListSigning)
+        #expect(try !Self.certificate([Self.broken(IETF.RFC.`5280`.Extension.ID.keyUsage)]).permitsRevocationListSigning)
+        #expect(try !Self.certificate([Self.broken(IETF.RFC.`5280`.Extension.ID.cRLDistributionPoints)]).namesItselfAsIssuerOfItsList)
+        #expect(try !Self.certificate([]).namesItselfAsIssuerOfItsList)
+    }
+
+    @Test
+    func `One CRL for all reasons decides, and unreadable distribution points or ignored deltas leave it`() throws {
+        let anchor = IETF.RFC.`5280`.TrustAnchor(
+            name: try Sample.name("Issuer"),
+            subjectPublicKeyInfo: try leaf().tbsCertificate.subjectPublicKeyInfo
+        )
+        func status(
+            _ certificate: IETF.RFC.`5280`.Certificate,
+            _ lists: [IETF.RFC.`5280`.CertificateList],
+            _ deltas: IETF.RFC.`5280`.Revocation.Deltas = .applied
+        ) throws -> IETF.RFC.`5280`.Revocation.Status {
+            IETF.RFC.`5280`.Revocation(lists: lists, deltas: deltas).status(
+                of: certificate,
+                from: anchor,
+                at: try Sample.time(2027),
+                verifying: { _, _ in true },
+                verifyingList: { _, _ in true }
+            )
+        }
+        let complete = try sample([number(5)])
+        #expect(try status(leaf(), [complete]) == .unrevoked)
+        #expect(try status(leaf(), []) == .undetermined)
+        #expect(try status(Self.certificate([Self.broken(IETF.RFC.`5280`.Extension.ID.cRLDistributionPoints)]), [complete]) == .undetermined)
+        let delta = try sample([number(6), base(5)], entries: [entry(5, reason: .keyCompromise)])
+        #expect(try status(leaf(), [complete, delta]) == .revoked(.keyCompromise))
+        #expect(try status(leaf(), [complete, delta], .ignored) == .unrevoked)
+    }
+}

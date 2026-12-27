@@ -85,3 +85,22 @@ extension `IETF.RFC.5280.Certificate+Purpose Tests` {
         #expect(try !certificate(purposes: nil, usage: commitment).permits(ID.serverAuth))
     }
 }
+
+extension `IETF.RFC.5280.Certificate+Purpose Tests` {
+    @Test
+    func `Mail protection takes each of its four key usages, and another purpose any`() throws {
+        func certificate(_ bit: WritableKeyPath<IETF.RFC.`5280`.KeyUsage, Bool>) throws -> IETF.RFC.`5280`.Certificate {
+            try IETF.RFC.`5280`.Certificate(
+                tbsCertificate: try Sample.certificate([try Sample.usage(bit)]),
+                signatureAlgorithm: Sample.algorithm,
+                signatureValue: try ISO.`8824`.`1`.BitString(bytes: [0x00])
+            )
+        }
+        let mail = IETF.RFC.`5280`.ExtendedKeyUsage.ID.emailProtection
+        for bit: WritableKeyPath<IETF.RFC.`5280`.KeyUsage, Bool> in [\.digitalSignature, \.nonRepudiation, \.keyEncipherment, \.keyAgreement] {
+            #expect(try certificate(bit).permits(mail))
+        }
+        #expect(try !certificate(\.cRLSign).permits(mail))
+        #expect(try certificate(\.cRLSign).permits([1, 2, 3]))
+    }
+}

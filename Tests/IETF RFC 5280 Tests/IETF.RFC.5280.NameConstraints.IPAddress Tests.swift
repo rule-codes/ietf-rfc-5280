@@ -173,3 +173,30 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
         #expect(!range.contains([10, 0, 0, 1, 0]))
     }
 }
+
+extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.`Edge Case` {
+    @Test
+    func `A range holds no address of the other version`() throws {
+        let four = try IETF.RFC.`5280`.NameConstraints.IPAddress(constraint: ISO.`8824`.`1`.OctetString(contentBytes: [0, 0, 0, 0, 0, 0, 0, 0]))
+        let six = try IETF.RFC.`5280`.NameConstraints.IPAddress(constraint: ISO.`8824`.`1`.OctetString(contentBytes: ArraySlice(repeating: 0, count: 32)))
+        #expect(four.contains(.loopback as IETF.RFC.`791`.IPv4.Address))
+        #expect(!four.contains(.loopback as IETF.RFC.`4291`.IPv6.Address))
+        #expect(six.contains(.loopback as IETF.RFC.`4291`.IPv6.Address))
+        #expect(!six.contains(.loopback as IETF.RFC.`791`.IPv4.Address))
+    }
+
+    @Test
+    func `The octets of a range are read in network order`() throws {
+        let four = try IETF.RFC.`5280`.NameConstraints.IPAddress(constraint: ISO.`8824`.`1`.OctetString(contentBytes: [1, 2, 3, 4, 255, 255, 255, 255]))
+        #expect(four == .v4(base: IETF.RFC.`791`.IPv4.Address(rawValue: 0x0102_0304), mask: .broadcast))
+        let octets = (1...16).map { UInt8($0) } + [UInt8](repeating: 0xFF, count: 16)
+        let ones = UInt16.max
+        #expect(
+            try IETF.RFC.`5280`.NameConstraints.IPAddress(constraint: ISO.`8824`.`1`.OctetString(contentBytes: octets[...]))
+                == .v6(
+                    base: IETF.RFC.`4291`.IPv6.Address(0x0102, 0x0304, 0x0506, 0x0708, 0x090A, 0x0B0C, 0x0D0E, 0x0F10),
+                    mask: IETF.RFC.`4291`.IPv6.Address(ones, ones, ones, ones, ones, ones, ones, ones)
+                )
+        )
+    }
+}

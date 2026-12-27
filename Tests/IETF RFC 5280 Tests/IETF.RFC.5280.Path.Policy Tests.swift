@@ -241,3 +241,12 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Integration {
         }
     }
 }
+
+extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
+    @Test
+    func `A last certificate with requireExplicitPolicy zero needs a policy itself`() throws {
+        let constraint = try IETF.RFC.`5280`.PolicyConstraints(requireExplicitPolicy: .zero).makeExtension(criticality: .noncritical)
+        #expect(throws: IETF.RFC.`5280`.Path.Error.policy(certificate: 1)) { try validate(try path([[], [constraint]])) }
+        #expect(try validate(try path([[try asserting(gold)], [try asserting(gold), constraint]])).userConstrainedPolicies == [gold])
+    }
+}

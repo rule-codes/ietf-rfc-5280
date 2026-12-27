@@ -130,18 +130,19 @@ extension IETF.RFC.`5280`.Path {
                 throw .duplicateExtension(certificate: position, extnID: `extension`.extnID)
             }
             guard `extension`.critical else { continue }
-            guard Self.recognizedExtensions.contains(`extension`.extnID) else {
-                throw .criticalExtension(certificate: position, extnID: `extension`.extnID)
-            }
+            let isRecognized: Bool
             do throws(ISO.`8824`.`1`.Error) {
-                try Self.decode(`extension`)
+                isRecognized = try Self.decodes(`extension`)
             } catch {
                 throw .malformedExtension(certificate: position, error)
+            }
+            guard isRecognized else {
+                throw .criticalExtension(certificate: position, extnID: `extension`.extnID)
             }
         }
     }
 
-    private static func decode(_ found: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.`1`.Error) {
+    private static func decodes(_ found: IETF.RFC.`5280`.Extension) throws(ISO.`8824`.`1`.Error) -> Bool {
         switch found.extnID {
         case IETF.RFC.`5280`.Extension.ID.basicConstraints:
             _ = try IETF.RFC.`5280`.BasicConstraints(found)
@@ -189,8 +190,9 @@ extension IETF.RFC.`5280`.Path {
             _ = try IETF.RFC.`5280`.InhibitAnyPolicy(found)
 
         default:
-            return
+            return false
         }
+        return true
     }
 
     private static func publicKey(
@@ -221,9 +223,15 @@ extension IETF.RFC.`5280`.Path {
     ) throws(Error) {
         guard !constraints.isEmpty else { return }
         let names = try Self.names(of: tbs, at: position)
-        let subtrees = constraints.reduce(0) { $0 + ($1.permittedSubtrees?.count ?? 0) + ($1.excludedSubtrees?.count ?? 0) }
-        guard names.count * subtrees <= Self.comparisons else {
-            throw .nameComparisons(certificate: position)
+        guard !names.isEmpty else { return }
+        var remaining = Self.comparisons / names.count
+        for constraint in constraints {
+            let permitted = constraint.permittedSubtrees?.count ?? 0
+            let excluded = constraint.excludedSubtrees?.count ?? 0
+            guard permitted <= remaining, excluded <= remaining &- permitted else {
+                throw .nameComparisons(certificate: position)
+            }
+            remaining = remaining &- permitted &- excluded
         }
         for name in names {
             for constraint in constraints {

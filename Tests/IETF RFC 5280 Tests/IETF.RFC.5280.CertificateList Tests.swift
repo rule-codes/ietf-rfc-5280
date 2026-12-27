@@ -309,3 +309,60 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
         #expect(throws: ISO.`8824`.`1`.Error.self) { _ = try IETF.RFC.`5280`.TBSCertList(derEncoded: late) }
     }
 }
+
+extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
+    @Test
+    func `Every assigned reason code has its name of the RFC`() {
+        let named: [(IETF.RFC.`5280`.CRLReason, String)] = [
+            (.unspecified, "unspecified"),
+            (.keyCompromise, "keyCompromise"),
+            (.cACompromise, "cACompromise"),
+            (.affiliationChanged, "affiliationChanged"),
+            (.superseded, "superseded"),
+            (.cessationOfOperation, "cessationOfOperation"),
+            (.certificateHold, "certificateHold"),
+            (.removeFromCRL, "removeFromCRL"),
+            (.privilegeWithdrawn, "privilegeWithdrawn"),
+            (.aACompromise, "aACompromise"),
+        ]
+        for (reason, name) in named {
+            #expect(reason.description == name)
+        }
+        #expect(named.map(\.0.rawValue) == [0, 1, 2, 3, 4, 5, 6, 8, 9, 10])
+    }
+
+    @Test
+    func `The extensions of a CRL stand alone in one explicit tag and are not empty`() throws {
+        let list = IETF.RFC.`5280`.TBSCertList(
+            signature: ecdsaWithSHA256,
+            issuer: try issuerName(),
+            thisUpdate: try thisUpdate()
+        )
+        let content = try derBytes(of: list).dropFirst(2)
+        for tail: [UInt8] in [[0x80, 0x00], [0xA0, 0x00], [0xA0, 0x02, 0x30, 0x00], [0xA0, 0x04, 0x30, 0x00, 0x30, 0x00]] {
+            let bytes = [0x30, UInt8(content.count + tail.count)] + content + tail
+            #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: "")) { _ = try IETF.RFC.`5280`.TBSCertList(derEncoded: bytes) }
+        }
+        #expect(try IETF.RFC.`5280`.TBSCertList(derEncoded: [0x30, UInt8(content.count)] + content) == list)
+    }
+
+    @Test
+    func `The extensions of an entry are not empty`() throws {
+        let entry = IETF.RFC.`5280`.TBSCertList.RevokedCertificate(
+            userCertificate: IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(1)),
+            revocationDate: try thisUpdate()
+        )
+        let content = try derBytes(of: entry).dropFirst(2)
+        #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: "")) {
+            _ = try IETF.RFC.`5280`.TBSCertList.RevokedCertificate(derEncoded: [0x30, UInt8(content.count + 2)] + content + [0x30, 0x00])
+        }
+    }
+
+    @Test
+    func `A CRL for attribute certificates only round-trips and does not conform`() throws {
+        let point = IETF.RFC.`5280`.IssuingDistributionPoint(onlyContainsAttributeCerts: true)
+        #expect(try roundTrips(point))
+        #expect(try derBytes(of: point) == [0x30, 0x03, 0x85, 0x01, 0xFF])
+        #expect(!point.isRFC5280Conformant)
+    }
+}

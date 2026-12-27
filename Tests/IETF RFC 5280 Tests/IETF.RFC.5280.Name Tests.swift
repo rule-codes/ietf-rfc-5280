@@ -38,6 +38,15 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
     }
 
     @Test
+    func `Equal RDNs hold each attribute the same number of times`() throws {
+        typealias RDN = IETF.RFC.`5280`.RelativeDistinguishedName
+        let (one, two) = try (Sample.attribute([2, 5, 4, 3], ISO.`8824`.`1`.UTF8String("One")), Sample.attribute([2, 5, 4, 3], ISO.`8824`.`1`.UTF8String("Two")))
+        #expect(RDN([one, one, two]) == RDN([one, two, one]))
+        #expect(RDN([one, one, two]) != RDN([one, two, two]))
+        #expect(RDN([one, one, one]) != RDN([one, one, two]))
+    }
+
+    @Test
     func `An attribute compares its values as a SET`() throws {
         let netherlands = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("NL"))
         let belgium = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("BE"))
