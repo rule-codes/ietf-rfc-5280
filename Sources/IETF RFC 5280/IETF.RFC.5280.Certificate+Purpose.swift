@@ -2,18 +2,18 @@ public import ISO_8824_1
 
 extension IETF.RFC.`5280`.Certificate {
     public func permits(_ purpose: ISO.`8824`.`1`.ObjectIdentifier) throws(ISO.`8824`.`1`.Error) -> Bool {
-        if let named = try self.keyPurposes(),
-            !named.contains(purpose),
-            !named.contains(IETF.RFC.`5280`.ExtendedKeyUsage.ID.anyExtendedKeyUsage)
-        {
-            return false
-        }
+        guard try self.keyPurposesAllow(purpose) else { return false }
         return try self.keyUsageIsConsistent(with: purpose)
     }
 
     public func designates(_ purpose: ISO.`8824`.`1`.ObjectIdentifier) throws(ISO.`8824`.`1`.Error) -> Bool {
         guard let named = try self.keyPurposes(), named.contains(purpose) else { return false }
         return try self.keyUsageIsConsistent(with: purpose)
+    }
+
+    func keyPurposesAllow(_ purpose: ISO.`8824`.`1`.ObjectIdentifier) throws(ISO.`8824`.`1`.Error) -> Bool {
+        guard let named = try self.keyPurposes() else { return true }
+        return named.contains(purpose) || named.contains(IETF.RFC.`5280`.ExtendedKeyUsage.ID.anyExtendedKeyUsage)
     }
 
     private func keyPurposes() throws(ISO.`8824`.`1`.Error) -> [ISO.`8824`.`1`.ObjectIdentifier]? {
