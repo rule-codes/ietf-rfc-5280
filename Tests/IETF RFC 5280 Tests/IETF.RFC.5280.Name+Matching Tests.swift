@@ -153,6 +153,25 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         #expect(try uri(own).matches(try uri(other)) == matches)
     }
 
+    @Test(
+        arguments: [
+            ("http://b%C3%BCcher@b%C3%BCcher/", "http://b%C3%BCcher@xn--bcher-kva/", true),
+            ("http://b%C3%BCcher/b%C3%BCcher?//b%C3%BCcher", "http://xn--bcher-kva/b%C3%BCcher?//b%C3%BCcher", true),
+            ("http://@b%C3%BCcher.example/", "http://@xn--bcher-kva.example/", true),
+            ("http://b%C3%BCcher.example:8080", "http://xn--bcher-kva.example:8080/", true),
+            ("http://b%C3%BCcher.example:99999/", "http://xn--bcher-kva.example:99999/", true),
+            ("http://me:pw@b%C3%BCcher.example:8080/", "http://xn--bcher-kva.example:8080/", false),
+            ("HTTP://@/", "http://@/", true),
+            ("HTTP://:80/", "http://:80/", true),
+            ("FILE:///b%C3%BCcher", "file:///b%C3%BCcher", true),
+            ("file:///b%C3%BCcher", "file:///xn--bcher-kva", false),
+            ("urn://%C3%BC", "urn://xn--tda", true),
+        ]
+    )
+    func `A host in percent encoding compares as its A-labels wherever it stands`(own: String, other: String, matches: Bool) throws {
+        #expect(try uri(own).matches(try uri(other)) == matches)
+    }
+
     @Test
     func `A directory name compares as a name and another form by its bytes`() throws {
         let own = GeneralName.directoryName(name(try printable("Mid CA")))
