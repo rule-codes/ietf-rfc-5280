@@ -5,5 +5,12 @@
     "claim": "safe",
     "reason": "index is what candidates.firstIndex(where:) gives on the line above, and candidates is a local array that nothing changes between the two, so index is below its count.",
     "writer": 9670
+  },
+  {
+    "place": "Sources/IETF RFC 5280/IETF.RFC.5280.GeneralName+InternationalHost.swift withASCIIHost unseen",
+    "digest": "62062a25fa259396-693a8e8380fc4a56",
+    "claim": "safe",
+    "reason": "replacing(_:with:maxReplacements:) takes every value of what is handed over: the pattern is opening, which is \"//\" or \"//user@\", followed by the written host, so it is never empty; the replacement is any string; maxReplacements is the literal 1. It works on whole matches, with no index from outside.",
+    "writer": 11130
   }
 ]
