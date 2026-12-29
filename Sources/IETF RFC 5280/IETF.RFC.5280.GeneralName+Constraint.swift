@@ -1,3 +1,4 @@
+internal import IETF_RFC_1123
 internal import ISO_8824_1
 
 extension IETF.RFC.`5280`.GeneralName {

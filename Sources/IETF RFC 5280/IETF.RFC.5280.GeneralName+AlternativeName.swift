@@ -1,4 +1,5 @@
 private import Byte
+internal import IETF_RFC_1123
 internal import IETF_RFC_3986
 internal import ISO_8824_1
 
