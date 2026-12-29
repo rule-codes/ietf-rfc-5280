@@ -1,3 +1,5 @@
+internal import ISO_8824_1
+
 extension IETF.RFC.`5280`.GeneralSubtree {
     public func contains(_ name: IETF.RFC.`5280`.GeneralName) -> Bool {
         self.relation(to: name) == .inside
