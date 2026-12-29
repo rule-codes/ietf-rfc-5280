@@ -75,4 +75,45 @@ struct `IETF.RFC.5280.ORAddress Tests` {
         let bytes = try derBytes(of: IETF.RFC.`5280`.GeneralName.x400Address(address))
         #expect(try IETF.RFC.`5280`.GeneralName(derEncoded: bytes) == .x400Address(address))
     }
+
+    @Test
+    func `An address on its own is read and written, with every selector of a presentation address`() throws {
+        #expect(try roundTrips(try self.address()))
+        #expect(
+            try roundTrips(
+                ORAddress.PresentationAddress(
+                    pSelector: .init(contentBytes: [1]),
+                    sSelector: .init(contentBytes: [2]),
+                    tSelector: .init(contentBytes: [3]),
+                    networkAddresses: [.init(contentBytes: [4])]
+                )
+            )
+        )
+    }
+
+    @Test
+    func `Addresses that list the same extension attributes in another order are one address`() throws {
+        let address = try self.address()
+        var reordered = address
+        reordered.extensionAttributes?.reverse()
+        #expect(address == reordered)
+        #expect(address.hashValue == reordered.hashValue)
+        #expect(Set([address, reordered]).count == 1)
+    }
+
+    @Test
+    func `The terminal types have the numbers of the standard`() {
+        let types: [ORAddress.TerminalType] = [.telex, .teletex, .g3Facsimile, .g4Facsimile, .ia5Terminal, .videotex]
+        #expect(types.map(\.number) == [3, 4, 5, 6, 7, 8])
+    }
+
+    @Test
+    func `Teletex unit names and domain-defined attributes conform only within their bounds`() {
+        let short = ISO.`8824`.`1`.TeletexString(contentBytes: [0x4A])
+        let long = ISO.`8824`.`1`.TeletexString(contentBytes: ArraySlice(repeating: 0x4A, count: 129))
+        #expect(ORAddress.ExtensionAttribute.teletexOrganizationalUnitNames([short]).isRFC5280Conformant)
+        #expect(!ORAddress.ExtensionAttribute.teletexOrganizationalUnitNames([long]).isRFC5280Conformant)
+        #expect(ORAddress.ExtensionAttribute.teletexDomainDefinedAttributes([.init(type: short, value: short)]).isRFC5280Conformant)
+        #expect(!ORAddress.ExtensionAttribute.teletexDomainDefinedAttributes([.init(type: short, value: long)]).isRFC5280Conformant)
+    }
 }

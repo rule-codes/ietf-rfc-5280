@@ -32,6 +32,15 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
     }
 
     @Test
+    func `A mapping is read and written on its own`() throws {
+        #expect(
+            try roundTrips(
+                IETF.RFC.`5280`.PolicyMappings.Mapping(issuerDomainPolicy: issuerPolicy, subjectDomainPolicy: subjectPolicy)
+            )
+        )
+    }
+
+    @Test
     func `The extension bridge defaults to critical`() throws {
         let mappings = IETF.RFC.`5280`.PolicyMappings([
             IETF.RFC.`5280`.PolicyMappings.Mapping(

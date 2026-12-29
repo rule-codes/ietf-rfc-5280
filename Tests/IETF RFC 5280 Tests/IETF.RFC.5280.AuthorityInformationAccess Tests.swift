@@ -37,6 +37,18 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.Unit {
     }
 
     @Test
+    func `An access description is read and written on its own`() throws {
+        #expect(
+            try roundTrips(
+                IETF.RFC.`5280`.AccessDescription(
+                    accessMethod: IETF.RFC.`5280`.AccessDescription.ID.ocsp,
+                    accessLocation: .uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("http://ocsp.example.com"))
+                )
+            )
+        )
+    }
+
+    @Test
     func `Access methods carry the RFC 5280 assigned values`() {
         #expect(IETF.RFC.`5280`.AccessDescription.ID.ocsp.description == "1.3.6.1.5.5.7.48.1")
         #expect(IETF.RFC.`5280`.AccessDescription.ID.caIssuers.description == "1.3.6.1.5.5.7.48.2")
