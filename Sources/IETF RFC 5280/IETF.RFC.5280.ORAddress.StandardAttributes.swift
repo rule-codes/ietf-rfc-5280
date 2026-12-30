@@ -1,7 +1,9 @@
 public import ISO_8824_1
 public import ISO_8825_1
+import Product_Macro
 
 extension IETF.RFC.`5280`.ORAddress {
+    @Memberwise
     @frozen public struct StandardAttributes: Hashable {
         public var countryName: IETF.RFC.`5280`.ORAddress.CountryName?
 
@@ -20,28 +22,6 @@ extension IETF.RFC.`5280`.ORAddress {
         public var personalName: IETF.RFC.`5280`.ORAddress.PersonalName<ISO.`8824`.`1`.PrintableString>?
 
         public var organizationalUnitNames: [ISO.`8824`.`1`.PrintableString]?
-
-        public init(
-            countryName: IETF.RFC.`5280`.ORAddress.CountryName? = nil,
-            administrationDomainName: IETF.RFC.`5280`.ORAddress.NumericOrPrintable? = nil,
-            networkAddress: ISO.`8824`.`1`.NumericString? = nil,
-            terminalIdentifier: ISO.`8824`.`1`.PrintableString? = nil,
-            privateDomainName: IETF.RFC.`5280`.ORAddress.NumericOrPrintable? = nil,
-            organizationName: ISO.`8824`.`1`.PrintableString? = nil,
-            numericUserIdentifier: ISO.`8824`.`1`.NumericString? = nil,
-            personalName: IETF.RFC.`5280`.ORAddress.PersonalName<ISO.`8824`.`1`.PrintableString>? = nil,
-            organizationalUnitNames: [ISO.`8824`.`1`.PrintableString]? = nil
-        ) {
-            self.countryName = countryName
-            self.administrationDomainName = administrationDomainName
-            self.networkAddress = networkAddress
-            self.terminalIdentifier = terminalIdentifier
-            self.privateDomainName = privateDomainName
-            self.organizationName = organizationName
-            self.numericUserIdentifier = numericUserIdentifier
-            self.personalName = personalName
-            self.organizationalUnitNames = organizationalUnitNames
-        }
     }
 }
 
