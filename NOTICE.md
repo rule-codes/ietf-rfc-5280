@@ -1,0 +1,1 @@
+The certificates and CRLs in the `PKITS` files of `Tests/IETF RFC 5280 Tests` come from the Public Key Interoperability Test Suite (PKITS) of the National Institute of Standards and Technology, a work of the United States government that is not subject to copyright in the United States (17 U.S.C. 105).
