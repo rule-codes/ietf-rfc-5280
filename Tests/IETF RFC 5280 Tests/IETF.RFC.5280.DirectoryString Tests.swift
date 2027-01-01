@@ -15,7 +15,7 @@ extension `IETF.RFC.5280.DirectoryString Tests` {
 
 extension `IETF.RFC.5280.DirectoryString Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.1.2.4`))
     func `Parses each CHOICE arm by identifier`() throws {
         let printable = try IETF.RFC.`5280`.DirectoryString(derEncoded: [0x13, 0x01, 0x41])
         guard case .printableString = printable else {
@@ -48,7 +48,7 @@ extension `IETF.RFC.5280.DirectoryString Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.4`))
     func `Only the profile's preferred arms are flagged preferred`() throws {
         #expect(try IETF.RFC.`5280`.DirectoryString(derEncoded: [0x13, 0x01, 0x41]).isRFC5280Preferred)
         #expect(try IETF.RFC.`5280`.DirectoryString(derEncoded: [0x0c, 0x01, 0x41]).isRFC5280Preferred)

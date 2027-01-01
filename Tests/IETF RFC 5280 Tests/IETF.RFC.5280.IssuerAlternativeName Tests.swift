@@ -16,7 +16,7 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests` {
 
 extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.7`))
     func `A dNSName issuer alternative name round-trips`() throws {
         let names = IETF.RFC.`5280`.IssuerAlternativeName([
             .dNSName(ISO.`8824`.`1`.IA5String("ca.example.com"))
@@ -24,7 +24,7 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.Unit {
         #expect(try roundTrips(names))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.7`))
     func `The extension bridge defaults to non-critical`() throws {
         let names = IETF.RFC.`5280`.IssuerAlternativeName([
             .rfc822Name(ISO.`8824`.`1`.IA5String("ca@example.com"))
@@ -35,7 +35,7 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.IssuerAlternativeName(certificateExtension) == names)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.8`))
     func `Subject directory attributes round-trip`() throws {
         let attributes = IETF.RFC.`5280`.SubjectDirectoryAttributes([
             IETF.RFC.`5280`.Attribute(
@@ -74,7 +74,7 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.7`))
     func `An empty issuer alternative name is rejected`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.IssuerAlternativeName(derEncoded: [0x30, 0x00])
@@ -84,7 +84,7 @@ extension `IETF.RFC.5280.IssuerAlternativeName Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.8`))
     func `Empty subject directory attributes are rejected`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.SubjectDirectoryAttributes(derEncoded: [0x30, 0x00])

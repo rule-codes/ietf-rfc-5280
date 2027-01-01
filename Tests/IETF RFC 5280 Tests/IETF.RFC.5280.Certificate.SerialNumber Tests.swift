@@ -29,7 +29,7 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.Unit {
         #expect(serial.isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.2`))
     func `Pads a high-bit leading octet to stay positive`() {
         let serial = IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(0x80))
         #expect(Array(serial.bytes) == [0x00, 0x80])
@@ -45,7 +45,7 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.1.2.2`))
     func `Negative values are nonconformant but preserved`() throws {
         let fixture: [UInt8] = [0x02, 0x01, 0xff]
         let serial = try IETF.RFC.`5280`.Certificate.SerialNumber(derEncoded: fixture)
@@ -53,14 +53,14 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
         #expect(try derBytes(of: serial) == fixture)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.2`))
     func `Zero is nonconformant`() {
         let serial = IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(0))
         #expect(Array(serial.bytes) == [0x00])
         #expect(!serial.isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.2`))
     func `Values longer than 20 octets are nonconformant but preserved`() throws {
         let content = [UInt8](repeating: 0x7f, count: 21)
         let serial = IETF.RFC.`5280`.Certificate.SerialNumber(bytes: content[...])
@@ -83,7 +83,7 @@ extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
 }
 
 extension `IETF.RFC.5280.Certificate.SerialNumber Tests`.Test.`Edge Case` {
-    @Test
+    @Test(.tags(.`section 4.1.2.2`))
     func `A serial number has 1 to 20 octets and is positive`() {
         typealias SerialNumber = IETF.RFC.`5280`.Certificate.SerialNumber
         #expect(!SerialNumber(bytes: []).isRFC5280Conformant)

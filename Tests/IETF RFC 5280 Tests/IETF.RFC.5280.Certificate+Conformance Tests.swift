@@ -13,13 +13,13 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         return certificate
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2`))
     func `A certificate authority and an end entity conform`() throws {
         #expect(try Sample.certificate(Sample.certificateAuthority()).isRFC5280Conformant)
         #expect(try Sample.certificate([Sample.authorityKey()]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.1`, .`section 4.1.2.4`, .`section 4.1.2.8`, .`section 4.1.2.9`))
     func `Version, serial number, issuer, unique identifiers`() throws {
         let base = try Sample.certificate([Sample.authorityKey()])
         var version = base
@@ -36,7 +36,7 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(!unique.isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.6`, .`section 4.2.1.6`))
     func `An empty subject needs a critical subjectAltName`() throws {
         let empty = IETF.RFC.`5280`.Name([])
         let names = IETF.RFC.`5280`.SubjectAlternativeName([try Sample.dns("example.com")])
@@ -46,12 +46,12 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try !Sample.certificate(Sample.certificateAuthority(), subject: empty).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2`))
     func `One instance of each extension`() throws {
         #expect(try !Sample.certificate([Sample.authorityKey(), Sample.authorityKey()]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.1`, .`section 4.2.1.2`))
     func `Key identifiers`() throws {
         #expect(try !Sample.certificate([]).isRFC5280Conformant)
         var withoutSubjectKey = try Sample.certificateAuthority()
@@ -64,7 +64,7 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try !Sample.certificate([byName]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.3`, .`section 4.2.1.9`))
     func `keyUsage and basicConstraints agree`() throws {
         #expect(try !Sample.certificate([Sample.authorityKey(), Sample.usage()]).isRFC5280Conformant)
         #expect(try !Sample.certificate([Sample.authorityKey(), Sample.usage(\.keyCertSign)]).isRFC5280Conformant)
@@ -75,7 +75,7 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try !Sample.certificate(authority).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `One distribution point covers all reasons`() throws {
         let location = IETF.RFC.`5280`.DistributionPoint.Name.fullName([try Sample.uri("http://example.com/crl")])
         var partial = IETF.RFC.`5280`.ReasonFlags()
@@ -90,7 +90,7 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try Sample.certificate([Sample.authorityKey(), whole]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `A distribution point names as CRL issuer only another issuer than the certificate's`() throws {
         let location = IETF.RFC.`5280`.DistributionPoint.Name.fullName([try Sample.uri("http://example.com/crl")])
         func points(crlIssuer: IETF.RFC.`5280`.Name) throws -> IETF.RFC.`5280`.Extension {
@@ -102,7 +102,7 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try !Sample.certificate([Sample.authorityKey(), points(crlIssuer: Sample.name("Issuer"))]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.2`, .`section 4.2.1.10`, .`section 4.2.1.14`))
     func `Criticality that each extension must have`() throws {
         let names = IETF.RFC.`5280`.NameConstraints(
             permittedSubtrees: [IETF.RFC.`5280`.GeneralSubtree(base: try Sample.dns("example.com"))]
@@ -130,7 +130,7 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try !Sample.certificate(criticalKey).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section C.1`))
     func `C1, a self-signed certificate`() throws {
         let tbs = try read(AppendixC.selfSignedCertificate).tbsCertificate
         #expect(tbs.version == .v3)
@@ -142,7 +142,7 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try IETF.RFC.`5280`.BasicConstraints(constraints).isCA)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.7`, .`section C.2`))
     func `C2, an end entity certificate with an RSA key`() throws {
         let tbs = try read(AppendixC.rsaCertificate).tbsCertificate
         #expect(tbs.serialNumber == IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(18)))
@@ -151,7 +151,7 @@ struct `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try IETF.RFC.`5280`.SubjectAlternativeName(found).names == [mail])
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.7`, .`section C.3`))
     func `C3, an end entity certificate with a DSA key`() throws {
         let tbs = try read(AppendixC.dsaCertificate).tbsCertificate
         #expect(tbs.serialNumber == IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(256)))
@@ -176,7 +176,7 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.1.2`, .`section 4.1.2.3`))
     func `A certificate states one signature algorithm and holds the bytes of its values`() throws {
         let tbs = try Sample.certificate([Sample.authorityKey()])
         let bytes = try derBytes(of: tbs)
@@ -187,7 +187,7 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try !signed(unwritable, bytes: bytes).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.5`))
     func `Both times are in the form of their year`() throws {
         let general = IETF.RFC.`5280`.Time.generalTime(
             try ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0)
@@ -213,7 +213,7 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try Sample.certificate([Sample.authorityKey(), unknown]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.9`))
     func `A path length needs keyCertSign, and a certificate authority without keyUsage critical constraints`() throws {
         let keys = [try Sample.authorityKey(), try Sample.subjectKey()]
         let length = try IETF.RFC.`5280`.BasicConstraints(isCA: true, pathLenConstraint: 0).makeExtension()
@@ -225,7 +225,7 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(try Sample.certificate(keys + [Sample.usage(\.cRLSign), authority.makeExtension(criticality: .noncritical)]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.6`))
     func `An issuer of CRLs has a subject`() throws {
         let names = try IETF.RFC.`5280`.SubjectAlternativeName([Sample.dns("example.com")]).makeExtension(criticality: .critical)
         let found = try Sample.certificate([Sample.authorityKey(), names, Sample.usage(\.cRLSign)], subject: IETF.RFC.`5280`.Name([]))
@@ -234,7 +234,7 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
         #expect(signer.isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.8`, .`section 4.2.1.15`, .`section 4.2.2.1`, .`section 4.2.2.2`))
     func `Extensions that conform and extensions that do not`() throws {
         let policy = IETF.RFC.`5280`.PolicyInformation(policyIdentifier: [1, 2, 3])
         let mapping = IETF.RFC.`5280`.PolicyMappings.Mapping(issuerDomainPolicy: [1, 2, 3], subjectDomainPolicy: [1, 2, 4])
@@ -285,7 +285,7 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
 }
 
 extension `IETF.RFC.5280.Certificate+Conformance Tests` {
-    @Test
+    @Test(.tags(.`section 4.2.1.1`, .`section A.2`))
     func `The issuer and the serial number of an authority key stand together or not at all`() throws {
         let issuer = [IETF.RFC.`5280`.GeneralName.directoryName(try Sample.name("Issuer"))]
         let serial = IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(1))
@@ -300,7 +300,7 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `A policy qualifier holds a URI or a notice that conforms`() throws {
         typealias Info = IETF.RFC.`5280`.PolicyQualifierInfo
         func notice(_ text: IETF.RFC.`5280`.DisplayText) throws -> Info {

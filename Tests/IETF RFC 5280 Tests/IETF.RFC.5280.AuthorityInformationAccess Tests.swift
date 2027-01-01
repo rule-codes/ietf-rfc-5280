@@ -16,7 +16,7 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests` {
 
 extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.2.2.1`))
     func `Serializes an OCSP access description to the known DER bytes`() throws {
         let aia = IETF.RFC.`5280`.AuthorityInformationAccess([
             IETF.RFC.`5280`.AccessDescription(
@@ -48,13 +48,13 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.2`, .`section A.2`))
     func `Access methods carry the RFC 5280 assigned values`() {
         #expect(IETF.RFC.`5280`.AccessDescription.ID.ocsp.description == "1.3.6.1.5.5.7.48.1")
         #expect(IETF.RFC.`5280`.AccessDescription.ID.caIssuers.description == "1.3.6.1.5.5.7.48.2")
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.2`, .`section 4.2.2.1`))
     func `Round-trips OCSP and caIssuers together`() throws {
         let aia = IETF.RFC.`5280`.AuthorityInformationAccess([
             IETF.RFC.`5280`.AccessDescription(
@@ -72,7 +72,7 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.2.2.1`))
     func `An empty AIA is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.AuthorityInformationAccess(derEncoded: [0x30, 0x00])
@@ -82,7 +82,7 @@ extension `IETF.RFC.5280.AuthorityInformationAccess Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.2.1`))
     func `The extension bridge defaults to non-critical`() throws {
         let aia = IETF.RFC.`5280`.AuthorityInformationAccess([
             IETF.RFC.`5280`.AccessDescription(

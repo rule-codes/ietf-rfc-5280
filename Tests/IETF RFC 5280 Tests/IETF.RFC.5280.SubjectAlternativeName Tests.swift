@@ -30,7 +30,7 @@ extension `IETF.RFC.5280.SubjectAlternativeName Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.SubjectAlternativeName(derEncoded: fixture) == san)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.6`))
     func `Round-trips mixed name forms`() throws {
         let san = IETF.RFC.`5280`.SubjectAlternativeName([
             .dNSName(ISO.`8824`.`1`.IA5String("example.com")),
@@ -44,7 +44,7 @@ extension `IETF.RFC.5280.SubjectAlternativeName Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.SubjectAlternativeName Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.6`))
     func `An empty SAN is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.SubjectAlternativeName(derEncoded: [0x30, 0x00])

@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.CertificateIssuer Tests` {
-    @Test
+    @Test(.tags(.`section 5.3.3`))
     func `The extension is critical and gives the names back`() throws {
         let issuer = IETF.RFC.`5280`.CertificateIssuer([.dNSName(ISO.`8824`.`1`.IA5String("ca.example.com"))])
         let certificateExtension = try issuer.makeExtension()

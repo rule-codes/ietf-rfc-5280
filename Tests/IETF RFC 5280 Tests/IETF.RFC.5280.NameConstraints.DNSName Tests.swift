@@ -14,14 +14,14 @@ extension `IETF.RFC.5280.NameConstraints.DNSName Tests` {
 
 extension `IETF.RFC.5280.NameConstraints.DNSName Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `The section 4-2-1-10 examples hold`() {
         #expect(IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("host.example.com", constraint: "host.example.com"))
         #expect(IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("www.host.example.com", constraint: "host.example.com"))
         #expect(!IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("host1.example.com", constraint: "host.example.com"))
     }
 
-    @Test
+    @Test(.tags(.`section 7.2`))
     func `Matching is a whole-label suffix test`() {
         #expect(IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("example.com", constraint: "example.com"))
         #expect(IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("a.b.example.com", constraint: "example.com"))
@@ -29,7 +29,7 @@ extension `IETF.RFC.5280.NameConstraints.DNSName Tests`.Test.Unit {
         #expect(!IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("example.com", constraint: "www.example.com"))
     }
 
-    @Test
+    @Test(.tags(.`section 7.2`))
     func `Comparison ignores ASCII case`() {
         #expect(IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("WWW.Example.COM", constraint: "example.com"))
         #expect(IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("www.example.com", constraint: "EXAMPLE.COM"))
@@ -50,7 +50,7 @@ extension `IETF.RFC.5280.NameConstraints.DNSName Tests`.Test.`Edge Case` {
         #expect(!IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("", constraint: "example.com"))
     }
 
-    @Test
+    @Test(.tags(.`section 7.2`))
     func `A-labels participate as ordinary labels`() {
         #expect(IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("xn--bcher-kva.example", constraint: "xn--bcher-kva.example"))
         #expect(!IETF.RFC.`5280`.NameConstraints.DNSName.satisfies("xn--bcher-kva.example", constraint: "xn--bcher-kvab.example"))

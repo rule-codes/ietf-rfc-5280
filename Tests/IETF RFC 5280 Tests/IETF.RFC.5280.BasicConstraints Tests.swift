@@ -31,7 +31,7 @@ extension `IETF.RFC.5280.BasicConstraints Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.BasicConstraints(derEncoded: [0x30, 0x03, 0x01, 0x01, 0xff]) == constraints)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.9`))
     func `A CA with pathLenConstraint zero encodes both fields`() throws {
         let constraints = IETF.RFC.`5280`.BasicConstraints(isCA: true, pathLenConstraint: 0)
         let fixture: [UInt8] = [0x30, 0x06, 0x01, 0x01, 0xff, 0x02, 0x01, 0x00]
@@ -49,14 +49,14 @@ extension `IETF.RFC.5280.BasicConstraints Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.9`))
     func `Rejects a negative pathLenConstraint`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.BasicConstraints(derEncoded: [0x30, 0x06, 0x01, 0x01, 0xff, 0x02, 0x01, 0xff])
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.9`))
     func `The extension bridge defaults to critical`() throws {
         let constraints = IETF.RFC.`5280`.BasicConstraints(isCA: true, pathLenConstraint: 3)
         let certificateExtension = try constraints.makeExtension()

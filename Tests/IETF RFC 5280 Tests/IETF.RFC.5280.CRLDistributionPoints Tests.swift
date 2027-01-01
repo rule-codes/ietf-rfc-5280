@@ -16,7 +16,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests` {
 
 extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `A fullName URI distribution point encodes explicit-then-implicit`() throws {
         let points = IETF.RFC.`5280`.CRLDistributionPoints([
             IETF.RFC.`5280`.DistributionPoint(
@@ -37,7 +37,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.CRLDistributionPoints(derEncoded: fixture) == points)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `A nameRelativeToCRLIssuer distribution point round-trips`() throws {
         let rdn = IETF.RFC.`5280`.RelativeDistinguishedName([
             IETF.RFC.`5280`.AttributeTypeAndValue(
@@ -51,7 +51,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.Unit {
         #expect(try roundTrips(points))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `Reasons and cRLIssuer round-trip alongside the distribution point`() throws {
         var reasons = IETF.RFC.`5280`.ReasonFlags()
         reasons.keyCompromise = true
@@ -90,7 +90,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.CRLDistributionPoints(certificateExtension) == points)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.15`))
     func `FreshestCRL shares the syntax under its own identifier`() throws {
         let freshest = IETF.RFC.`5280`.FreshestCRL([
             IETF.RFC.`5280`.DistributionPoint(
@@ -119,7 +119,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `A reasons-only distribution point is rejected`() {
         var reasons = IETF.RFC.`5280`.ReasonFlags()
         reasons.superseded = true
@@ -157,7 +157,7 @@ extension `IETF.RFC.5280.CRLDistributionPoints Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `Profile deviations are preserved and reportable`() throws {
         let directoryName = IETF.RFC.`5280`.GeneralName.directoryName(
             IETF.RFC.`5280`.Name([

@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.ReasonFlags Tests` {
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `Each reason is its named bit of RFC 5280, 4.2.1.13`() {
         let bits: [(reason: WritableKeyPath<IETF.RFC.`5280`.ReasonFlags, Bool>, bit: Int)] = [
             (\.unused, 0), (\.keyCompromise, 1), (\.cACompromise, 2), (\.affiliationChanged, 3), (\.superseded, 4),

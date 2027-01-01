@@ -36,7 +36,7 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.Unit {
         #expect(!reparsed.digitalSignature)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.3`))
     func `decipherOnly encodes as two octets with 7 padding bits`() throws {
         var usage = IETF.RFC.`5280`.KeyUsage()
         usage.decipherOnly = true
@@ -45,7 +45,7 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.KeyUsage(derEncoded: [0x03, 0x03, 0x07, 0x00, 0x80]) == usage)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.3`))
     func `Each named bit round-trips independently`() throws {
         try (0..<9).forEach { bit throws in
             let usage = IETF.RFC.`5280`.KeyUsage(rawValue: 0x8000 >> bit)
@@ -53,7 +53,7 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.3`))
     func `Accessors map to their named bits`() {
         var usage = IETF.RFC.`5280`.KeyUsage()
         usage.nonRepudiation = true
@@ -96,7 +96,7 @@ extension `IETF.RFC.5280.KeyUsage Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.3`))
     func `The extension bridge defaults to critical`() throws {
         var usage = IETF.RFC.`5280`.KeyUsage()
         usage.digitalSignature = true

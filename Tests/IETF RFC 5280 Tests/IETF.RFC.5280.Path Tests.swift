@@ -56,18 +56,18 @@ private func failure(
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 6.1.2`))
     func `An empty path is refused`() throws {
         #expect(failure(of: IETF.RFC.`5280`.Path([]), from: try testAnchor(), at: try time(2027, 1, 1)) == .empty)
     }
 
-    @Test
+    @Test(.tags(.`section 6`, .`section 6.1`))
     func `A chain within its path lengths validates`() throws {
         let chain = try path([Fixture.ca1, Fixture.ca0, Fixture.leaf])
         #expect(failure(of: chain, from: try testAnchor(), at: try time(2027, 1, 1)) == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.1.3`, .`section 6.1.3`))
     func `Each signature is checked with the key of its issuer`() throws {
         let chain = try path([Fixture.ca1, Fixture.ca0, Fixture.leaf])
         let anchor = try testAnchor()
@@ -85,7 +85,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.3`))
     func `A signature that does not verify is refused at its certificate`() throws {
         let chain = try path([Fixture.ca1, Fixture.ca0, Fixture.leaf])
         let refused = chain.certificates[1]
@@ -96,7 +96,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.3`))
     func `A certificate outside its validity is refused`() throws {
         let anchor = IETF.RFC.`5280`.TrustAnchor(subject: try certificate(Fixture.root))
         #expect(failure(of: try path([Fixture.expired]), from: anchor, at: try time(2027, 1, 1)) == .expired(certificate: 0))
@@ -104,31 +104,31 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(failure(of: try path([Fixture.ca1, Fixture.ca0, Fixture.leaf]), from: anchor, at: try time(2025, 1, 1)) == .notYetValid(certificate: 0))
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.3`))
     func `A certificate whose issuer is not the working issuer name is refused`() throws {
         #expect(failure(of: try path([Fixture.ca0, Fixture.leaf]), from: try testAnchor(), at: try time(2027, 1, 1)) == .issuer(certificate: 0))
         #expect(failure(of: try path([Fixture.ca1, Fixture.leaf]), from: try testAnchor(), at: try time(2027, 1, 1)) == .issuer(certificate: 1))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.9`, .`section 6.1.4`))
     func `A pathLenConstraint of zero allows no further CA below`() throws {
         let chain = try path([Fixture.ca1, Fixture.ca0, Fixture.ca0b, Fixture.leafb])
         #expect(failure(of: chain, from: try testAnchor(), at: try time(2027, 1, 1)) == .pathLength(certificate: 2))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.9`, .`section 6.1.4`))
     func `An intermediate without cA is refused`() throws {
         let chain = try path([Fixture.notca, Fixture.leafd])
         #expect(failure(of: chain, from: try testAnchor(), at: try time(2027, 1, 1)) == .notCertificateAuthority(certificate: 0))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.3`, .`section 6.1.4`))
     func `An intermediate whose keyUsage lacks keyCertSign is refused`() throws {
         let chain = try path([Fixture.canosign, Fixture.leafc])
         #expect(failure(of: chain, from: try testAnchor(), at: try time(2027, 1, 1)) == .keyCertSign(certificate: 0))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2`, .`section 6`, .`section 6.1`, .`section 6.1.4`, .`section 6.1.5`))
     func `An unknown critical extension is refused`() throws {
         let chain = try path([Fixture.unknowncrit])
         #expect(
@@ -139,7 +139,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Integration {
-    @Test
+    @Test(.tags(.`section 6`, .`section 6.1`))
     func `Let's Encrypt R10 validates from ISRG Root X1 within its validity`() throws {
         let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(Fixture.isrgRootX1)))
         let chain = try path([Fixture.r10])
@@ -162,7 +162,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
         #expect(failure(of: chain, from: anchor, at: try time(2026, 6, 1)) == .pathLength(certificate: 1))
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.1`))
     func `A trust anchor taken from another root refuses R10`() throws {
         let chain = try path([Fixture.r10])
         #expect(failure(of: chain, from: IETF.RFC.`5280`.TrustAnchor(subject: try certificate(Fixture.root)), at: try time(2025, 6, 1)) == .issuer(certificate: 0))
@@ -245,7 +245,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`, .`section 6.1.3`))
     func `An excluded name is refused where it is also permitted`() throws {
         let host: IETF.RFC.`5280`.GeneralName = .dNSName("bad.example.com")
         var constraints = permitted(.dNSName("example.com"))
@@ -253,7 +253,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(try failure(under: constraints, subject: try name("a"), alternatives: [host]) == .nameExcluded(certificate: 1, name: host))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `The subject is held to directory name constraints`() throws {
         let unit = try name("unit")
         let inside = try name("unit", "a")
@@ -270,7 +270,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(try failure(under: permitted(.directoryName(unit)), subject: IETF.RFC.`5280`.Name([]), alternatives: [.dNSName("a.com")]) == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `A mailbox in the subject counts only without a subject alternative name`() throws {
         let value = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.IA5String("a@example.org"))
         let subject = IETF.RFC.`5280`.Name([
@@ -298,7 +298,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.4`))
     func `The permitted names of two authorities are intersected and their excluded names joined`() throws {
         let anchor = try testAnchor()
         let upper = try name("upper")
@@ -322,7 +322,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(try found("b.example.com") == .nameExcluded(certificate: 2, name: .dNSName("b.example.com")))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`, .`section 6.1.3`))
     func `A self-issued certificate is excepted in the middle of a path and not at its end`() throws {
         let anchor = try testAnchor()
         let authority = try name("authority")
@@ -338,7 +338,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `A constraint on a form that is not matched refuses only a path with such a name`() throws {
         let identifier: IETF.RFC.`5280`.GeneralName = .registeredID([1, 2, 3])
         #expect(try failure(under: permitted(identifier), subject: try name("a"), alternatives: [.dNSName("a.com")]) == nil)
@@ -355,7 +355,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Integration {
-    @Test(arguments: PKITS.cases)
+    @Test(.tags(.`section 6`, .`section 6.1`, .`section 6.1.3`), arguments: PKITS.cases)
     func `The name constraint cases of PKITS hold`(test: PKITS.Case) throws {
         let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate"))))
         let found = failure(of: try path(test.path.map(PKITS.bytes)), from: anchor, at: try time(2026, 1, 1))
@@ -412,7 +412,7 @@ private func pkitsFailure(_ test: PKITS.Case) throws -> IETF.RFC.`5280`.Path.Err
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Integration {
-    @Test(arguments: PKITS.nameChainingCases)
+    @Test(.tags(.`section 4.1.2.4`, .`section 6`, .`section 6.1`), arguments: PKITS.nameChainingCases)
     func `The name chaining cases of PKITS hold`(test: PKITS.Case) throws {
         switch try pkitsFailure(test) {
         case nil:
@@ -426,7 +426,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
         }
     }
 
-    @Test(arguments: PKITS.basicConstraintsCases)
+    @Test(.tags(.`section 6`, .`section 6.1`), arguments: PKITS.basicConstraintsCases)
     func `The basic constraints cases of PKITS hold`(test: PKITS.Case) throws {
         switch try pkitsFailure(test) {
         case nil:
@@ -440,7 +440,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
         }
     }
 
-    @Test(arguments: PKITS.keyUsageCases)
+    @Test(.tags(.`section 6`, .`section 6.1`), arguments: PKITS.keyUsageCases)
     func `The key usage cases of PKITS hold`(test: PKITS.Case) throws {
         switch try pkitsFailure(test) {
         case nil:
@@ -454,7 +454,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
         }
     }
 
-    @Test(arguments: PKITS.privateExtensionsCases)
+    @Test(.tags(.`section 6`, .`section 6.1`), arguments: PKITS.privateExtensionsCases)
     func `The private certificate extension cases of PKITS hold`(test: PKITS.Case) throws {
         switch try pkitsFailure(test) {
         case nil:
@@ -468,7 +468,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.5`, .`section 6.1.6`))
     func `Inherited DSA parameters reach the signature check and the result`() throws {
         let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate"))))
         let authority = try certificate(PKITS.bytes(of: "DSACACert"))
@@ -492,14 +492,14 @@ extension `IETF.RFC.5280.Path Tests`.Test.Integration {
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 6.1.5`, .`section 6.1.6`))
     func `The result is the key of the last certificate`() throws {
         let last = try leaf()
         let working = try IETF.RFC.`5280`.Path([last]).validate(from: try testAnchor(), at: try time(2027, 1, 1), verifying: accept)
         #expect(working.subjectPublicKeyInfo == last.tbsCertificate.subjectPublicKeyInfo)
     }
 
-    @Test(arguments: [IETF.RFC.`5280`.Certificate.Version.v1, .v2])
+    @Test(.tags(.`section 6.1.4`), arguments: [IETF.RFC.`5280`.Certificate.Version.v1, .v2])
     func `An intermediate of version 1 or 2 is refused`(version: IETF.RFC.`5280`.Certificate.Version) throws {
         let anchor = try testAnchor()
         let authority = try name("authority")
@@ -516,7 +516,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         )
     }
 
-    @Test(arguments: IETF.RFC.`5280`.Path.recognizedExtensions)
+    @Test(.tags(.`section 4.2`), arguments: IETF.RFC.`5280`.Path.recognizedExtensions)
     func `A recognized critical extension that does not decode is refused`(extnID: ISO.`8824`.`1`.ObjectIdentifier) throws {
         let broken = IETF.RFC.`5280`.Extension(
             extnID: extnID,
@@ -534,7 +534,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2`))
     func `A duplicate extension is refused`() throws {
         let usage = try IETF.RFC.`5280`.ExtendedKeyUsage([IETF.RFC.`5280`.ExtendedKeyUsage.ID.serverAuth]).makeExtension()
         #expect(
@@ -543,7 +543,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 6`, .`section 6.1`))
     func `A certificate that appears twice is refused`() throws {
         let anchor = try testAnchor()
         let authority = try name("authority")
@@ -598,7 +598,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(try failure(under: excluded(host), subject: try name("a"), alternatives: [held]) == .nameExcluded(certificate: 1, name: held))
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.1`, .`section 6.1.2`))
     func `Initial name constraints hold for every certificate`() throws {
         let inside: IETF.RFC.`5280`.GeneralName = .dNSName("host.example.com")
         let outside: IETF.RFC.`5280`.GeneralName = .dNSName("host.example.org")
@@ -622,7 +622,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 6.2`))
     func `A trust anchor of a certificate carries the limits it states`() throws {
         let constraints = permitted(.dNSName("example.com"))
         let certificate = try changed(Fixture.root) { tbs throws(ISO.`8824`.`1`.Error) in
@@ -672,7 +672,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(try testAnchor().permitsRevocationListSigning)
     }
 
-    @Test
+    @Test(.tags(.`section 6.2`))
     func `A trust anchor outside its validity is refused`() throws {
         var anchor = try testAnchor()
         anchor.validity = IETF.RFC.`5280`.Validity(notBefore: try time(2026, 1, 1), notAfter: try time(2026, 2, 1))
@@ -681,7 +681,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(failure(of: chain, from: anchor, at: try time(2025, 1, 1)) == .anchorNotYetValid)
     }
 
-    @Test
+    @Test(.tags(.`section 6.2`))
     func `The name constraints of a trust anchor hold for its chain`() throws {
         let authority = try name("authority")
         var anchor = try testAnchor()
@@ -694,7 +694,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         #expect(failure(of: chain, from: anchor, at: try time(2027, 1, 1)) == .nameNotPermitted(certificate: 1, name: outside))
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.2`, .`section 6.2`))
     func `The path length of a trust anchor limits its chain`() throws {
         var anchor = try testAnchor()
         anchor.pathLenConstraint = 0
@@ -725,7 +725,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 4.2`))
     func `A noncritical extension that the path needs is refused when it cannot be read`() throws {
         let chain = IETF.RFC.`5280`.Path([
             try changed(Fixture.ca1) { tbs throws(ISO.`8824`.`1`.Error) in
@@ -752,7 +752,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Path Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 4.1.2.5`))
     func `The first and the last moment of a validity belong to it`() throws {
         let (first, last) = (try time(2026, 1, 1), try time(2027, 1, 1))
         var anchor = try testAnchor()
@@ -766,7 +766,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.4`))
     func `A key whose parameters are NULL inherits those of its issuer`() throws {
         let algorithm: ISO.`8824`.`1`.ObjectIdentifier = [1, 2, 3]
         let stated = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.PrintableString("parameters"))

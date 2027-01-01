@@ -96,7 +96,7 @@ extension `IETF.RFC.5280.Name Tests`.Test.Unit {
         #expect(directoryString.isRFC5280Preferred)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.4`))
     func `Round-trips a multi-RDN name`() throws {
         let name = IETF.RFC.`5280`.Name([
             IETF.RFC.`5280`.RelativeDistinguishedName([
@@ -150,7 +150,7 @@ extension `IETF.RFC.5280.Name Tests`.Test.`Edge Case` {
         #expect(try IETF.RFC.`5280`.Name(derEncoded: [0x30, 0x00]) == empty)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.4`))
     func `An empty RDN is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.RelativeDistinguishedName(derEncoded: [0x31, 0x00])

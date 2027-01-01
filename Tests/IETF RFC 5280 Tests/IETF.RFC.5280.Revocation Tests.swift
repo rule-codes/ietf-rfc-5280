@@ -166,12 +166,12 @@ private func leaf() throws -> IETF.RFC.`5280`.Certificate {
 }
 
 extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 5`, .`section 5.1.1.3`, .`section 6.3`, .`section 6.3.1`, .`section 6.3.3`, .`section C`))
     func `The CRL of Appendix C revokes the certificate of Appendix C for keyCompromise`() throws {
         #expect(try exampleStatus(at: try moment(2005, 2, 5)) == .revoked(.keyCompromise))
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.2.5`, .`section 6.3`, .`section 6.3.2`, .`section 6.3.3`))
     func `A CRL past its next update does not count`() throws {
         let crl = try IETF.RFC.`5280`.CertificateList(derEncoded: AppendixC.revocationList)
         #expect(crl.isCurrent(at: try moment(2005, 2, 5)))
@@ -179,7 +179,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
         #expect(try exampleStatus(at: try moment(2005, 2, 7)) == .undetermined)
     }
 
-    @Test
+    @Test(.tags(.`section 6.3`, .`section 6.3.2`, .`section 6.3.3`))
     func `The reasons of a distribution point and of the CRL's scope are intersected`() throws {
         var some = IETF.RFC.`5280`.ReasonFlags()
         some.keyCompromise = true
@@ -192,20 +192,20 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
         #expect(try sample().reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint()) == .all)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2.5`, .`section 6.3`, .`section 6.3.3`))
     func `A CRL for CA certificates only does not cover an end entity`() throws {
         let scoped = try sample([try IETF.RFC.`5280`.IssuingDistributionPoint(onlyContainsCACerts: true).makeExtension()])
         #expect(scoped.reasons(for: try leaf(), in: IETF.RFC.`5280`.DistributionPoint()) == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.3`, .`section 6.3`, .`section 6.3.3`))
     func `A version 3 CRL issuer needs keyUsage with cRLSign`() throws {
         #expect(try certificate("GoodCACert").permitsRevocationListSigning)
         #expect(try !certificate("keyUsageNotCriticalcRLSignFalseCACert").permitsRevocationListSigning)
         #expect(try !leaf().permitsRevocationListSigning)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2`))
     func `A CRL with a critical extension that is not processed is not used`() throws {
         let unknown = IETF.RFC.`5280`.Extension(extnID: [1, 2, 3], critical: true, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00]))
         var marked = try entry(5)
@@ -215,7 +215,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
         #expect(try !sample(entries: [marked]).isProcessable)
     }
 
-    @Test
+    @Test(.tags(.`section 5.3.3`))
     func `The certificate issuer of an entry carries over to the entries after it`() throws {
         let indirect = try sample(
             [try IETF.RFC.`5280`.IssuingDistributionPoint(indirectCRL: true).makeExtension()],
@@ -227,7 +227,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
         #expect(try sample(entries: [entry(5)]).reason(for: leaf()) == .unspecified)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2.4`, .`section 6.3`, .`section 6.3.3`))
     func `A delta CRL combines with a complete CRL between its base number and its own`() throws {
         let delta = try sample([try number(7), try base(4)])
         #expect(try sample([try number(4)]).isCombinable(withDelta: delta))
@@ -264,13 +264,13 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
         #expect(status == .revoked(.unspecified))
     }
 
-    @Test
+    @Test(.tags(.`section 6.3`, .`section 6.3.3`))
     func `The point of the certificate issuer names it`() throws {
         let point = try IETF.RFC.`5280`.DistributionPoint(certificateIssuerOf: try leaf())
         #expect(point == IETF.RFC.`5280`.DistributionPoint(distributionPoint: .fullName([.directoryName(try Sample.name("Issuer"))])))
     }
 
-    @Test
+    @Test(.tags(.`section 6.3`, .`section 6.3.3`))
     func `The point of the certificate issuer also names its alternative names`() throws {
         let location = try Sample.uri("http://example.com/ca")
         let alternative = try IETF.RFC.`5280`.IssuerAlternativeName([location]).makeExtension()
@@ -284,7 +284,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
         #expect(point == IETF.RFC.`5280`.DistributionPoint(distributionPoint: .fullName(names)))
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.3`))
     func `A path is refused at a certificate that the check finds revoked or cannot decide`() throws {
         let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate("TrustAnchorRootCertificate")))
         let path = IETF.RFC.`5280`.Path([try certificate("GoodCACert")])
@@ -299,13 +299,13 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
-    @Test
+    @Test(.tags(.`section 5.2.3`))
     func `CRL numbers compare by value`() {
         #expect(IETF.RFC.`5280`.CRLNumber(UInt64(255)) < IETF.RFC.`5280`.CRLNumber(UInt64(256)))
         #expect(!(IETF.RFC.`5280`.CRLNumber(bytes: [0x00, 0x80]) < IETF.RFC.`5280`.CRLNumber(bytes: [0x7F])))
     }
 
-    @Test
+    @Test(.tags(.`section 6.3.2`))
     func `All reasons are the eight that a CRL can cover`() {
         var all = IETF.RFC.`5280`.ReasonFlags.all
         #expect(!all.unused)
@@ -318,31 +318,31 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
 }
 
 extension `IETF.RFC.5280.Revocation Tests`.Test.Integration {
-    @Test(arguments: PKITS.Revocation.basicCases)
+    @Test(.tags(.`section 5`, .`section 5.1.1.3`, .`section 6.3`, .`section 6.3.3`), arguments: PKITS.Revocation.basicCases)
     func `The basic revocation cases of PKITS hold`(test: PKITS.Case) throws {
         let found = try failure(test)
         #expect((found == nil) == test.isValid, "\(String(describing: found))")
     }
 
-    @Test(arguments: PKITS.Revocation.selfIssuedCases)
+    @Test(.tags(.`section 6.3`, .`section 6.3.3`), arguments: PKITS.Revocation.selfIssuedCases)
     func `The self issued cases of PKITS hold`(test: PKITS.Case) throws {
         let found = try failure(test)
         #expect((found == nil) == test.isValid, "\(String(describing: found))")
     }
 
-    @Test(arguments: PKITS.Revocation.keyUsageCases)
+    @Test(.tags(.`section 6.3`, .`section 6.3.3`), arguments: PKITS.Revocation.keyUsageCases)
     func `The key usage cases of PKITS hold`(test: PKITS.Case) throws {
         let found = try failure(test)
         #expect((found == nil) == test.isValid, "\(String(describing: found))")
     }
 
-    @Test(arguments: PKITS.Revocation.distributionPointCases)
+    @Test(.tags(.`section 6.3`, .`section 6.3.3`), arguments: PKITS.Revocation.distributionPointCases)
     func `The distribution point cases of PKITS hold`(test: PKITS.Case) throws {
         let found = try failure(test)
         #expect((found == nil) == test.isValid, "\(String(describing: found))")
     }
 
-    @Test(arguments: PKITS.Revocation.deltaCases)
+    @Test(.tags(.`section 5.2.4`, .`section 6.3`, .`section 6.3.3`), arguments: PKITS.Revocation.deltaCases)
     func `The delta CRL cases of PKITS hold`(test: PKITS.Case) throws {
         let found = try failure(test)
         #expect((found == nil) == test.isValid, "\(String(describing: found))")
@@ -369,7 +369,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.2.5`))
     func `A CRL without a next update is never current`() throws {
         var tbs = try sample().tbsCertList
         #expect(try sample().isCurrent(at: Sample.time(2027)))
@@ -382,7 +382,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
         #expect(try !list.isCurrent(at: Sample.time(2020)))
     }
 
-    @Test
+    @Test(.tags(.`section 5.2.5`))
     func `The scope of a CRL is the certificates and the distribution point it states`() throws {
         let authority = try Self.certificate([IETF.RFC.`5280`.BasicConstraints(isCA: true).makeExtension()])
         let users = try sample([IETF.RFC.`5280`.IssuingDistributionPoint(onlyContainsUserCerts: true).makeExtension()])
@@ -418,7 +418,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
         #expect(indirect.reasons(for: try leaf(), in: relative) == nil)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2`, .`section 5.3`))
     func `A CRL is processable when each of its extensions can be read and stands once`() throws {
         let names = IETF.RFC.`5280`.IssuerAlternativeName([.dNSName("example.com")])
         let access = IETF.RFC.`5280`.AuthorityInformationAccess([
@@ -460,7 +460,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
         #expect(try sample([IETF.RFC.`5280`.IssuingDistributionPoint(indirectCRL: true).makeExtension()], entries: entries).isProcessable)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2.4`))
     func `A delta CRL without a number or with an unreadable one does not combine`() throws {
         let complete = try sample([number(5)])
         #expect(try complete.isCombinable(withDelta: sample([number(6), base(5)])))
@@ -479,7 +479,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
         #expect(try !Self.certificate([]).namesItselfAsIssuerOfItsList)
     }
 
-    @Test
+    @Test(.tags(.`section 6.3.1`, .`section 6.3.2`))
     func `One CRL for all reasons decides, and unreadable distribution points or ignored deltas leave it`() throws {
         let anchor = IETF.RFC.`5280`.TrustAnchor(
             name: try Sample.name("Issuer"),
@@ -509,7 +509,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.`Edge Case` {
 }
 
 extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section C`))
     func `The certificates of Appendix C form a path`() throws {
         let root = try IETF.RFC.`5280`.Certificate(derEncoded: AppendixC.selfSignedCertificate)
         let end = try IETF.RFC.`5280`.Certificate(derEncoded: AppendixC.rsaCertificate)
@@ -522,7 +522,7 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
         #expect(output.subjectPublicKeyInfo == end.tbsCertificate.subjectPublicKeyInfo)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2`, .`section 5.3`))
     func `A CRL with an unknown critical extension decides no status`() throws {
         let anchor = IETF.RFC.`5280`.TrustAnchor(
             name: try Sample.name("Issuer"),

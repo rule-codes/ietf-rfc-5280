@@ -35,7 +35,7 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.NameConstraints(derEncoded: fixture) == constraints)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `Round-trips permitted and excluded subtrees together`() throws {
         let constraints = IETF.RFC.`5280`.NameConstraints(
             permittedSubtrees: [
@@ -60,7 +60,7 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.NameConstraints Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `An empty NameConstraints is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.NameConstraints(derEncoded: [0x30, 0x00])
@@ -104,7 +104,7 @@ extension `IETF.RFC.5280.NameConstraints Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `The aggregate predicate reports non-conformant subtrees`() throws {
         let conformant = IETF.RFC.`5280`.NameConstraints(
             permittedSubtrees: [

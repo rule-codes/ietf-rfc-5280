@@ -28,7 +28,7 @@ extension `IETF.RFC.5280.NameConstraints.IPAddress Tests`.Test.Unit {
         #expect(range.prefixLength == 8)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `Contains masks the address before comparing`() throws {
         let range = try IETF.RFC.`5280`.NameConstraints.IPAddress(
             constraint: ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 0, 255, 255, 255, 0])

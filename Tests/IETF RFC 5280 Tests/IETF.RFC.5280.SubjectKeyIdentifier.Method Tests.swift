@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.SubjectKeyIdentifier.Method Tests` {
-    @Test
+    @Test(.tags(.`section 4.2.1.2`))
     func `Key identifiers by methods 1 and 2`() throws {
         let certificate = try IETF.RFC.`5280`.Certificate(derEncoded: AppendixC.selfSignedCertificate)
         let key = certificate.tbsCertificate.subjectPublicKeyInfo

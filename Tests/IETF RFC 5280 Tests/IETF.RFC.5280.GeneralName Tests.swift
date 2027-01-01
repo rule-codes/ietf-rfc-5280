@@ -58,7 +58,7 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.GeneralName(derEncoded: fixture) == name)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.6`, .`section A.2`))
     func `All constructed arms round-trip`() throws {
         #expect(try roundTrips(IETF.RFC.`5280`.GeneralName.rfc822Name(ISO.`8824`.`1`.IA5String("user@example.com"))))
         #expect(try roundTrips(IETF.RFC.`5280`.GeneralName.uniformResourceIdentifier(ISO.`8824`.`1`.IA5String("https://example.com/"))))
@@ -92,7 +92,7 @@ extension `IETF.RFC.5280.GeneralName Tests`.Test.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.6`))
     func `OtherName and EDIPartyName encode as sequences outside a GeneralName`() throws {
         let other = IETF.RFC.`5280`.OtherName(
             typeID: [1, 3, 6, 1, 4, 1, 99999, 1],

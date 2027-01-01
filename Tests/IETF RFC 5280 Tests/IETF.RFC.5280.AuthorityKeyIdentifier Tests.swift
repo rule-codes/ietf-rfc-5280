@@ -26,7 +26,7 @@ extension `IETF.RFC.5280.AuthorityKeyIdentifier Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.AuthorityKeyIdentifier(derEncoded: fixture) == aki)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.1`))
     func `Round-trips all three fields`() throws {
         let aki = IETF.RFC.`5280`.AuthorityKeyIdentifier(
             keyIdentifier: ISO.`8824`.`1`.OctetString(contentBytes: [0xde, 0xad, 0xbe, 0xef]),
@@ -46,7 +46,7 @@ extension `IETF.RFC.5280.AuthorityKeyIdentifier Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.AuthorityKeyIdentifier Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.1`))
     func `The extension bridge defaults to non-critical`() throws {
         let aki = IETF.RFC.`5280`.AuthorityKeyIdentifier(
             keyIdentifier: ISO.`8824`.`1`.OctetString(contentBytes: [0x01, 0x02])

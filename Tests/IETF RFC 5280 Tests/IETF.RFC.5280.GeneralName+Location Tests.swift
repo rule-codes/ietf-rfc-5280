@@ -8,6 +8,7 @@ private let authorities = "ldap:///cn=CA,dc=example,dc=com?cACertificate;binary,
 @Suite
 struct `IETF.RFC.5280.GeneralName+Location Tests` {
     @Test(
+        .tags(.`section 4.2.1.13`, .`section 5.2.5`),
         arguments: [
             (list, true), ("ldap:///cn=CA,dc=example,dc=com?authorityRevocationList;binary", true), ("http://example.com/crl", true),
             (authorities, false), ("ldap://ldap.example.com/cn=CA", false), ("ldap://ldap.example.com/?certificateRevocationList", false),
@@ -23,6 +24,7 @@ struct `IETF.RFC.5280.GeneralName+Location Tests` {
     }
 
     @Test(
+        .tags(.`section 4.2.2.1`, .`section 4.2.2.2`, .`section 5.2.7`),
         arguments: [
             (authorities, true), (list, true), ("http://example.com/ca.p7c", true),
             ("ldap://ldap.example.com/cn=CA", false), ("ldap://ldap.example.com/?cACertificate", false), ("ca.cer", false),
@@ -53,7 +55,7 @@ struct `IETF.RFC.5280.GeneralName+Location Tests` {
         #expect(IETF.RFC.`5280`.AccessDescription(accessMethod: [1, 2, 3], accessLocation: directory).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `A CRL issuer has a name`() throws {
         #expect(IETF.RFC.`5280`.DistributionPoint(cRLIssuer: [.directoryName(try Sample.name("Issuer"))]).isRFC5280Conformant)
         #expect(!IETF.RFC.`5280`.DistributionPoint(cRLIssuer: [.directoryName(IETF.RFC.`5280`.Name([]))]).isRFC5280Conformant)

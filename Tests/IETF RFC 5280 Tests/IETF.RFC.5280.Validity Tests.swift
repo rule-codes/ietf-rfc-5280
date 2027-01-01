@@ -16,7 +16,7 @@ extension `IETF.RFC.5280.Validity Tests` {
 
 extension `IETF.RFC.5280.Validity Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.1.2.5`))
     func `Round-trips a UTCTime interval`() throws {
         let validity = IETF.RFC.`5280`.Validity(
             notBefore: try IETF.RFC.`5280`.Time(ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 7, day: 23, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0)),
@@ -29,7 +29,7 @@ extension `IETF.RFC.5280.Validity Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.Validity Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.1.2.5`))
     func `Recognizes the 9999-12-31 sentinel`() throws {
         let validity = IETF.RFC.`5280`.Validity(
             notBefore: try IETF.RFC.`5280`.Time(ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0)),

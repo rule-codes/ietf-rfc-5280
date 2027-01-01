@@ -15,7 +15,7 @@ struct `IETF.RFC.5280.Extension+UnknownElements Tests` {
         IETF.RFC.`5280`.Extension(extnID: id, critical: critical, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: bytes[...]))
     }
 
-    @Test
+    @Test(.tags(.`section B`))
     func `An unknown bit is ignored in a non-critical extension and refused in a critical one`() throws {
         let bytes: [UInt8] = [0x03, 0x03, 0x06, 0x80, 0x40]
         let lenient = self.certificateExtension(IETF.RFC.`5280`.KeyUsage.extensionID, critical: false, bytes)
@@ -27,7 +27,7 @@ struct `IETF.RFC.5280.Extension+UnknownElements Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section B`))
     func `A field at the end is ignored in a non-critical extension and refused in a critical one`() throws {
         let bytes: [UInt8] = [0x30, 0x05, 0x01, 0x01, 0xFF, 0x89, 0x00]
         let id = IETF.RFC.`5280`.BasicConstraints.extensionID
@@ -38,7 +38,7 @@ struct `IETF.RFC.5280.Extension+UnknownElements Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section B`))
     func `A field at the end of a nested value is ignored or refused in the same way`() throws {
         let location: [UInt8] = [0x86, 0x08] + Array("http://a".utf8)
         let fullName: [UInt8] = [0xA0, 0x0A] + location

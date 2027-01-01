@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.GeneralName+AlternativeName Tests` {
-    @Test
+    @Test(.tags(.`section 4.2.1.6`, .`section 4.2.1.7`))
     func `Alternative names are not empty`() throws {
         #expect(IETF.RFC.`5280`.SubjectAlternativeName([try Sample.dns("example.com")]).isRFC5280Conformant)
         for empty in [
@@ -33,6 +33,7 @@ extension `IETF.RFC.5280.GeneralName+AlternativeName Tests` {
 
 extension `IETF.RFC.5280.GeneralName+AlternativeName Tests` {
     @Test(
+        .tags(.`section 4.2.1.6`, .`section 7.5`),
         arguments: [
             ("end.entity@example.com", true), ("a@[192.0.2.1]", true), ("example.com", false), ("a@", false),
             ("<a@example.com>", false), ("A <a@example.com>", false), ("a@example.com (comment)", false),
@@ -44,6 +45,7 @@ extension `IETF.RFC.5280.GeneralName+AlternativeName Tests` {
     }
 
     @Test(
+        .tags(.`section 4.2.1.6`, .`section 7.2`),
         arguments: [
             ("host.example.com", true), ("*.example.com", true), ("xn--bcher-kva.example", true), ("3com.example", true),
             ("-a.example.com", false), ("a_b.example.com", false), ("a..example.com", false), ("a@example.com", false),
@@ -54,6 +56,7 @@ extension `IETF.RFC.5280.GeneralName+AlternativeName Tests` {
     }
 
     @Test(
+        .tags(.`section 4.2.1.6`),
         arguments: [
             ("http://example.com/a", true), ("ftp://192.0.2.1/a", true), ("http://[2001:db8::1]/", true), ("urn:a:b", true),
             ("http:", false), ("http:///a", false), ("http://a_b/", false), ("http://[v1.a]/", false), ("//example.com/a", false),

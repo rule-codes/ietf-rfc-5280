@@ -16,7 +16,7 @@ extension `IETF.RFC.5280.AlgorithmIdentifier Tests` {
 
 extension `IETF.RFC.5280.AlgorithmIdentifier Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.1.1.2`, .`section 4.1.2.3`))
     func `Parses sha256WithRSAEncryption with NULL parameters`() throws {
         let fixture: [UInt8] = [
             0x30, 0x0d,
@@ -29,7 +29,7 @@ extension `IETF.RFC.5280.AlgorithmIdentifier Tests`.Test.Unit {
         #expect(try derBytes(of: identifier) == fixture)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.1.2`, .`section 4.1.2.3`))
     func `Parses ecdsa-with-SHA256 with absent parameters`() throws {
         let fixture: [UInt8] = [
             0x30, 0x0a,

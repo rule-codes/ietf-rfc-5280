@@ -99,14 +99,14 @@ private func validate(
 }
 
 extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 6.1.1`, .`section 6.1.2`))
     func `The defaults accept any policy and require none`() throws {
         let output = try validate(try path([[], []]))
         #expect(output.authorityConstrainedPolicies == [])
         #expect(output.userConstrainedPolicies == [])
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.1`))
     func `A required explicit policy refuses a path without one`() throws {
         let chain = try path([[], []])
         #expect(throws: IETF.RFC.`5280`.Path.Error.policy(certificate: 0)) {
@@ -114,7 +114,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.11`, .`section 6.1.4`))
     func `A certificate authority with requireExplicitPolicy zero needs a policy below it`() throws {
         let constraint = try IETF.RFC.`5280`.PolicyConstraints(requireExplicitPolicy: .zero)
             .makeExtension(criticality: .noncritical)
@@ -124,7 +124,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`, .`section 6.1.1`, .`section 6.1.5`))
     func `The acceptable policies narrow the policies of the path`() throws {
         let chain = try path([[try asserting(gold, silver)], [try asserting(gold, silver)]])
         let output = try validate(chain, policy: IETF.RFC.`5280`.Path.Policy(acceptable: [silver, white]))
@@ -132,21 +132,21 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
         #expect(output.userConstrainedPolicies == [silver])
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.5`, .`section 6.1.6`))
     func `A mapped policy is named in the domain of the trust anchor`() throws {
         let chain = try path([[try asserting(gold), try mapping((gold, silver))], [try asserting(silver)]])
         let output = try validate(chain, policy: IETF.RFC.`5280`.Path.Policy(acceptable: [gold]))
         #expect(output.userConstrainedPolicies == [gold])
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.1`, .`section 6.1.4`))
     func `Inhibited policy mapping removes the mapped policy`() throws {
         let chain = try path([[try asserting(gold), try mapping((gold, silver))], [try asserting(silver)]])
         let output = try validate(chain, policy: IETF.RFC.`5280`.Path.Policy(inhibitsPolicyMapping: true))
         #expect(output.authorityConstrainedPolicies == [])
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.14`, .`section 6.1.1`, .`section 6.1.3`))
     func `An inhibited anyPolicy matches nothing`() throws {
         let chain = try path([[try asserting(anyPolicy)], [try asserting(gold)]])
         #expect(try validate(chain).authorityConstrainedPolicies == [gold])
@@ -154,7 +154,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
         #expect(try validate(chain, policy: inhibited).authorityConstrainedPolicies == [])
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.4`))
     func `A mapping of anyPolicy is refused`() throws {
         let chain = try path([[try asserting(gold), try mapping((gold, anyPolicy))], [try asserting(gold)]])
         #expect(throws: IETF.RFC.`5280`.Path.Error.anyPolicyMapping(certificate: 0)) {
@@ -170,7 +170,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `A critical policy with a qualifier of no defined kind is refused`() throws {
         let qualifier = IETF.RFC.`5280`.PolicyQualifierInfo(
             policyQualifierID: white,
@@ -202,7 +202,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
         #expect(IETF.RFC.`5280`.Path.recognizedExtensions.contains(extnID))
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.3`))
     func `The example of RFC 9618 section 3 stays linear`() throws {
         let authority = [
             try asserting(gold, silver),
@@ -216,7 +216,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Path.Policy Tests`.Test.Integration {
-    @Test(arguments: PKITS.Policy.cases)
+    @Test(.tags(.`section 4.2.1.11`, .`section 4.2.1.14`, .`section 6`, .`section 6.1`, .`section 6.1.3`), arguments: PKITS.Policy.cases)
     func `The policy cases of PKITS hold`(test: PKITS.Policy.Case) throws {
         let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate(PKITS.bytes(of: "TrustAnchorRootCertificate"))))
         var certificates: [IETF.RFC.`5280`.Certificate] = []
@@ -243,7 +243,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Integration {
 }
 
 extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 6.1.5`))
     func `A last certificate with requireExplicitPolicy zero needs a policy itself`() throws {
         let constraint = try IETF.RFC.`5280`.PolicyConstraints(requireExplicitPolicy: .zero).makeExtension(criticality: .noncritical)
         #expect(throws: IETF.RFC.`5280`.Path.Error.policy(certificate: 1)) { try validate(try path([[], [constraint]])) }
@@ -252,7 +252,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 6.1.2`))
     func `A required policy is refused at the first certificate that does not hold it`() throws {
         let chain = try path([[try asserting(gold)], [try asserting(silver)], [try asserting(silver)]])
         #expect(throws: IETF.RFC.`5280`.Path.Error.policy(certificate: 1)) {
@@ -260,7 +260,7 @@ extension `IETF.RFC.5280.Path.Policy Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 6.1.4`))
     func `A mapping holds for a policy that only anyPolicy admits, and not without it`() throws {
         let last = [try asserting(silver)]
         let mapping = try mapping((gold, silver))

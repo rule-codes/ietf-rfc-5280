@@ -9,6 +9,7 @@ struct `IETF.RFC.5280.GeneralName+Constraint Tests` {
     }
 
     @Test(
+        .tags(.`section 4.2.1.10`),
         arguments: [
             ("host.example.com", true), (".example.com", true), ("", false), (".", false), ("http://example.com/", false), ("a_b", false),
         ]
@@ -18,6 +19,7 @@ struct `IETF.RFC.5280.GeneralName+Constraint Tests` {
     }
 
     @Test(
+        .tags(.`section 4.2.1.10`),
         arguments: [
             ("root@example.com", true), ("example.com", true), (".example.com", true), ("root@", false), ("", false), ("a b", false),
         ]
@@ -32,6 +34,7 @@ struct `IETF.RFC.5280.GeneralName+Constraint Tests` {
     }
 
     @Test(
+        .tags(.`section 4.2.1.10`),
         arguments: [
             ([0xC0, 0x00, 0x02, 0x00, 0xFF, 0xFF, 0xFF, 0x00], true),
             ([UInt8](repeating: 0, count: 32), true),

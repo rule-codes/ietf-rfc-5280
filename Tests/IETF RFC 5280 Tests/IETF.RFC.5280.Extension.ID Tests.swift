@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.Extension.ID Tests` {
-    @Test
+    @Test(.tags(.`section A.2`))
     func `The identifiers of cRLNumber and reasonCode`() {
         #expect(IETF.RFC.`5280`.Extension.ID.cRLNumber == [2, 5, 29, 20])
         #expect(IETF.RFC.`5280`.Extension.ID.reasonCode == [2, 5, 29, 21])

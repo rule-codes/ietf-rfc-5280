@@ -46,7 +46,7 @@ private func smtpUTF8Mailbox(_ text: String) throws -> GeneralName {
 
 @Suite
 struct `IETF.RFC.5280.Name+Matching Tests` {
-    @Test
+    @Test(.tags(.`section 7.1`))
     func `Case, spaces and string type do not tell names apart`() throws {
         let issuer = name(try printable("Mid CA"))
         let subject = name(try utf8("MID  ca"))
@@ -70,18 +70,18 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         #expect(!RDN([try utf8(own)]).matches(RDN([try utf8(other, type: [2, 5, 4, 10])])))
     }
 
-    @Test
+    @Test(.tags(.`section 7.1`))
     func `A soft hyphen counts as nothing and a no-break space as a space`() throws {
         #expect(try utf8("Mid\u{00AD}CA").matches(try utf8("MidCA")))
         #expect(try utf8("Mid\u{00A0}CA").matches(try utf8("Mid CA")))
     }
 
-    @Test
+    @Test(.tags(.`section 7.1`))
     func `An accent written as one character or as a letter and a mark is the same`() throws {
         #expect(try utf8("Caf\u{00E9}").matches(try utf8("cafe\u{0301}")))
     }
 
-    @Test
+    @Test(.tags(.`section 7.1`))
     func `A forbidden character matches only the same bytes`() throws {
         let forbidden = try utf8("a\u{E000}")
         #expect(forbidden.matches(try utf8("a\u{E000}")))
@@ -109,7 +109,7 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         #expect(!name(try utf8("Leaf"), try utf8("Top")).isWithin(base))
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.6`, .`section 7.3`))
     func `Domain components and mail addresses compare without ASCII case only`() throws {
         let domainComponent: ISO.`8824`.`1`.ObjectIdentifier = [0, 9, 2342, 19_200_300, 100, 1, 25]
         let emailAddress: ISO.`8824`.`1`.ObjectIdentifier = [1, 2, 840, 113_549, 1, 9, 1]
@@ -118,7 +118,7 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         #expect(try ia5("subscriber@example.com", type: emailAddress).matches(try ia5("SUBSCRIBER@EXAMPLE.COM", type: emailAddress)))
     }
 
-    @Test
+    @Test(.tags(.`section 7.2`))
     func `A DNS name compares without case over the whole name`() throws {
         let own = GeneralName.dNSName(ISO.`8824`.`1`.IA5String("Host.Example.COM"))
         #expect(own.matches(.dNSName(ISO.`8824`.`1`.IA5String("host.example.com"))))
@@ -126,7 +126,7 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         #expect(!own.matches(try uri("Host.Example.COM")))
     }
 
-    @Test
+    @Test(.tags(.`section 7.5`))
     func `A mail address has an exact local part and a host without case`() throws {
         #expect(try mailbox("Root@Example.COM").matches(try mailbox("Root@example.com")))
         #expect(!(try mailbox("Root@example.com").matches(try mailbox("root@example.com"))))
@@ -135,6 +135,7 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
     }
 
     @Test(
+        .tags(.`section 7.4`),
         arguments: [
             ("HTTP://Example.COM:80/a/./b/%7e", "http://example.com/a/b/~", true),
             ("ldap://a.example:389/o=x", "ldap://A.example/o=x", true),
@@ -180,7 +181,7 @@ struct `IETF.RFC.5280.Name+Matching Tests` {
         #expect(!GeneralName.registeredID([1, 2, 3]).matches(.registeredID([1, 2, 4])))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.13`))
     func `A name relative to the CRL issuer is appended to its name`() throws {
         let certificateIssuer = name(try printable("Certificate Issuer"))
         let crlIssuer = name(try printable("CRL Issuer"))

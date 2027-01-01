@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.DeltaCRLIndicator Tests` {
-    @Test
+    @Test(.tags(.`section 5.2.4`))
     func `The extension is critical and holds the base CRL number as an integer`() throws {
         let indicator = IETF.RFC.`5280`.DeltaCRLIndicator(baseCRLNumber: IETF.RFC.`5280`.CRLNumber(UInt64(0x80)))
         let certificateExtension = try indicator.makeExtension()

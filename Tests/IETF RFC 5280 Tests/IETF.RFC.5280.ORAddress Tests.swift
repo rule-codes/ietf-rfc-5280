@@ -37,7 +37,7 @@ struct `IETF.RFC.5280.ORAddress Tests` {
         )
     }
 
-    @Test
+    @Test(.tags(.`section A.1`))
     func `An address with standard, domain-defined and extension attributes is read and written`() throws {
         let name = IETF.RFC.`5280`.GeneralName.x400Address(try self.address())
         let bytes = try derBytes(of: name)
@@ -52,7 +52,7 @@ struct `IETF.RFC.5280.ORAddress Tests` {
         #expect(address.isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section A.1`))
     func `A presentation address is read and written`() throws {
         let bytes: [UInt8] = [
             0x31, 0x14, 0x30, 0x12, 0x80, 0x01, 0x16, 0xA1, 0x0D, 0xA0, 0x0B, 0xA3, 0x09, 0x31, 0x07, 0x04, 0x05, 0x01, 0x02, 0x03,
@@ -67,7 +67,7 @@ struct `IETF.RFC.5280.ORAddress Tests` {
         #expect(try IETF.RFC.`5280`.GeneralName(derEncoded: written) == .x400Address(address))
     }
 
-    @Test
+    @Test(.tags(.`section A.1`))
     func `A value over its upper bound is read and does not conform`() throws {
         var address = try self.address()
         address.standardAttributes.organizationName = try .init(String(repeating: "a", count: 65))

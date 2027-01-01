@@ -44,7 +44,7 @@ extension `IETF.RFC.5280.Certificate+Purpose Tests` {
         #expect(try !plain.designates(ID.serverAuth))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.12`))
     func `extendedKeyUsage permits only the purposes it lists`() throws {
         let client = try certificate(purposes: [ID.clientAuth])
         #expect(try client.permits(ID.clientAuth))
@@ -52,21 +52,21 @@ extension `IETF.RFC.5280.Certificate+Purpose Tests` {
         #expect(try !client.permits(ID.serverAuth))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.12`))
     func `anyExtendedKeyUsage permits every purpose and designates none`() throws {
         let unrestricted = try certificate(purposes: [ID.anyExtendedKeyUsage])
         #expect(try unrestricted.permits(ID.serverAuth))
         #expect(try !unrestricted.designates(ID.serverAuth))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.12`))
     func `A keyUsage that no purpose fits permits none`() throws {
         let signer = usage { $0.keyCertSign = true }
         #expect(try !certificate(purposes: nil, usage: signer).permits(ID.serverAuth))
         #expect(try !certificate(purposes: [ID.serverAuth], usage: signer).designates(ID.serverAuth))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.12`))
     func `Each purpose takes the keyUsage bits of RFC 5280 and errata 5802 and 6414`() throws {
         let encipherment = usage { $0.keyEncipherment = true }
         let agreement = usage { $0.keyAgreement = true }

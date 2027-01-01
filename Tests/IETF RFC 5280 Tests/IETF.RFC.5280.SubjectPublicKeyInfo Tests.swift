@@ -15,7 +15,7 @@ extension `IETF.RFC.5280.SubjectPublicKeyInfo Tests` {
 
 extension `IETF.RFC.5280.SubjectPublicKeyInfo Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.1.2.7`))
     func `Round-trips an EC subject public key info`() throws {
         let spki = IETF.RFC.`5280`.SubjectPublicKeyInfo(
             algorithm: IETF.RFC.`5280`.AlgorithmIdentifier(

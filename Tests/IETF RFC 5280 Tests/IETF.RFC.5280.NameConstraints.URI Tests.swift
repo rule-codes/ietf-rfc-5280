@@ -14,7 +14,7 @@ extension `IETF.RFC.5280.NameConstraints.URI Tests` {
 
 extension `IETF.RFC.5280.NameConstraints.URI Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `The section 4-2-1-10 domain examples hold`() {
         #expect(IETF.RFC.`5280`.NameConstraints.URI.satisfies(host: "host.example.com", constraint: ".example.com"))
         #expect(IETF.RFC.`5280`.NameConstraints.URI.satisfies(host: "my.host.example.com", constraint: ".example.com"))

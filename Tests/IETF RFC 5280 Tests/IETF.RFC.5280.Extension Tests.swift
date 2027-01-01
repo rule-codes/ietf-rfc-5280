@@ -17,7 +17,7 @@ extension `IETF.RFC.5280.Extension Tests` {
 
 extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.2`))
     func `A critical extension encodes the boolean`() throws {
         let certificateExtension = IETF.RFC.`5280`.Extension(
             extnID: IETF.RFC.`5280`.Extension.ID.basicConstraints,
@@ -34,7 +34,7 @@ extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.Extension(derEncoded: fixture) == certificateExtension)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2`))
     func `A non-critical extension omits the boolean`() throws {
         let certificateExtension = IETF.RFC.`5280`.Extension(
             extnID: IETF.RFC.`5280`.Extension.ID.basicConstraints,
@@ -50,7 +50,7 @@ extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.Extension(derEncoded: fixture) == certificateExtension)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1`, .`section 4.2.2`, .`section A.2`))
     func `Extension identifiers carry the RFC 5280 assigned values`() {
         #expect(IETF.RFC.`5280`.Extension.ID.authorityKeyIdentifier.description == "2.5.29.35")
         #expect(IETF.RFC.`5280`.Extension.ID.subjectKeyIdentifier.description == "2.5.29.14")
@@ -101,7 +101,7 @@ extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
         try ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0, fractionalSeconds: 0)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1`, .`section A.2`))
     func `Each value is read back from its own extension and from no other`() throws {
         func check<Value: Equatable>(
             _ value: Value,
@@ -168,7 +168,7 @@ extension `IETF.RFC.5280.Extension Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Extension Tests`.Test.`Edge Case` {
-    @Test
+    @Test(.tags(.`section A.2`))
     func `A field that must be there or hold one item is refused without it`() throws {
         func refuses<Value: ISO.`8825`.`1`.DER.Parseable>(_: Value.Type, _ bytes: [UInt8]) {
             #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: ""), "\(Value.self) \(bytes)") {
@@ -195,7 +195,7 @@ extension `IETF.RFC.5280.Extension Tests`.Test.`Edge Case` {
         #expect(throws: ISO.`8824`.`1`.Error.self) { _ = try IETF.RFC.`5280`.DistributionPoint.Name(derEncoded: [0xA2, 0x00]) }
     }
 
-    @Test
+    @Test(.tags(.`section A.2`))
     func `A list of at least one item is not written when it is empty`() {
         func refuses(_ value: some ISO.`8825`.`1`.DER.Serializable) {
             #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: ""), "\(type(of: value))") { _ = try derBytes(of: value) }

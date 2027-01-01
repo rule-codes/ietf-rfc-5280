@@ -19,7 +19,7 @@ private let otherPolicy: ISO.`8824`.`1`.ObjectIdentifier = [2, 16, 840, 1, 101, 
 
 extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `A bare policy OID round-trips`() throws {
         let policies = IETF.RFC.`5280`.CertificatePolicies([
             IETF.RFC.`5280`.PolicyInformation(policyIdentifier: examplePolicy)
@@ -27,7 +27,7 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
         #expect(try roundTrips(policies))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `A CPS qualifier round-trips`() throws {
         let policies = IETF.RFC.`5280`.CertificatePolicies([
             IETF.RFC.`5280`.PolicyInformation(
@@ -47,7 +47,7 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
         #expect(try qualifier.cpsURI() == (ISO.`8824`.`1`.IA5String("https://example.com/cps")))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `A user-notice qualifier round-trips`() throws {
         let notice = IETF.RFC.`5280`.UserNotice(explicitText: .utf8String(ISO.`8824`.`1`.UTF8String("Example notice")))
         let policies = IETF.RFC.`5280`.CertificatePolicies([
@@ -67,7 +67,7 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.Unit {
         #expect(try qualifier.userNotice() == notice)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `anyPolicy is recognised`() {
         #expect(IETF.RFC.`5280`.PolicyInformation.ID.anyPolicy == [2, 5, 29, 32, 0])
         let policies = IETF.RFC.`5280`.CertificatePolicies([
@@ -116,7 +116,7 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `Duplicate policy OIDs are reported`() {
         let duplicated = IETF.RFC.`5280`.CertificatePolicies([
             IETF.RFC.`5280`.PolicyInformation(policyIdentifier: examplePolicy),
@@ -131,7 +131,7 @@ extension `IETF.RFC.5280.CertificatePolicies Tests`.Test.`Edge Case` {
         #expect(!distinct.hasDuplicatePolicies)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `The aggregate predicate folds duplicates and qualifier types`() throws {
         let conformant = IETF.RFC.`5280`.CertificatePolicies([
             IETF.RFC.`5280`.PolicyInformation(policyIdentifier: examplePolicy)

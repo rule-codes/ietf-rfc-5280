@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.HoldInstructionCode Tests` {
-    @Test
+    @Test(.tags(.`section A.2`))
     func `HoldInstructionCode holds one of its three instructions`() throws {
         typealias ID = IETF.RFC.`5280`.HoldInstructionCode.ID
         let code = IETF.RFC.`5280`.HoldInstructionCode(instruction: ID.reject)

@@ -58,7 +58,7 @@ private func contains(_ haystack: [UInt8], _ needle: [UInt8]) -> Bool {
 
 extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.1.2.1`))
     func `A v1 certificate omits the version field`() throws {
         let tbs = IETF.RFC.`5280`.TBSCertificate(
             version: .v1,
@@ -74,7 +74,7 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.TBSCertificate(derEncoded: bytes) == tbs)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.1`))
     func `A v3 certificate encodes the explicitly tagged version`() throws {
         let tbs = IETF.RFC.`5280`.TBSCertificate(
             version: .v3,
@@ -93,7 +93,7 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.TBSCertificate(derEncoded: bytes) == tbs)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.1`, .`section 4.1.2.8`, .`section 4.1.2.9`))
     func `minimumRequiredVersion follows the populated fields`() throws {
         var tbs = IETF.RFC.`5280`.TBSCertificate(
             version: .v1,
@@ -119,7 +119,7 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Integration {
 
-    @Test
+    @Test(.tags(.`section 4.1`, .`section 4.1.1`, .`section 4.1.1.1`, .`section 4.1.2`, .`section 4.1.2.8`))
     func `A fully populated v3 CA certificate round-trips`() throws {
         var keyUsage = IETF.RFC.`5280`.KeyUsage()
         keyUsage.keyCertSign = true
@@ -191,7 +191,7 @@ extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Integration {
 }
 
 extension `IETF.RFC.5280.TBSCertificate Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 4.1.2.9`))
     func `An empty list of extensions is refused`() throws {
         var content = try derBytes(of: Sample.certificate([])).dropFirst(2)
         #expect(try IETF.RFC.`5280`.TBSCertificate(derEncoded: [0x30, UInt8(content.count)] + content) == Sample.certificate([]))

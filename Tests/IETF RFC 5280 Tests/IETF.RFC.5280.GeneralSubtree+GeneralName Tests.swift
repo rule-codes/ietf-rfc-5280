@@ -60,7 +60,7 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         #expect(self.isOutside(.dNSName("example.org"), .dNSName("*.example.com")))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `Mailboxes match a mailbox, a host or a domain`() {
         #expect(self.isInside(.rfc822Name("a@example.com"), .rfc822Name("a@EXAMPLE.com")))
         #expect(self.isOutside(.rfc822Name("a@example.com"), .rfc822Name("A@example.com")))
@@ -80,7 +80,7 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         #expect(self.isUnclear(.rfc822Name(""), .rfc822Name("a@example.com")))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `URIs match by the host of their authority`() {
         let site: Name = .uniformResourceIdentifier("https://user@host.example.com:8443/path?q=other.org")
         #expect(self.isInside(.uniformResourceIdentifier("host.example.com"), site))
@@ -90,14 +90,14 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         #expect(self.isUnclear(.uniformResourceIdentifier("https://host.example.com"), site))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `A URI without a host name is unclear`() {
         #expect(self.isUnclear(.uniformResourceIdentifier(".example.com"), .uniformResourceIdentifier("urn:example:a")))
         #expect(self.isUnclear(.uniformResourceIdentifier(".example.com"), .uniformResourceIdentifier("https://192.0.2.1/")))
         #expect(self.isUnclear(.uniformResourceIdentifier(".example.com"), .uniformResourceIdentifier("https://[2001:db8::1]/")))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `IP addresses match by their network`() {
         let network: Name = .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 0, 255, 255, 255, 0]))
         #expect(self.isInside(network, .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 7]))))
@@ -110,7 +110,7 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         #expect(self.isUnclear(short, .iPAddress(ISO.`8824`.`1`.OctetString(contentBytes: [192, 0, 2, 7]))))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `Directory names match by their first names`() throws {
         let base = self.directory(try self.utf8("Example"))
         #expect(self.isInside(base, self.directory(try self.utf8("Example"), try self.utf8("Unit"))))
@@ -169,7 +169,7 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.10`))
     func `A subtree with a distance is unclear`() {
         let subtree = IETF.RFC.`5280`.GeneralSubtree(base: .dNSName("example.com"), minimum: 1)
         #expect(!subtree.contains(.dNSName("a.example.com")))

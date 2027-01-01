@@ -31,7 +31,7 @@ struct `IETF.RFC.5280.TBSCertList+Conformance Tests` {
         [try Sample.authorityKey(), try IETF.RFC.`5280`.CRLNumber(UInt64(1)).makeExtension()]
     }
 
-    @Test
+    @Test(.tags(.`section 5`, .`section 5.1.2.1`, .`section 5.1.2.5`, .`section 5.2`, .`section 5.2.1`))
     func `Version, nextUpdate, number and key identifier are required`() throws {
         #expect(try list().isRFC5280Conformant)
         var version = try list()
@@ -44,7 +44,7 @@ struct `IETF.RFC.5280.TBSCertList+Conformance Tests` {
         #expect(try !list([base()[1]]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2.6`))
     func `freshestCRL holds only names and is never in a delta CRL`() throws {
         let location = IETF.RFC.`5280`.DistributionPoint.Name.fullName([try Sample.uri("http://example.com/delta")])
         let plain = try IETF.RFC.`5280`.FreshestCRL([IETF.RFC.`5280`.DistributionPoint(distributionPoint: location)]).makeExtension()
@@ -58,7 +58,7 @@ struct `IETF.RFC.5280.TBSCertList+Conformance Tests` {
         #expect(try !list(base() + [delta, plain]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2.7`))
     func `authorityInfoAccess holds only caIssuers`() throws {
         for (method, expected) in [
             (IETF.RFC.`5280`.AccessDescription.ID.caIssuers, true),
@@ -71,7 +71,7 @@ struct `IETF.RFC.5280.TBSCertList+Conformance Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 5.3.1`, .`section 5.3.2`))
     func `removeFromCRL only in a delta CRL, and no fraction of a second`() throws {
         let removed = try IETF.RFC.`5280`.CRLReason.removeFromCRL.makeExtension()
         #expect(try !list(entry: [removed]).isRFC5280Conformant)
@@ -83,7 +83,7 @@ struct `IETF.RFC.5280.TBSCertList+Conformance Tests` {
         #expect(try !list(entry: [fraction]).isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section C.4`))
     func `C4, a CRL`() throws {
         let list = try IETF.RFC.`5280`.CertificateList(derEncoded: AppendixC.revocationList)
         #expect(try derBytes(of: list) == AppendixC.revocationList)
@@ -104,7 +104,7 @@ extension `IETF.RFC.5280.TBSCertList+Conformance Tests` {
         return found
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.2.3`, .`section 5.1.2.4`, .`section 5.1.2.5`))
     func `The issuer has a name and both times are in the form of their year`() throws {
         var nameless = try list()
         nameless.issuer = IETF.RFC.`5280`.Name([])
@@ -123,7 +123,7 @@ extension `IETF.RFC.5280.TBSCertList+Conformance Tests` {
         #expect(!next.isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 5.2.1`, .`section 5.2.2`, .`section 5.2.3`, .`section 5.2.6`, .`section 5.2.7`))
     func `Each CRL extension has its criticality and conforms itself`() throws {
         let number = try base()[1]
         let key = try Sample.authorityKey()
@@ -164,7 +164,7 @@ extension `IETF.RFC.5280.TBSCertList+Conformance Tests` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.2.6`, .`section 5.3`, .`section 5.3.1`, .`section 5.3.2`, .`section 5.3.3`))
     func `Each entry extension has its criticality and conforms itself`() throws {
         let reason = try IETF.RFC.`5280`.CRLReason.keyCompromise.makeExtension()
         let invalidity = try IETF.RFC.`5280`.InvalidityDate(

@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.CertificateList+Conformance Tests` {
-    @Test
+    @Test(.tags(.`section 5.1.1.3`))
     func `CertificateList keeps the bytes that were signed`() throws {
         let decoded = try IETF.RFC.`5280`.CertificateList(derEncoded: AppendixC.revocationList)
         #expect(decoded.isRFC5280Conformant)
@@ -30,7 +30,7 @@ struct `IETF.RFC.5280.CertificateList+Conformance Tests` {
 }
 
 extension `IETF.RFC.5280.CertificateList+Conformance Tests` {
-    @Test
+    @Test(.tags(.`section 5.1.1.2`, .`section 5.1.2.2`))
     func `A CRL holds the bytes of its values`() throws {
         let tbs = IETF.RFC.`5280`.TBSCertList(
             version: .v2,

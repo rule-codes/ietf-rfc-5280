@@ -20,7 +20,7 @@ private let subjectPolicy: ISO.`8824`.`1`.ObjectIdentifier = [2, 16, 840, 1, 101
 
 extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.5`))
     func `A mapping pair round-trips`() throws {
         let mappings = IETF.RFC.`5280`.PolicyMappings([
             IETF.RFC.`5280`.PolicyMappings.Mapping(
@@ -40,7 +40,7 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
         )
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.5`))
     func `The extension bridge defaults to critical`() throws {
         let mappings = IETF.RFC.`5280`.PolicyMappings([
             IETF.RFC.`5280`.PolicyMappings.Mapping(
@@ -54,7 +54,7 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.PolicyMappings(certificateExtension) == mappings)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.14`))
     func `InhibitAnyPolicy encodes as a bare integer`() throws {
         let inhibit = IETF.RFC.`5280`.InhibitAnyPolicy(skipCerts: 1)
         #expect(try derBytes(of: inhibit) == [0x02, 0x01, 0x01])
@@ -69,7 +69,7 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.PolicyMappings Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.5`))
     func `An empty mapping sequence is rejected`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.PolicyMappings(derEncoded: [0x30, 0x00])
@@ -79,7 +79,7 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.5`))
     func `Mapping to or from anyPolicy is reported non-conformant`() throws {
         let anyPolicy = IETF.RFC.`5280`.PolicyInformation.ID.anyPolicy
         let fromAny = IETF.RFC.`5280`.PolicyMappings.Mapping(
@@ -104,7 +104,7 @@ extension `IETF.RFC.5280.PolicyMappings Tests`.Test.`Edge Case` {
         #expect(try roundTrips(IETF.RFC.`5280`.PolicyMappings([fromAny])))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.14`))
     func `A negative InhibitAnyPolicy is rejected`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.InhibitAnyPolicy(derEncoded: [0x02, 0x01, 0xFF])

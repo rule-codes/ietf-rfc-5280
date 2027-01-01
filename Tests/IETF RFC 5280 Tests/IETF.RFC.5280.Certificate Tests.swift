@@ -15,7 +15,7 @@ extension `IETF.RFC.5280.Certificate Tests` {
 }
 
 extension `IETF.RFC.5280.Certificate Tests`.Test.Unit {
-    @Test
+    @Test(.tags(.`section 4.1.1.3`))
     func `A certificate made from parts keeps the DER of its tbsCertificate`() throws {
         let r10 = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.r10)
         let rebuilt = try IETF.RFC.`5280`.Certificate(
@@ -27,7 +27,7 @@ extension `IETF.RFC.5280.Certificate Tests`.Test.Unit {
         #expect(try derBytes(of: rebuilt) == Fixture.r10)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1`, .`section 4.1.1`, .`section 4.1.1.1`))
     func `A certificate without its signature is refused`() throws {
         let r10 = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.r10)
         var serializer = ISO.`8825`.`1`.DER.Serializer()
@@ -42,7 +42,7 @@ extension `IETF.RFC.5280.Certificate Tests`.Test.Unit {
 }
 
 extension `IETF.RFC.5280.Certificate Tests`.Test.Integration {
-    @Test
+    @Test(.tags(.`section 4.1`, .`section 4.1.1`, .`section 4.1.1.1`))
     func `Let's Encrypt R10 decodes with the exact bytes of its tbsCertificate`() throws {
         let r10 = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.r10)
         #expect(r10.tbsCertificateBytes == Fixture.r10TBSCertificate)
@@ -54,7 +54,7 @@ extension `IETF.RFC.5280.Certificate Tests`.Test.Integration {
         #expect(try derBytes(of: r10) == Fixture.r10)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.1.2`, .`section 4.1.2.3`))
     func `A certificate whose two signature algorithms differ is not consistent`() throws {
         let r10 = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.r10)
         var tbs = r10.tbsCertificate
@@ -67,7 +67,7 @@ extension `IETF.RFC.5280.Certificate Tests`.Test.Integration {
         #expect(!mismatched.hasConsistentSignatureAlgorithm)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.2.4`))
     func `ISRG Root X1 is self-issued and issues R10`() throws {
         let root = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.isrgRootX1)
         let r10 = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.r10)
@@ -76,7 +76,7 @@ extension `IETF.RFC.5280.Certificate Tests`.Test.Integration {
         #expect(try derBytes(of: root) == Fixture.isrgRootX1)
     }
 
-    @Test
+    @Test(.tags(.`section 4.1.1.3`))
     func `A certificate signed with ECDSA round-trips`() throws {
         let leaf = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.leaf)
         #expect(leaf.signatureAlgorithm.algorithm == [1, 2, 840, 10045, 4, 3, 2])

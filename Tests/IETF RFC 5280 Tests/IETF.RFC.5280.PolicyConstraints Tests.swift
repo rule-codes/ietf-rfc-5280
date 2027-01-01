@@ -33,12 +33,12 @@ extension `IETF.RFC.5280.PolicyConstraints Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.PolicyConstraints(derEncoded: fixture) == constraints)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.11`))
     func `Both fields together round-trip`() throws {
         #expect(try roundTrips(IETF.RFC.`5280`.PolicyConstraints(requireExplicitPolicy: 2, inhibitPolicyMapping: 3)))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.11`))
     func `The extension bridge defaults to critical`() throws {
         let constraints = IETF.RFC.`5280`.PolicyConstraints(requireExplicitPolicy: 0)
         let certificateExtension = try constraints.makeExtension()
@@ -50,7 +50,7 @@ extension `IETF.RFC.5280.PolicyConstraints Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.PolicyConstraints Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.11`))
     func `An empty PolicyConstraints is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.PolicyConstraints(derEncoded: [0x30, 0x00])

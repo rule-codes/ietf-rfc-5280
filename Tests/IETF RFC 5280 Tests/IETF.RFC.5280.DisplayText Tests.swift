@@ -29,7 +29,7 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.Unit {
         #expect(!(IETF.RFC.`5280`.DisplayText.ia5String(ISO.`8824`.`1`.IA5String("Notice")).isRFC5280Preferred))
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `A UserNotice with both fields round-trips`() throws {
         let notice = IETF.RFC.`5280`.UserNotice(
             noticeRef: IETF.RFC.`5280`.NoticeReference(
@@ -107,7 +107,7 @@ extension `IETF.RFC.5280.DisplayText Tests`.Test.`Edge Case` {
 }
 
 extension `IETF.RFC.5280.DisplayText Tests`.Test.`Edge Case` {
-    @Test
+    @Test(.tags(.`section 4.2.1.4`))
     func `DisplayText counts characters and refuses IA5String and controls`() throws {
         let utf8 = { (text: String) in IETF.RFC.`5280`.DisplayText.utf8String(ISO.`8824`.`1`.UTF8String(text)) }
         #expect(utf8(String(repeating: "é", count: 150)).isRFC5280Conformant)

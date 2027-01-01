@@ -31,7 +31,7 @@ extension `IETF.RFC.5280.ExtendedKeyUsage Tests`.Test.Unit {
         #expect(try IETF.RFC.`5280`.ExtendedKeyUsage(derEncoded: fixture) == usage)
     }
 
-    @Test
+    @Test(.tags(.`section 4.2.1.12`, .`section A.2`))
     func `Key purposes carry the RFC 5280 assigned values`() {
         #expect(IETF.RFC.`5280`.ExtendedKeyUsage.ID.anyExtendedKeyUsage.description == "2.5.29.37.0")
         #expect(IETF.RFC.`5280`.ExtendedKeyUsage.ID.serverAuth.description == "1.3.6.1.5.5.7.3.1")
@@ -45,7 +45,7 @@ extension `IETF.RFC.5280.ExtendedKeyUsage Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.ExtendedKeyUsage Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 4.2.1.12`))
     func `An empty sequence is rejected at the wire boundary`() {
         #expect(throws: ISO.`8824`.`1`.Error.self) {
             _ = try IETF.RFC.`5280`.ExtendedKeyUsage(derEncoded: [0x30, 0x00])

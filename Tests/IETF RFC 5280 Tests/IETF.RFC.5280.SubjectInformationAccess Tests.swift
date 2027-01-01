@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.SubjectInformationAccess Tests` {
-    @Test
+    @Test(.tags(.`section 4.2.2.2`))
     func `SubjectInformationAccess and its access methods`() throws {
         typealias ID = IETF.RFC.`5280`.AccessDescription.ID
         #expect(ID.timeStamping == [1, 3, 6, 1, 5, 5, 7, 48, 3])

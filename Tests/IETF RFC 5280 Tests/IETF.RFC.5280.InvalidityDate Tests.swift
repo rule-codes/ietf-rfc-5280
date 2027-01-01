@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.InvalidityDate Tests` {
-    @Test
+    @Test(.tags(.`section 5.3.2`))
     func `The extension is not critical and gives the date back`() throws {
         let encoded: [UInt8] = [0x18, 0x0f] + Array("20260101000000Z".utf8)
         let invalidity = try IETF.RFC.`5280`.InvalidityDate(derEncoded: encoded)

@@ -6,7 +6,7 @@ import Testing
 
 @Suite
 struct `IETF.RFC.5280.AttributeTypeAndValue+Conformance Tests` {
-    @Test
+    @Test(.tags(.`section 4.1.2.4`, .`section 4.1.2.6`, .`section 7.3`))
     func `Naming attributes keep their length limits`() throws {
         let utf8 = { (count: Int) in ISO.`8824`.`1`.UTF8String(String(repeating: "é", count: count)) }
         #expect(try Sample.attribute(ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.commonName, utf8(64)).isRFC5280Conformant)

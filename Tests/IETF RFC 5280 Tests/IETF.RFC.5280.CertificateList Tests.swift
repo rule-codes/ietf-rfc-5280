@@ -39,7 +39,7 @@ private func nextUpdate() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.Time {
 
 extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
 
-    @Test
+    @Test(.tags(.`section 5`, .`section 5.1`, .`section 5.1.1`, .`section 5.1.1.1`, .`section 5.1.2`, .`section 5.1.2.6`))
     func `A v1 CRL with no revocations round-trips and is not conformant`() throws {
         let list = IETF.RFC.`5280`.TBSCertList(
             signature: ecdsaWithSHA256,
@@ -53,7 +53,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
         #expect(try roundTrips(list))
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.2.6`))
     func `Revoked entries round-trip`() throws {
         let list = IETF.RFC.`5280`.TBSCertList(
             signature: ecdsaWithSHA256,
@@ -90,7 +90,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
         #expect(try roundTrips(list))
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.2.1`, .`section 5.1.2.7`))
     func `CRL extensions require v2`() throws {
         let list = IETF.RFC.`5280`.TBSCertList(
             version: .v2,
@@ -103,7 +103,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
         #expect(try roundTrips(list))
     }
 
-    @Test
+    @Test(.tags(.`section 5.3.1`, .`section A.2`))
     func `CRLReason encodes as an ENUMERATED`() throws {
         let fixture: [UInt8] = [0x0a, 0x01, 0x01]
         #expect(try derBytes(of: IETF.RFC.`5280`.CRLReason.keyCompromise) == fixture)
@@ -114,7 +114,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Unit {
 
 extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.tags(.`section 5.3.1`))
     func `Unassigned reason codes are preserved and reported`() throws {
         let unassigned = IETF.RFC.`5280`.CRLReason(rawValue: 7)
         #expect(!unassigned.isRFC5280Assigned)
@@ -127,7 +127,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
         #expect(IETF.RFC.`5280`.CRLReason.removeFromCRL.isRFC5280Conformant)
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.2.1`))
     func `A v3 CRL version is reported non-conformant`() throws {
         let list = IETF.RFC.`5280`.TBSCertList(
             version: .v3,
@@ -139,7 +139,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
         #expect(try roundTrips(list))
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.2.1`))
     func `A version present without extensions is non-conformant`() throws {
         let list = IETF.RFC.`5280`.TBSCertList(
             version: .v2,
@@ -172,7 +172,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.tags(.`section 5.2.5`))
     func `Conflicting issuing distribution point scopes are reported`() throws {
         let conflicting = IETF.RFC.`5280`.IssuingDistributionPoint(
             onlyContainsUserCerts: true,
@@ -188,7 +188,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
         #expect(try scoped.makeExtension().critical)
     }
 
-    @Test
+    @Test(.tags(.`section 5.3.3`))
     func `A non-directory certificate issuer is reported`() throws {
         let conformant = IETF.RFC.`5280`.CertificateIssuer([
             .directoryName(try issuerName())
@@ -206,7 +206,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
 
 extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
 
-    @Test
+    @Test(.tags(.`section 5.1`, .`section 5.1.1`, .`section 5.1.1.1`, .`section 5.1.2`))
     func `A fully populated v2 CRL round-trips`() throws {
         let entry = IETF.RFC.`5280`.TBSCertList.RevokedCertificate(
             userCertificate: IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(0xDEAD)),
@@ -274,7 +274,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
         #expect(reason == .cessationOfOperation)
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.1.2`, .`section 5.1.2.2`))
     func `A signature algorithm mismatch is preserved and reported`() throws {
         let list = try IETF.RFC.`5280`.CertificateList(
             tbsCertList: IETF.RFC.`5280`.TBSCertList(
@@ -291,7 +291,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.Integration {
 }
 
 extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
-    @Test
+    @Test(.tags(.`section 5.1`, .`section 5.1.1`, .`section 5.1.1.1`, .`section 5.1.2`))
     func `TBSCertList reads its fields in order and once`() throws {
         let list = IETF.RFC.`5280`.TBSCertList(
             signature: Sample.algorithm,
@@ -311,7 +311,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
 }
 
 extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
-    @Test
+    @Test(.tags(.`section 5.3.1`))
     func `Every assigned reason code has its name of the RFC`() {
         let named: [(IETF.RFC.`5280`.CRLReason, String)] = [
             (.unspecified, "unspecified"),
@@ -331,7 +331,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
         #expect(named.map(\.0.rawValue) == [0, 1, 2, 3, 4, 5, 6, 8, 9, 10])
     }
 
-    @Test
+    @Test(.tags(.`section 5.1.2.7`))
     func `The extensions of a CRL stand alone in one explicit tag and are not empty`() throws {
         let list = IETF.RFC.`5280`.TBSCertList(
             signature: ecdsaWithSHA256,
@@ -346,7 +346,7 @@ extension `IETF.RFC.5280.CertificateList Tests`.Test.`Edge Case` {
         #expect(try IETF.RFC.`5280`.TBSCertList(derEncoded: [0x30, UInt8(content.count)] + content) == list)
     }
 
-    @Test
+    @Test(.tags(.`section 5.3`))
     func `The extensions of an entry are not empty`() throws {
         let entry = IETF.RFC.`5280`.TBSCertList.RevokedCertificate(
             userCertificate: IETF.RFC.`5280`.Certificate.SerialNumber(UInt64(1)),
