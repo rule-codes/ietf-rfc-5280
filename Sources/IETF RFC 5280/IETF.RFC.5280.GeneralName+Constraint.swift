@@ -4,9 +4,6 @@ internal import ISO_8824_1
 extension IETF.RFC.`5280`.GeneralName {
     var isAllowedAsConstraint: Bool {
         switch self {
-        case .rfc822Name(let name) where name.bytes.contains(UInt8(ascii: "@")):
-            return IETF.RFC.`5280`.NameConstraints.RFC822Name.isMailbox(name)
-
         case .rfc822Name(let name), .uniformResourceIdentifier(let name):
             return Self.isHostOrDomain(String(name))
 

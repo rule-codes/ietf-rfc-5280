@@ -521,7 +521,7 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         let broken = IETF.RFC.`5280`.Extension(
             extnID: extnID,
             critical: true,
-            extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00])
+            extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x01, 0x01, 0x00])
         )
         let found = failure(
             of: IETF.RFC.`5280`.Path([try leaf(extensions: [broken])]),
@@ -584,7 +584,22 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
                 == .nameNotPermitted(certificate: 1, name: same)
         )
         #expect(try failure(under: excluded(root), subject: try name("a"), alternatives: [same]) == .nameExcluded(certificate: 1, name: same))
-        #expect(try failure(under: excluded(root), subject: try name("a"), alternatives: [elsewhere]) == nil)
+        #expect(
+            try failure(under: excluded(root), subject: try name("a"), alternatives: [elsewhere])
+                == .nameExcluded(certificate: 1, name: elsewhere)
+        )
+    }
+
+    @Test(.tags(.`section 4.2.1.10`, .`section 6.1.3`))
+    func `A constraint for one mailbox lets no mailbox through, and every name of another form`() throws {
+        let root: IETF.RFC.`5280`.GeneralName = .rfc822Name("root@example.com")
+        let host: IETF.RFC.`5280`.GeneralName = .dNSName("example.com")
+        #expect(
+            try failure(under: permitted(root), subject: try name("a"), alternatives: [root])
+                == .nameNotPermitted(certificate: 1, name: root)
+        )
+        #expect(try failure(under: excluded(root), subject: try name("a"), alternatives: [root]) == .nameExcluded(certificate: 1, name: root))
+        #expect(try failure(under: permitted(root), subject: try name("a"), alternatives: [host]) == nil)
     }
 
     @Test(arguments: ["example.com", "@example.com", "user@bücher.example"])
@@ -796,5 +811,67 @@ extension `IETF.RFC.5280.Path Tests`.Test.Unit {
         let full = try #require(IETF.RFC.`5280`.TrustAnchor(silent))
         #expect(full.permitsRevocationListSigning)
         #expect(full.pathLenConstraint == 4)
+    }
+}
+
+private func failure(
+    of certificates: [IETF.RFC.`5280`.Certificate],
+    revocation: IETF.RFC.`5280`.Revocation.Status
+) throws -> IETF.RFC.`5280`.Path.Error? {
+    let anchor = try testAnchor()
+    let now = try time(2027, 1, 1)
+    do throws(IETF.RFC.`5280`.Path.Error) {
+        try IETF.RFC.`5280`.Path(certificates).validate(from: anchor, at: now, revocation: { _, _ in revocation }, verifying: accept)
+        return nil
+    } catch {
+        return error
+    }
+}
+
+extension `IETF.RFC.5280.Path Tests`.Test.Unit {
+    @Test(.tags(.`section 6.1.3`))
+    func `Revocation is not checked for a certificate with noRevAvail or ocsp-nocheck`() throws {
+        #expect(try failure(of: [leaf()], revocation: .undetermined) == .revocationUndetermined(certificate: 0))
+        for found in [try Sample.noRevAvail(), try Sample.ocspNoCheck()] {
+            #expect(try failure(of: [leaf(extensions: [found])], revocation: .undetermined) == nil, "\(found.extnID)")
+        }
+    }
+
+    @Test(.tags(.`section 6.1.3`))
+    func `noRevAvail in a CA certificate or beside a pointer to revocation information is refused`() throws {
+        let noRevAvail = try Sample.noRevAvail()
+        for pointer in try Sample.revocationPointers() {
+            #expect(
+                try failure(of: [leaf(extensions: [noRevAvail, pointer])], revocation: .unrevoked) == .noRevAvail(certificate: 0),
+                "\(pointer.extnID)"
+            )
+        }
+        #expect(
+            try failure(of: [leaf(extensions: [noRevAvail, Sample.access(IETF.RFC.`5280`.AccessDescription.ID.caIssuers)])], revocation: .undetermined)
+                == nil
+        )
+        let authority = try changed(Fixture.ca1) { tbs throws(ISO.`8824`.`1`.Error) in tbs.extensions.append(noRevAvail) }
+        #expect(try failure(of: [authority], revocation: .unrevoked) == .noRevAvail(certificate: 0))
+    }
+
+    @Test(.tags(.`section 6.1.3`), arguments: [IETF.RFC.`5280`.Extension.ID.noRevAvail, IETF.RFC.`5280`.Extension.ID.ocspNoCheck])
+    func `An extension that skips the revocation check and holds no NULL is refused`(extnID: ISO.`8824`.`1`.ObjectIdentifier) throws {
+        let broken = IETF.RFC.`5280`.Extension(extnID: extnID, critical: false, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x01, 0x01, 0x00]))
+        let found = try failure(of: [leaf(extensions: [broken])], revocation: .unrevoked)
+        guard case .malformedExtension(certificate: 0, _) = found else {
+            Issue.record("\(String(describing: found))")
+            return
+        }
+    }
+
+    @Test(.tags(.`section 6.1.3`))
+    func `An unsigned certificate is refused, whatever the verifier says`() throws {
+        let source = try leaf()
+        let unsigned = try IETF.RFC.`5280`.Certificate(
+            tbsCertificate: source.tbsCertificate,
+            signatureAlgorithm: IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 3, 6, 1, 5, 5, 7, 6, 36]),
+            signatureValue: ISO.`8824`.`1`.BitString(bytes: [])
+        )
+        #expect(try failure(of: [unsigned], revocation: .unrevoked) == .signature(certificate: 0))
     }
 }

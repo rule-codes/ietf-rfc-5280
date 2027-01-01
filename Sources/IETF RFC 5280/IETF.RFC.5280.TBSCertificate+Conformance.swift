@@ -1,4 +1,5 @@
 internal import ISO_8824_1
+internal import ISO_8825_1
 
 extension IETF.RFC.`5280`.TBSCertificate {
     public var isRFC5280Conformant: Bool {
@@ -34,7 +35,9 @@ extension IETF.RFC.`5280`.TBSCertificate {
         }
 
         if isAuthority, self.extensions.first(identified: ID.subjectKeyIdentifier) == nil { return false }
-        if !self.issuer.matches(self.subject), self.extensions.first(identified: ID.authorityKeyIdentifier) == nil {
+        if !self.issuer.matches(self.subject), self.signature.algorithm != IETF.RFC.`5280`.AlgorithmIdentifier.unsigned,
+            self.extensions.first(identified: ID.authorityKeyIdentifier) == nil
+        {
             return false
         }
 
@@ -101,6 +104,14 @@ extension IETF.RFC.`5280`.TBSCertificate {
             case ID.subjectInformationAccess:
                 let access = try IETF.RFC.`5280`.SubjectInformationAccess(found)
                 if found.critical || !access.descriptions.allSatisfy(\.isRFC5280Conformant) { return false }
+
+            case ID.noRevAvail:
+                _ = try ISO.`8824`.`1`.Null(derEncoded: found.extnValue.bytes)
+                if found.critical { return false }
+                guard try self.permitsNoRevAvail() else { return false }
+
+            case ID.ocspNoCheck:
+                _ = try ISO.`8824`.`1`.Null(derEncoded: found.extnValue.bytes)
 
             default:
                 continue

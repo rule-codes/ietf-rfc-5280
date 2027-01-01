@@ -13,6 +13,7 @@ extension IETF.RFC.`5280`.Path {
         case issuer(certificate: Cardinal)
         case revocationUndetermined(certificate: Cardinal)
         case revoked(certificate: Cardinal, reason: IETF.RFC.`5280`.CRLReason)
+        case noRevAvail(certificate: Cardinal)
         case notCertificateAuthority(certificate: Cardinal)
         case pathLength(certificate: Cardinal)
         case keyCertSign(certificate: Cardinal)

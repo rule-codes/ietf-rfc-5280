@@ -14,14 +14,7 @@ extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
         to constraint: ISO.`8824`.`1`.IA5String
     ) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
         guard let mailbox = Self.mailbox(name) else { return .unclear }
-        guard constraint.bytes.contains(UInt8(ascii: "@")) else {
-            return IETF.RFC.`5280`.NameConstraints.URI.relation(ofHost: mailbox.domain, to: String(constraint))
-        }
-        guard let constraint = Self.mailbox(constraint) else { return .unclear }
-        guard mailbox.domain == constraint.domain else { return .outside }
-        if mailbox.localPart.description == constraint.localPart.description { return .inside }
-        let isQuoted = mailbox.localPart.description.first == "\"" || constraint.localPart.description.first == "\""
-        return isQuoted ? .unclear : .outside
+        return IETF.RFC.`5280`.NameConstraints.URI.relation(ofHost: mailbox.domain, to: String(constraint))
     }
 
     static func relation(
@@ -29,11 +22,7 @@ extension IETF.RFC.`5280`.NameConstraints.RFC822Name {
         to constraint: ISO.`8824`.`1`.IA5String
     ) -> IETF.RFC.`5280`.GeneralSubtree.Relation {
         guard let host = Self.host(ofSmtpUTF8Mailbox: value) else { return .unclear }
-        guard constraint.bytes.contains(UInt8(ascii: "@")) else {
-            return IETF.RFC.`5280`.NameConstraints.URI.relation(ofHost: host, to: String(constraint))
-        }
-        guard let constraint = Self.mailbox(constraint) else { return .unclear }
-        return host == constraint.domain ? .unclear : .outside
+        return IETF.RFC.`5280`.NameConstraints.URI.relation(ofHost: host, to: String(constraint))
     }
 
     private static func host(ofSmtpUTF8Mailbox value: ISO.`8825`.`1`.`Any`) -> IETF.RFC.`1123`.Domain? {

@@ -5,6 +5,12 @@ extension IETF.RFC.`5280`.Revocation.Processing {
         of certificate: IETF.RFC.`5280`.Certificate,
         pending: Swift.Set<IETF.RFC.`5280`.TBSCertificate>
     ) -> IETF.RFC.`5280`.Revocation.Status {
+        do throws(ISO.`8824`.`1`.Error) {
+            guard try certificate.tbsCertificate.permitsNoRevAvail() else { return .undetermined }
+            if try certificate.tbsCertificate.skipsRevocation() { return .unrevoked }
+        } catch {
+            return .undetermined
+        }
         guard !pending.contains(certificate.tbsCertificate), let points = Self.distributionPoints(of: certificate) else {
             return .undetermined
         }

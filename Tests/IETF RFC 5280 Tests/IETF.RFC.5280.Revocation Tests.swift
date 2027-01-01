@@ -548,3 +548,37 @@ extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
         }
     }
 }
+
+extension `IETF.RFC.5280.Revocation Tests`.Test.Unit {
+    private func status(_ extensions: [IETF.RFC.`5280`.Extension]) throws -> IETF.RFC.`5280`.Revocation.Status {
+        let anchor = try #require(IETF.RFC.`5280`.TrustAnchor(try certificate("TrustAnchorRootCertificate")))
+        let subject = try IETF.RFC.`5280`.Certificate(
+            tbsCertificate: Sample.certificate(extensions),
+            signatureAlgorithm: Sample.algorithm,
+            signatureValue: ISO.`8824`.`1`.BitString(bytes: [0x00])
+        )
+        return IETF.RFC.`5280`.Revocation(lists: []).status(
+            of: subject,
+            from: anchor,
+            at: try moment(2026, 1, 1),
+            verifying: { _, _ in true },
+            verifyingList: { _, _ in true }
+        )
+    }
+
+    @Test(.tags(.`section 6.1.3`))
+    func `noRevAvail and ocsp-nocheck need no list, unless noRevAvail stands where it may not`() throws {
+        #expect(try status([]) == .undetermined)
+        #expect(try status([Sample.noRevAvail()]) == .unrevoked)
+        #expect(try status([Sample.ocspNoCheck()]) == .unrevoked)
+        for pointer in try Sample.revocationPointers() {
+            #expect(try status([Sample.noRevAvail(), pointer]) == .undetermined, "\(pointer.extnID)")
+        }
+        let broken = IETF.RFC.`5280`.Extension(
+            extnID: IETF.RFC.`5280`.Extension.ID.ocspNoCheck,
+            critical: false,
+            extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x01, 0x01, 0x00])
+        )
+        #expect(try status([broken]) == .undetermined)
+    }
+}

@@ -205,7 +205,7 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
         for identifier in IETF.RFC.`5280`.Path.recognizedExtensions + [
             IETF.RFC.`5280`.Extension.ID.subjectDirectoryAttributes, IETF.RFC.`5280`.Extension.ID.subjectInformationAccess,
         ] {
-            let broken = IETF.RFC.`5280`.Extension(extnID: identifier, critical: false, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x05, 0x00]))
+            let broken = IETF.RFC.`5280`.Extension(extnID: identifier, critical: false, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: [0x01, 0x01, 0x00]))
             let others = identifier == IETF.RFC.`5280`.Extension.ID.authorityKeyIdentifier ? [] : [try Sample.authorityKey()]
             #expect(try !Sample.certificate(others + [broken]).isRFC5280Conformant, "\(identifier)")
         }
@@ -319,6 +319,43 @@ extension `IETF.RFC.5280.Certificate+Conformance Tests` {
             let policy = IETF.RFC.`5280`.PolicyInformation(policyIdentifier: [1, 2, 3], policyQualifiers: [qualifier])
             let policies = try IETF.RFC.`5280`.CertificatePolicies([policy]).makeExtension()
             #expect(try Sample.certificate([Sample.authorityKey(), policies]).isRFC5280Conformant == conforms, "\(qualifier)")
+        }
+    }
+}
+
+extension `IETF.RFC.5280.Certificate+Conformance Tests` {
+    @Test(.tags(.`section 4.1.1.2`, .`section 4.2.1.1`))
+    func `An unsigned certificate omits the authority key, the parameters and the signature`() throws {
+        let unsigned = IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 3, 6, 1, 5, 5, 7, 6, 36])
+        func conforms(by algorithm: IETF.RFC.`5280`.AlgorithmIdentifier, signature: ArraySlice<UInt8>) throws -> Bool {
+            var tbs = try Sample.certificate([])
+            tbs.signature = algorithm
+            return try IETF.RFC.`5280`.Certificate(
+                tbsCertificate: tbs,
+                signatureAlgorithm: algorithm,
+                signatureValue: ISO.`8824`.`1`.BitString(bytes: signature)
+            ).isRFC5280Conformant
+        }
+        #expect(try conforms(by: unsigned, signature: []))
+        #expect(try !conforms(by: unsigned, signature: [0x00]))
+        #expect(try !conforms(by: Sample.algorithm, signature: []))
+        var stated = unsigned
+        stated.parameters = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.Null())
+        #expect(try !conforms(by: stated, signature: []))
+    }
+
+    @Test(.tags(.`section 4.2`, .`section 4.2.1.9`, .`section 4.2.1.13`, .`section 4.2.1.15`, .`section 4.2.2.1`))
+    func `noRevAvail stands in no CA certificate and beside no pointer to revocation information`() throws {
+        let key = try Sample.authorityKey()
+        let noRevAvail = try Sample.noRevAvail()
+        #expect(try Sample.certificate([key, noRevAvail]).isRFC5280Conformant)
+        #expect(try !Sample.certificate([key, Sample.noRevAvail(criticality: .critical)]).isRFC5280Conformant)
+        #expect(try Sample.certificate([key, Sample.ocspNoCheck()]).isRFC5280Conformant)
+        #expect(try Sample.certificate([key, noRevAvail, Sample.access(IETF.RFC.`5280`.AccessDescription.ID.caIssuers)]).isRFC5280Conformant)
+        #expect(try !Sample.certificate(Sample.certificateAuthority() + [noRevAvail]).isRFC5280Conformant)
+        for pointer in try Sample.revocationPointers() {
+            #expect(try Sample.certificate([key, pointer]).isRFC5280Conformant, "\(pointer.extnID)")
+            #expect(try !Sample.certificate([key, noRevAvail, pointer]).isRFC5280Conformant, "\(pointer.extnID)")
         }
     }
 }

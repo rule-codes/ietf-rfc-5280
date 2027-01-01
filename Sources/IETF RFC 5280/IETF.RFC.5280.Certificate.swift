@@ -44,7 +44,11 @@ extension IETF.RFC.`5280`.Certificate {
     }
 
     public var isSelfIssued: Bool {
-        self.tbsCertificate.issuer.matches(self.tbsCertificate.subject)
+        !self.isUnsigned && self.tbsCertificate.issuer.matches(self.tbsCertificate.subject)
+    }
+
+    var isUnsigned: Bool {
+        self.signatureAlgorithm.algorithm == IETF.RFC.`5280`.AlgorithmIdentifier.unsigned
     }
 }
 

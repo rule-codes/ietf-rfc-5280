@@ -21,10 +21,10 @@ struct `IETF.RFC.5280.GeneralName+Constraint Tests` {
     @Test(
         .tags(.`section 4.2.1.10`),
         arguments: [
-            ("root@example.com", true), ("example.com", true), (".example.com", true), ("root@", false), ("", false), ("a b", false),
+            ("root@example.com", false), ("example.com", true), (".example.com", true), ("root@", false), ("", false), ("a b", false),
         ]
     )
-    func `A constraint on mail addresses is a mailbox, a host or a domain`(constraint: String, expected: Bool) throws {
+    func `A constraint on mail addresses is a host or a domain, never one mailbox`(constraint: String, expected: Bool) throws {
         #expect(conforms(.rfc822Name(try ISO.`8824`.`1`.IA5String(constraint))) == expected)
     }
 

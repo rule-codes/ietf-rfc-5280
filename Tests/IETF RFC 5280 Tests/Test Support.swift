@@ -96,3 +96,28 @@ extension Sample {
         .uniformResourceIdentifier(try ISO.`8824`.`1`.IA5String(text))
     }
 }
+
+extension Sample {
+    static func noRevAvail(criticality: IETF.RFC.`5280`.Extension.Criticality = .noncritical) throws -> IETF.RFC.`5280`.Extension {
+        try IETF.RFC.`5280`.Extension(IETF.RFC.`5280`.Extension.ID.noRevAvail, criticality: criticality, encoding: ISO.`8824`.`1`.Null())
+    }
+
+    static func ocspNoCheck() throws -> IETF.RFC.`5280`.Extension {
+        try IETF.RFC.`5280`.Extension(IETF.RFC.`5280`.Extension.ID.ocspNoCheck, criticality: .noncritical, encoding: ISO.`8824`.`1`.Null())
+    }
+
+    static func access(_ method: ISO.`8824`.`1`.ObjectIdentifier) throws -> IETF.RFC.`5280`.Extension {
+        try IETF.RFC.`5280`.AuthorityInformationAccess([
+            IETF.RFC.`5280`.AccessDescription(accessMethod: method, accessLocation: try uri("http://example.com/a"))
+        ]).makeExtension()
+    }
+
+    static func revocationPointers() throws -> [IETF.RFC.`5280`.Extension] {
+        let point = IETF.RFC.`5280`.DistributionPoint(distributionPoint: .fullName([try uri("http://example.com/crl")]))
+        return [
+            try IETF.RFC.`5280`.CRLDistributionPoints([point]).makeExtension(),
+            try IETF.RFC.`5280`.FreshestCRL([point]).makeExtension(),
+            try access(IETF.RFC.`5280`.AccessDescription.ID.ocsp),
+        ]
+    }
+}

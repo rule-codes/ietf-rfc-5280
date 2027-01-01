@@ -14,6 +14,10 @@ extension IETF.RFC.`5280` {
     }
 }
 
+extension IETF.RFC.`5280`.AlgorithmIdentifier {
+    static let unsigned: ISO.`8824`.`1`.ObjectIdentifier = [1, 3, 6, 1, 5, 5, 7, 6, 36]
+}
+
 extension IETF.RFC.`5280`.AlgorithmIdentifier: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
     public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .sequence

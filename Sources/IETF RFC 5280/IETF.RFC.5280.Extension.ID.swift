@@ -40,6 +40,10 @@ extension IETF.RFC.`5280`.Extension.ID {
     public static let subjectInformationAccess: ISO.`8824`.`1`.ObjectIdentifier = [1, 3, 6, 1, 5, 5, 7, 1, 11]
 
     public static let privateKeyUsagePeriod: ISO.`8824`.`1`.ObjectIdentifier = [2, 5, 29, 16]
+
+    public static let noRevAvail: ISO.`8824`.`1`.ObjectIdentifier = [2, 5, 29, 56]
+
+    public static let ocspNoCheck: ISO.`8824`.`1`.ObjectIdentifier = [1, 3, 6, 1, 5, 5, 7, 48, 1, 5]
 }
 
 extension IETF.RFC.`5280`.Extension.ID {

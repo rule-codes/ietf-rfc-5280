@@ -76,6 +76,21 @@ extension `IETF.RFC.5280.Certificate Tests`.Test.Integration {
         #expect(try derBytes(of: root) == Fixture.isrgRootX1)
     }
 
+    @Test(.tags(.`section 6.1`))
+    func `An unsigned certificate is not self-issued, whatever its issuer`() throws {
+        let root = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.isrgRootX1)
+        let unsigned = IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 3, 6, 1, 5, 5, 7, 6, 36])
+        var tbs = root.tbsCertificate
+        tbs.signature = unsigned
+        let certificate = try IETF.RFC.`5280`.Certificate(
+            tbsCertificate: tbs,
+            signatureAlgorithm: unsigned,
+            signatureValue: ISO.`8824`.`1`.BitString(bytes: [])
+        )
+        #expect(certificate.tbsCertificate.issuer == certificate.tbsCertificate.subject)
+        #expect(!certificate.isSelfIssued)
+    }
+
     @Test(.tags(.`section 4.1.1.3`))
     func `A certificate signed with ECDSA round-trips`() throws {
         let leaf = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.leaf)

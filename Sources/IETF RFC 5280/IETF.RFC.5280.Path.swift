@@ -29,6 +29,8 @@ extension IETF.RFC.`5280`.Path {
         IETF.RFC.`5280`.Extension.ID.policyMappings,
         IETF.RFC.`5280`.Extension.ID.policyConstraints,
         IETF.RFC.`5280`.Extension.ID.inhibitAnyPolicy,
+        IETF.RFC.`5280`.Extension.ID.noRevAvail,
+        IETF.RFC.`5280`.Extension.ID.ocspNoCheck,
     ]
 
     static let comparisons = 1 << 20
@@ -69,7 +71,7 @@ extension IETF.RFC.`5280`.Path {
             guard seen.insert(tbs).inserted else {
                 throw .repeatedCertificate(certificate: position)
             }
-            guard signature(certificate, workingPublicKey) else {
+            guard !certificate.isUnsigned, signature(certificate, workingPublicKey) else {
                 throw .signature(certificate: position)
             }
             guard tbs.validity.notBefore <= time else {
@@ -81,10 +83,12 @@ extension IETF.RFC.`5280`.Path {
             guard tbs.issuer.matches(workingIssuerName) else {
                 throw .issuer(certificate: position)
             }
-            switch revocation(certificate, workingPublicKey) {
-            case .unrevoked: break
-            case .undetermined: throw .revocationUndetermined(certificate: position)
-            case .revoked(let reason): throw .revoked(certificate: position, reason: reason)
+            if try !Self.skipsRevocation(of: tbs, at: position) {
+                switch revocation(certificate, workingPublicKey) {
+                case .unrevoked: break
+                case .undetermined: throw .revocationUndetermined(certificate: position)
+                case .revoked(let reason): throw .revoked(certificate: position, reason: reason)
+                }
             }
             try Self.checkExtensions(of: tbs, at: position)
             if following.isEmpty || !certificate.isSelfIssued {
@@ -191,10 +195,28 @@ extension IETF.RFC.`5280`.Path {
         case IETF.RFC.`5280`.Extension.ID.inhibitAnyPolicy:
             _ = try IETF.RFC.`5280`.InhibitAnyPolicy(found)
 
+        case IETF.RFC.`5280`.Extension.ID.noRevAvail, IETF.RFC.`5280`.Extension.ID.ocspNoCheck:
+            _ = try ISO.`8824`.`1`.Null(derEncoded: found.extnValue.bytes)
+
         default:
             return false
         }
         return true
+    }
+
+    private static func skipsRevocation(of tbs: IETF.RFC.`5280`.TBSCertificate, at position: Cardinal) throws(Error) -> Bool {
+        let permitsNoRevAvail: Bool
+        let skips: Bool
+        do throws(ISO.`8824`.`1`.Error) {
+            permitsNoRevAvail = try tbs.permitsNoRevAvail()
+            skips = try tbs.skipsRevocation()
+        } catch {
+            throw .malformedExtension(certificate: position, error)
+        }
+        guard permitsNoRevAvail else {
+            throw .noRevAvail(certificate: position)
+        }
+        return skips
     }
 
     private static func publicKey(

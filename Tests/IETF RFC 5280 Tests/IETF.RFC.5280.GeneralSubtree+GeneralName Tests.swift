@@ -61,19 +61,21 @@ struct `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
     }
 
     @Test(.tags(.`section 4.2.1.10`))
-    func `Mailboxes match a mailbox, a host or a domain`() {
-        #expect(self.isInside(.rfc822Name("a@example.com"), .rfc822Name("a@EXAMPLE.com")))
-        #expect(self.isOutside(.rfc822Name("a@example.com"), .rfc822Name("A@example.com")))
-        #expect(self.isOutside(.rfc822Name("a@example.com"), .rfc822Name("a@example.org")))
+    func `Mailboxes match a host or a domain`() {
         #expect(self.isInside(.rfc822Name("example.com"), .rfc822Name("a@example.com")))
         #expect(self.isOutside(.rfc822Name("example.com"), .rfc822Name("a@host.example.com")))
         #expect(self.isInside(.rfc822Name(".example.com"), .rfc822Name("a@host.example.com")))
         #expect(self.isOutside(.rfc822Name(".example.com"), .rfc822Name("a@example.com")))
     }
 
+    @Test(.tags(.`section 4.2.1.10`), arguments: ["a@example.com", "A@example.com", "a@example.org", "\"a\"@example.com"])
+    func `A constraint on one mailbox, which RFC 9549 section 2.2 removed, is unclear for every mailbox`(address: String) throws {
+        #expect(self.isUnclear(.rfc822Name("a@example.com"), .rfc822Name(try ISO.`8824`.`1`.IA5String(address))))
+    }
+
     @Test
     func `A mailbox that has no one reading is unclear`() {
-        #expect(self.isUnclear(.rfc822Name("a@example.com"), .rfc822Name("\"a\"@example.com")))
+        #expect(self.isInside(.rfc822Name("example.com"), .rfc822Name("\"a\"@example.com")))
         #expect(self.isUnclear(.rfc822Name("example.com"), .rfc822Name("a@example.org <a@example.com>")))
         #expect(self.isUnclear(.rfc822Name("example.com"), .rfc822Name("example.com")))
         #expect(self.isUnclear(.rfc822Name("a@"), .rfc822Name("a@example.com")))
@@ -186,7 +188,7 @@ extension `IETF.RFC.5280.GeneralSubtree+GeneralName Tests` {
         #expect(self.isInside(.rfc822Name("example.com"), try mailbox("é@example.com")))
         #expect(self.isOutside(.rfc822Name("example.com"), try mailbox("é@example.org")))
         #expect(self.isUnclear(.rfc822Name("a@example.com"), try mailbox("é@example.com")))
-        #expect(self.isOutside(.rfc822Name("a@example.com"), try mailbox("é@example.org")))
+        #expect(self.isUnclear(.rfc822Name("a@example.com"), try mailbox("é@example.org")))
         #expect(self.isUnclear(.rfc822Name("a@"), try mailbox("é@example.com")))
         #expect(self.isUnclear(.rfc822Name("example.com"), try mailbox("@example.com")))
         #expect(self.isUnclear(.rfc822Name("example.com"), try mailbox("example.com")))

@@ -11,4 +11,10 @@ struct `IETF.RFC.5280.Extension.ID Tests` {
         #expect(IETF.RFC.`5280`.Extension.ID.cRLNumber == [2, 5, 29, 20])
         #expect(IETF.RFC.`5280`.Extension.ID.reasonCode == [2, 5, 29, 21])
     }
+
+    @Test
+    func `The identifiers of noRevAvail and ocsp-nocheck`() {
+        #expect(IETF.RFC.`5280`.Extension.ID.noRevAvail == [2, 5, 29, 56])
+        #expect(IETF.RFC.`5280`.Extension.ID.ocspNoCheck == [1, 3, 6, 1, 5, 5, 7, 48, 1, 5])
+    }
 }
