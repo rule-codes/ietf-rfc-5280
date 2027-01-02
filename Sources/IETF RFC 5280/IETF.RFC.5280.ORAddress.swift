@@ -71,8 +71,8 @@ extension IETF.RFC.`5280`.ORAddress {
 extension IETF.RFC.`5280`.ORAddress {
     public var isRFC5280Conformant: Bool {
         self.standardAttributes.isRFC5280Conformant
-            && self.domainDefinedAttributes.map { (1...4).contains($0.count) && $0.allSatisfy(\.isRFC5280Conformant) } ?? true
-            && self.extensionAttributes.map { (1...256).contains($0.count) && $0.allSatisfy(\.isRFC5280Conformant) } ?? true
+            && self.domainDefinedAttributes.map { (1...4).contains($0.count) && $0.allSatisfy { $0.isRFC5280Conformant } } ?? true
+            && self.extensionAttributes.map { (1...256).contains($0.count) && $0.allSatisfy { $0.isRFC5280Conformant } } ?? true
     }
 
     static func holds(_ bytes: ArraySlice<UInt8>?, _ limit: ClosedRange<Int>) -> Bool {

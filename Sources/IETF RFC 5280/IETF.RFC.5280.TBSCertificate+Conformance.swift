@@ -99,11 +99,11 @@ extension IETF.RFC.`5280`.TBSCertificate {
 
             case ID.authorityInformationAccess:
                 let access = try IETF.RFC.`5280`.AuthorityInformationAccess(found)
-                if found.critical || !access.descriptions.allSatisfy(\.isRFC5280Conformant) { return false }
+                if found.critical || !access.descriptions.allSatisfy({ $0.isRFC5280Conformant }) { return false }
 
             case ID.subjectInformationAccess:
                 let access = try IETF.RFC.`5280`.SubjectInformationAccess(found)
-                if found.critical || !access.descriptions.allSatisfy(\.isRFC5280Conformant) { return false }
+                if found.critical || !access.descriptions.allSatisfy({ $0.isRFC5280Conformant }) { return false }
 
             case ID.noRevAvail:
                 _ = try ISO.`8824`.`1`.Null(derEncoded: found.extnValue.bytes)

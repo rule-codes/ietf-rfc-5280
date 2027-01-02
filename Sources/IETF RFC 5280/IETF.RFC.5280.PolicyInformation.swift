@@ -23,7 +23,7 @@ extension IETF.RFC.`5280`.PolicyInformation {
     }
 
     public var isRFC5280Conformant: Bool {
-        self.policyQualifiers?.allSatisfy(\.isRFC5280Conformant) ?? true
+        self.policyQualifiers?.allSatisfy { $0.isRFC5280Conformant } ?? true
     }
 }
 

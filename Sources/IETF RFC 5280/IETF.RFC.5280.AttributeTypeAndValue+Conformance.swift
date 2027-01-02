@@ -44,6 +44,6 @@ extension IETF.RFC.`5280`.AttributeTypeAndValue {
 
 extension IETF.RFC.`5280`.Name {
     public var isRFC5280Conformant: Bool {
-        self.rdnSequence.allSatisfy { $0.attributes.allSatisfy(\.isRFC5280Conformant) }
+        self.rdnSequence.allSatisfy { $0.attributes.allSatisfy { $0.isRFC5280Conformant } }
     }
 }

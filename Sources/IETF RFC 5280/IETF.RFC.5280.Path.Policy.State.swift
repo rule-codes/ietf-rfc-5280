@@ -29,7 +29,7 @@ extension IETF.RFC.`5280`.Path.Policy.State {
         let policies = try Self.policies(of: certificate.tbsCertificate, at: position)
         if let policies {
             let admitsAnyPolicy = self.anyPolicyInhibition > .zero || (!isLast && certificate.isSelfIssued)
-            self.graph?.append(asserting: policies.policies.map(\.policyIdentifier), admitsAnyPolicy: admitsAnyPolicy)
+            self.graph?.append(asserting: policies.policies.map { $0.policyIdentifier }, admitsAnyPolicy: admitsAnyPolicy)
         } else {
             self.graph = nil
         }

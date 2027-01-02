@@ -60,7 +60,7 @@ extension IETF.RFC.`5280`.Path {
         var workingIssuerName = anchor.name
         var nameConstraints = [anchor.nameConstraints, constraints].compactMap { $0 }
         var seen = Swift.Set<IETF.RFC.`5280`.TBSCertificate>(minimumCapacity: self.certificates.count)
-        var maxPathLength = Cardinal(UInt(self.certificates.count))
+        var maxPathLength = Cardinal(counting: self.certificates)
         var policies = IETF.RFC.`5280`.Path.Policy.State(policy, length: maxPathLength)
         if let constraint = anchor.pathLenConstraint, constraint < maxPathLength {
             maxPathLength = constraint
@@ -284,7 +284,7 @@ extension IETF.RFC.`5280`.Path {
             return subject + alternative.names
         }
         var names = subject
-        for attribute in tbs.subject.rdnSequence.flatMap(\.attributes) where attribute.type == ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.emailAddress {
+        for attribute in tbs.subject.rdnSequence.flatMap({ $0.attributes }) where attribute.type == ISO.`8824`.`1`.ObjectIdentifier.NameAttributes.emailAddress {
             do throws(ISO.`8824`.`1`.Error) {
                 names.append(.rfc822Name(try attribute.mailbox))
             } catch {

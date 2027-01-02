@@ -13,7 +13,7 @@ extension IETF.RFC.`5280` {
 
 extension IETF.RFC.`5280`.PolicyMappings {
     public var isRFC5280Conformant: Bool {
-        self.mappings.allSatisfy(\.isRFC5280Conformant)
+        self.mappings.allSatisfy { $0.isRFC5280Conformant }
     }
 }
 

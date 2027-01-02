@@ -29,7 +29,7 @@ extension IETF.RFC.`5280`.AccessDescription {
 extension IETF.RFC.`5280`.DistributionPoint.Name {
     var isListLocation: Bool {
         switch self {
-        case .fullName(let names): names.allSatisfy(\.isListLocation)
+        case .fullName(let names): names.allSatisfy { $0.isListLocation }
         case .nameRelativeToCRLIssuer: true
         }
     }

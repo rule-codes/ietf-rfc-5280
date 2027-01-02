@@ -186,7 +186,7 @@ extension IETF.RFC.`5280`.ORAddress.ExtensionAttribute {
         case .teletexOrganizationName(let name): (1...64).contains(name.bytes.count)
         case .teletexPersonalName(let name): name.isRFC5280Conformant
         case .teletexOrganizationalUnitNames(let names): (1...4).contains(names.count) && names.allSatisfy { (1...32).contains($0.bytes.count) }
-        case .teletexDomainDefinedAttributes(let attributes): (1...4).contains(attributes.count) && attributes.allSatisfy(\.isRFC5280Conformant)
+        case .teletexDomainDefinedAttributes(let attributes): (1...4).contains(attributes.count) && attributes.allSatisfy { $0.isRFC5280Conformant }
         case .pdsName(let name): (1...16).contains(name.bytes.count)
         case .physicalDeliveryCountryName(let name): name.isRFC5280Conformant
         case .postalCode(let code): (1...16).contains(code.bytes.count)

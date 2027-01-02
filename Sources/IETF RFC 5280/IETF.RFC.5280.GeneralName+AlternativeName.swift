@@ -5,13 +5,13 @@ internal import ISO_8824_1
 
 extension IETF.RFC.`5280`.SubjectAlternativeName {
     public var isRFC5280Conformant: Bool {
-        !self.names.isEmpty && self.names.allSatisfy(\.isAllowedAsAlternativeName)
+        !self.names.isEmpty && self.names.allSatisfy { $0.isAllowedAsAlternativeName }
     }
 }
 
 extension IETF.RFC.`5280`.IssuerAlternativeName {
     public var isRFC5280Conformant: Bool {
-        !self.names.isEmpty && self.names.allSatisfy(\.isAllowedAsAlternativeName)
+        !self.names.isEmpty && self.names.allSatisfy { $0.isAllowedAsAlternativeName }
     }
 }
 

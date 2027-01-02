@@ -36,7 +36,7 @@ extension IETF.RFC.`5280`.RelativeDistinguishedName {
         if self.attributes.count == 1, let own = self.attributes.first, let base = base.attributes.first {
             return own.relation(to: base)
         }
-        var unmatched = Dictionary(grouping: base.attributes, by: \.type)
+        var unmatched = Dictionary(grouping: base.attributes, by: { $0.type })
         var result = IETF.RFC.`5280`.GeneralSubtree.Relation.inside
         for attribute in self.attributes {
             var candidates = unmatched[attribute.type] ?? []

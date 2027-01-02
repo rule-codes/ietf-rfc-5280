@@ -25,7 +25,7 @@ extension IETF.RFC.`5280`.CertificatePolicies {
     }
 
     public var isRFC5280Conformant: Bool {
-        !self.hasDuplicatePolicies && self.policies.allSatisfy(\.isRFC5280Conformant)
+        !self.hasDuplicatePolicies && self.policies.allSatisfy { $0.isRFC5280Conformant }
     }
 }
 
