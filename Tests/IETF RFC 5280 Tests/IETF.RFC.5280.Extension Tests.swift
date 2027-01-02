@@ -208,6 +208,6 @@ extension `IETF.RFC.5280.Extension Tests`.Test.`Edge Case` {
         refuses(IETF.RFC.`5280`.PolicyInformation(policyIdentifier: [1, 2], policyQualifiers: []))
         refuses(IETF.RFC.`5280`.PrivateKeyUsagePeriod())
         refuses(IETF.RFC.`5280`.DistributionPoint(reasons: .all))
-        refuses(IETF.RFC.`5280`.BasicConstraints(isCA: true, pathLenConstraint: Cardinal(UInt.max)))
+        refuses(IETF.RFC.`5280`.BasicConstraints(isCA: true, pathLenConstraint: Cardinal.max))
     }
 }

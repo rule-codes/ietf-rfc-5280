@@ -38,7 +38,7 @@ extension IETF.RFC.`5280`.GeneralName {
 
     private static func domain(_ octets: ArraySlice<UInt8>) -> IETF.RFC.`1123`.Domain? {
         do throws(IETF.RFC.`1123`.Domain.Error) {
-            return try IETF.RFC.`1123`.Domain(ascii: octets.map { Byte($0) })
+            return try IETF.RFC.`1123`.Domain(ascii: [Byte](bitPatterns: octets))
         } catch {
             return nil
         }
